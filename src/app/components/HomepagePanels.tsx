@@ -1,5 +1,5 @@
 'use client'
-import { useIsMounted } from '@/hooks/use-is-mounted'
+import { useIsMounted } from '@/hooks/useIsMounted'
 import { ReactNode } from 'react'
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 import Sidebar from './Sidebar'

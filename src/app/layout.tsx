@@ -1,4 +1,6 @@
+import RootProvider from '@/components/Providers/RootProvider'
 import '@/globals.css'
+import Header from './components/Header'
 import HomepagePanels from './components/HomepagePanels'
 
 export default function RootLayout({
@@ -7,10 +9,13 @@ export default function RootLayout({
 	children: React.ReactNode
 }) {
 	return (
-		<html lang='en'>
-			<body className='h-screen bg-black overflow-hidden'>
-				<HomepagePanels children={children} />
-			</body>
-		</html>
+		<RootProvider>
+			<html lang='en'>
+				<body className='h-screen bg-black overflow-hidden'>
+					<Header />
+					<HomepagePanels children={children} />
+				</body>
+			</html>
+		</RootProvider>
 	)
 }

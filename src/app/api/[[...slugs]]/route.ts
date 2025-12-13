@@ -1,4 +1,3 @@
-import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyFetch } from '@/lib/spotify.server'
 import { Elysia } from 'elysia'
 
@@ -48,42 +47,34 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		]
 
 		return {
-			newReleases: newReleases.albums.items.map((a) =>
-				parseSpotifyItem(a, 'album')
-			),
-			featured: featured.playlists.items.map((p) =>
-				parseSpotifyItem(p, 'playlist')
-			),
-			categories: categories.categories.items.map((c) =>
-				parseSpotifyItem(c, 'category')
-			),
-			pop: pop.playlists.items.map((p) => parseSpotifyItem(p, 'playlist')),
-			chill: chill.playlists.items.map((p) => parseSpotifyItem(p, 'playlist')),
-			workout: workout.playlists.items.map((p) =>
-				parseSpotifyItem(p, 'playlist')
-			),
-			focus: focus.playlists.items.map((p) => parseSpotifyItem(p, 'playlist')),
-			trendingAlbums: trendingAlbums.map((a) => parseSpotifyItem(a, 'album')),
-			popularArtists: popularArtists.map((a) => parseSpotifyItem(a, 'artist')),
+			newReleases: newReleases.albums.items,
+			featured: featured.playlists.items,
+			categories: categories.categories.items,
+			pop: pop.playlists.items,
+			chill: chill.playlists.items,
+			workout: workout.playlists,
+			focus: focus.playlists.items,
+			trendingAlbums,
+			popularArtists,
 		}
 	})
 
 	// New Releases
 	.get('/new-releases', async () => {
 		const data = await spotifyFetch('browse/new-releases?market=US')
-		return data.albums.items.map((a) => parseSpotifyItem(a, 'album'))
+		return data.albums.items
 	})
 
 	// Featured playlists
 	.get('/featured', async () => {
 		const data = await spotifyFetch('browse/featured-playlists?market=US')
-		return data.playlists.items.map((p) => parseSpotifyItem(p, 'playlist'))
+		return data.playlists.items
 	})
 
 	// All Categories
 	.get('/categories', async () => {
 		const data = await spotifyFetch('browse/categories?market=US&limit=50')
-		return data.categories.items.map((c) => parseSpotifyItem(c, 'category'))
+		return data.categories.items
 	})
 
 	// Category playlists
@@ -91,7 +82,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		const data = await spotifyFetch(
 			`browse/categories/${params.id}/playlists?market=US`
 		)
-		return data.playlists.items.map((p) => parseSpotifyItem(p, 'playlist'))
+		return data.playlists.items
 	})
 
 	// Playlist detail
