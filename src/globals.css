@@ -2,7 +2,7 @@
 
 :root {
 	--background: #121212;
-	--elevated: #181818;
+	--elevated: #1f1f1f;
 	--player-bg: #181818;
 	--border-subtle: #282828;
 	--text-primary: #ffffff;
@@ -53,4 +53,3 @@ a {
 a:hover {
 	color: var(--text-primary);
 }
-

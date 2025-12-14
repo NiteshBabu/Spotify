@@ -18,6 +18,14 @@ export function useNewReleases() {
 		select: (d: IAlbum[]) => d.map((item) => parseSpotifyItem(item)),
 	})
 }
+
+export function useSearch(q: string) {
+	return useQuery({
+		queryKey: ['spotify', 'search', q],
+		queryFn: () => spotifyClientFetch(`/search?q=${q}`),
+	})
+}
+
 export function useFeatured() {
 	return useQuery({
 		queryKey: ['spotify', 'new-releases'],
@@ -51,17 +59,26 @@ export function usePlaylist(id: string) {
 	})
 }
 
-export function useAlbum(id: string) {
+export function useTrack(id: string) {
 	return useQuery({
+		queryKey: ['spotify', 'track', id],
+		queryFn: () => spotifyClientFetch(`/track/${id}`),
+		enabled: !!id,
+	})
+}
+
+export function useAlbum(id: string) {
+	return useQuery<IAlbum>({
 		queryKey: ['spotify', 'album', id],
 		queryFn: () => spotifyClientFetch(`/album/${id}`),
 		enabled: !!id,
 	})
 }
-export function useTrack(id: string) {
-	return useQuery({
-		queryKey: ['spotify', 'track', id],
-		queryFn: () => spotifyClientFetch(`/track/${id}`),
+
+export function useArtist(id: string) {
+	return useQuery<IAlbum>({
+		queryKey: ['spotify', 'artist', id],
+		queryFn: () => spotifyClientFetch(`/artists/${id}`),
 		enabled: !!id,
 	})
 }

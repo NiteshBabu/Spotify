@@ -99,6 +99,39 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 	.get('/track/:id', async ({ params }) => {
 		return await spotifyFetch(`tracks/${params.id}?market=US`)
 	})
+	.get('/artists/:id', async ({ params }) => {
+		return await spotifyFetch(`artists/${params.id}?market=US`)
+	})
+	.get('/artists', async ({ query }) => {
+		const { ids } = query
+		return await spotifyFetch(`artists?ids=${ids}`)
+	})
+	.get('/image', async ({ query }) => {
+		const imageUrl = query.url
+
+		if (!imageUrl) {
+			return Error(400, 'Missing ?url=')
+		}
+		console.log({ imageUrl })
+		try {
+			const res = await fetch(imageUrl)
+
+			if (!res.ok) return new Error('Failed to fetch image')
+
+			const arrayBuffer = await res.arrayBuffer()
+
+			return new Response(arrayBuffer, {
+				headers: {
+					'Content-Type': res.headers.get('Content-Type') ?? 'image/jpeg',
+					'Access-Control-Allow-Origin': '*',
+					'Cache-Control': 'public, max-age=3600',
+				},
+			})
+		} catch (err) {
+			console.error('Image Proxy Error:', err)
+			return new Error('Server error')
+		}
+	})
 
 const spotify = new Elysia().use(spotifyRoutes)
 

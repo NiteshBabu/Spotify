@@ -55,6 +55,7 @@ export function parseSpotifyItem(item: any, type?: string) {
 			}
 
 		default:
+			console.log(detectedType)
 			throw new Error(`Unknown Spotify item type: ${detectedType}`)
 	}
 }

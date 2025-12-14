@@ -5,11 +5,11 @@ import {
 	ChevronLeftIcon,
 	ChevronRightIcon,
 	HomeIcon,
-	SearchIcon,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import Search from './Search'
 export default function Header() {
 	const [canGoBack, setCanGoBack] = useState(false)
 	const [canGoForward, setCanGoForward] = useState(false)
@@ -55,17 +55,8 @@ export default function Header() {
 					className='w-13 h-13 rounded-full bg-elevated flex items-center justify-center opacity-80 hover:opacity-100 hover:scale-105 duration-300'>
 					<HomeIcon />
 				</Link>
-
-				<div className='flex items-center flex-1 outline-none border-2 border-transparent rounded-full px-4 h-13 bg-elevated/60 hover:bg-elevated hover:border-primary focus-within:border-primary focus-within:bg-elevated duration-300 group'>
-					<SearchIcon className='opacity-60 group-hover:opacity-100 duration-300' />
-					<input
-						type='text'
-						placeholder='What do you want to play?'
-						className='bg-transparent outline-none text-primary w-full ml-3 placeholder:text-secondary font-semibold text-base'
-					/>
-				</div>
+				<Search />
 			</div>
-
 			<div className='flex items-center gap-4'>
 				<button className='px-5 py-1 rounded-full bg-white text-black font-medium text-sm hover:scale-105'>
 					Explore Premium

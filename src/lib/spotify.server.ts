@@ -44,6 +44,8 @@ async function fetchAppToken(): Promise<string> {
 	const j = await resp.json()
 
 	const token = j.access_token
+
+	console.log({token})
 	const expires = now + (j.expires_in ?? 3600) * 1000
 
 	tokenCache.set('t', { token, expires })

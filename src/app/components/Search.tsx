@@ -1,0 +1,106 @@
+import { SpotifyButton } from '@/components/ui/SpotifyButtons'
+import { useDebounce } from '@/hooks/useDebounce'
+import { useSearchHistory } from '@/store/searchHistory'
+import { SearchIcon } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+
+function Search() {
+	const [query, setQuery] = useState('')
+	const deboundedQuery = useDebounce(query, 500)
+	const [open, setOpen] = useState(false)
+	const router = useRouter()
+	const {
+		history,
+		init: initHistory,
+		clear: clearHistory,
+		pop: popHistory,
+	} = useSearchHistory()
+
+	useEffect(() => {
+		initHistory()
+	}, [])
+
+	useEffect(() => {
+		const handler = (e) => {
+			if (!e.target.closest('.search-wrapper')) {
+				setOpen(false)
+			}
+		}
+		window.addEventListener('click', handler)
+		return () => window.removeEventListener('click', handler)
+	}, [])
+
+	useEffect(() => {
+		if (!deboundedQuery) {
+			router.push(`/`)
+			return
+		}
+		router.push(`/search?q=${encodeURIComponent(deboundedQuery)}`)
+	}, [deboundedQuery])
+
+	function handleChange(e) {
+		setQuery(e.target.value)
+	}
+
+	return (
+		<div className='flex items-center flex-1 outline-none border-2 border-transparent rounded-full px-4 h-13 bg-[#363434] hover:bg-elevated hover:border-primary focus-within:border-primary focus-within:bg-elevated duration-300  relative'>
+			<SearchIcon className='opacity-60 group-hover:opacity-100 duration-300' />
+			<input
+				type='text'
+				placeholder='What do you want to play?'
+				className='bg-transparent outline-none text-primary w-full ml-3 placeholder:text-secondary font-semibold text-base'
+				onChange={handleChange}
+				onFocus={() => setOpen(true)}
+			/>
+			{open && (
+				<div className='absolute left-0 right-0 top-full mt-2 bg-subtle rounded-xl shadow-xl z-50 p-4 max-h-90 overflow-y-auto '>
+					<p className='font-bold mb-2'>Recent searches</p>
+
+					{history.map((h) => (
+						<div
+							className='group flex items-center justify-between hover:bg-elevated/90 rounded-md px-3 py-2 cursor-pointer -ml-2.5 last-of-type:mb-2'
+							key={h.id + h.title}>
+							<div className='flex items-center gap-3 overflow-hidden'>
+								<img
+									src={h.image}
+									alt=''
+									className='w-12 h-12 rounded-md object-cover shrink-0'
+								/>
+								<div className='truncate'>
+									<p className='font-bold truncate'>{h.title}</p>
+									<div className='flex text-gray-400 items-center gap-1 font-semibold'>
+										<p className='text-sm capitalize'>
+											{h.type === 'track' ? 'song' : h.type}
+										</p>
+										{'•'}
+										<p className='text-xs  truncate'>{h.subtitle}</p>
+									</div>
+								</div>
+							</div>
+
+							<button
+								onClick={(e) => {
+									e.stopPropagation()
+									popHistory(h)
+								}}
+								className='opacity-0 group-hover:opacity-100 text-gray-400 hover:text-whitetransition'>
+								✕
+							</button>
+						</div>
+					))}
+
+					{history.length > 0 ? (
+						<SpotifyButton type='pill' onClick={() => clearHistory()}>
+							Clear recent searches
+						</SpotifyButton>
+					) : (
+						<p className='text-sm text-center opacity-70'>It's so empty here</p>
+					)}
+				</div>
+			)}
+		</div>
+	)
+}
+
+export default Search

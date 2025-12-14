@@ -8,7 +8,7 @@ function Categories() {
 	return (
 		<div className=''>
 			<h2 className='text-2xl font-bold mb-2'>Categories</h2>
-			<div className='flex gap-4 overflow-x-auto -ml-2.5'>
+			<div className='flex overflow-x-auto -ml-2.5'>
 				{isFetching &&
 					Array.from({ length: 10 }).map((_, index) => (
 						<Skeleton key={index} />

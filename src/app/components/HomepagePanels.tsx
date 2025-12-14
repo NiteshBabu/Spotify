@@ -23,8 +23,8 @@ function HomepagePanels({ children }: { children: ReactNode }) {
 				<Sidebar />
 			</Panel>
 			<PanelResizeHandle />
-			<Panel defaultSize={80} className='p-5 bg-background rounded-xl '>
-				{children}
+			<Panel defaultSize={80} className='bg-background rounded-xl'>
+				<div className='max-h-screen overflow-y-auto pb-52'>{children}</div>
 			</Panel>
 		</PanelGroup>
 	)
