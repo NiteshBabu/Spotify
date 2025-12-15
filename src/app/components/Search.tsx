@@ -2,13 +2,16 @@ import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useSearchHistory } from '@/store/searchHistory'
 import { SearchIcon } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 function Search() {
 	const [query, setQuery] = useState('')
+	const [isSearching, setIsSearching] = useState(false)
 	const deboundedQuery = useDebounce(query, 500)
 	const [open, setOpen] = useState(false)
+	const pathname = usePathname()
 	const router = useRouter()
 	const {
 		history,
@@ -23,7 +26,7 @@ function Search() {
 
 	useEffect(() => {
 		const handler = (e) => {
-			if (!e.target.closest('.search-wrapper')) {
+			if (!e.target.closest('#search')) {
 				setOpen(false)
 			}
 		}
@@ -32,62 +35,79 @@ function Search() {
 	}, [])
 
 	useEffect(() => {
-		if (!deboundedQuery) {
+		const q = new URLSearchParams(window.location.search).get('q') || ''
+		setQuery(q)
+		setIsSearching(false)
+	}, [pathname])
+
+	useEffect(() => {
+		if (!deboundedQuery && pathname.startsWith('/search')) {
 			router.push(`/`)
 			return
 		}
-		router.push(`/search?q=${encodeURIComponent(deboundedQuery)}`)
+		if (deboundedQuery && isSearching) {
+			router.push(`/search?q=${encodeURIComponent(deboundedQuery)}`)
+			setOpen(false)
+		}
 	}, [deboundedQuery])
 
-	function handleChange(e) {
-		setQuery(e.target.value)
+	const handleSearchHistoryModal = () => {
+		if (!pathname.startsWith('/search')) setOpen(true)
 	}
 
 	return (
-		<div className='flex items-center flex-1 outline-none border-2 border-transparent rounded-full px-4 h-13 bg-[#363434] hover:bg-elevated hover:border-primary focus-within:border-primary focus-within:bg-elevated duration-300  relative'>
+		<div
+			id='search'
+			className='flex items-center flex-1 outline-none border-2 border-transparent rounded-full px-4 h-13 bg-[#363434] hover:bg-elevated hover:border-primary focus-within:border-primary focus-within:bg-elevated duration-300 relative'>
 			<SearchIcon className='opacity-60 group-hover:opacity-100 duration-300' />
 			<input
 				type='text'
 				placeholder='What do you want to play?'
 				className='bg-transparent outline-none text-primary w-full ml-3 placeholder:text-secondary font-semibold text-base'
-				onChange={handleChange}
-				onFocus={() => setOpen(true)}
+				onChange={(e) => {
+					setQuery(e.target.value)
+					setIsSearching(true)
+				}}
+				onFocus={handleSearchHistoryModal}
+				value={query}
 			/>
 			{open && (
 				<div className='absolute left-0 right-0 top-full mt-2 bg-subtle rounded-xl shadow-xl z-50 p-4 max-h-90 overflow-y-auto '>
 					<p className='font-bold mb-2'>Recent searches</p>
 
 					{history.map((h) => (
-						<div
-							className='group flex items-center justify-between hover:bg-elevated/90 rounded-md px-3 py-2 cursor-pointer -ml-2.5 last-of-type:mb-2'
-							key={h.id + h.title}>
-							<div className='flex items-center gap-3 overflow-hidden'>
-								<img
-									src={h.image}
-									alt=''
-									className='w-12 h-12 rounded-md object-cover shrink-0'
-								/>
-								<div className='truncate'>
-									<p className='font-bold truncate'>{h.title}</p>
-									<div className='flex text-gray-400 items-center gap-1 font-semibold'>
-										<p className='text-sm capitalize'>
-											{h.type === 'track' ? 'song' : h.type}
-										</p>
-										{'•'}
-										<p className='text-xs  truncate'>{h.subtitle}</p>
+						<Link href={`/${h.type}s/${h.id}`}>
+							<div
+								className='group flex items-center justify-between hover:bg-elevated/90 rounded-md px-3 py-2 cursor-pointer -ml-2.5 last-of-type:mb-2'
+								key={h.id}>
+								<div className='flex items-center gap-3 overflow-hidden'>
+									<img
+										src={h.image}
+										alt=''
+										className='w-12 h-12 rounded-md object-cover shrink-0'
+									/>
+									<div className='truncate'>
+										<p className='font-bold truncate'>{h.title}</p>
+										<div className='flex text-gray-400 items-center gap-1 font-semibold'>
+											<p className='text-sm capitalize'>
+												{h.type === 'track' ? 'song' : h.type}
+											</p>
+											{'•'}
+											<p className='text-xs  truncate'>{h.subtitle}</p>
+										</div>
 									</div>
 								</div>
-							</div>
 
-							<button
-								onClick={(e) => {
-									e.stopPropagation()
-									popHistory(h)
-								}}
-								className='opacity-0 group-hover:opacity-100 text-gray-400 hover:text-whitetransition'>
-								✕
-							</button>
-						</div>
+								<button
+									onClick={(e) => {
+										e.stopPropagation()
+										popHistory(h)
+									}}
+									className='opacity-0 group-hover:opacity-100 text-gray-400 hover:text-whitetransition cursor-pointer'>
+									✕
+								</button>
+							</div>
+						</Link>
 					))}
 
 					{history.length > 0 ? (

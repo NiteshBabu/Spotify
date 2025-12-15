@@ -18,7 +18,7 @@ export const useSearchHistory = create<SearchHistoryState>((set, get) => ({
 
 	push: (item) => {
 		const old = get().history
-		const updated = [item, ...old.filter((h) => h !== item)]
+		const updated = [item, ...old.filter((h) => h.id !== item.id)]
 
 		localStorage.setItem('search-history', JSON.stringify(updated))
 		set({ history: updated })
