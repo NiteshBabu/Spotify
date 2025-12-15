@@ -1,5 +1,7 @@
 import { IAlbum } from '@/interfaces/albums'
+import { IArtist } from '@/interfaces/artist'
 import { ICategory } from '@/interfaces/categories'
+import { ITrack } from '@/interfaces/track'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { useQuery } from '@tanstack/react-query'
@@ -19,8 +21,13 @@ export function useNewReleases() {
 	})
 }
 
+export interface ISearchResponse {
+	tracks?: { items: ITrack[] }
+	albums?: { items: IAlbum[] }
+	artists?: { items: IArtist[] }
+}
 export function useSearch(q: string) {
-	return useQuery({
+	return useQuery<ISearchResponse>({
 		queryKey: ['spotify', 'search', q],
 		queryFn: () => spotifyClientFetch(`/search?q=${q}`),
 	})
@@ -60,9 +67,9 @@ export function usePlaylist(id: string) {
 }
 
 export function useTrack(id: string) {
-	return useQuery({
+	return useQuery<ITrack>({
 		queryKey: ['spotify', 'track', id],
-		queryFn: () => spotifyClientFetch(`/track/${id}`),
+		queryFn: () => spotifyClientFetch(`/tracks/${id}`),
 		enabled: !!id,
 	})
 }
@@ -70,7 +77,7 @@ export function useTrack(id: string) {
 export function useAlbum(id: string) {
 	return useQuery<IAlbum>({
 		queryKey: ['spotify', 'album', id],
-		queryFn: () => spotifyClientFetch(`/album/${id}`),
+		queryFn: () => spotifyClientFetch(`/albums/${id}`),
 		enabled: !!id,
 	})
 }
@@ -79,6 +86,14 @@ export function useArtist(id: string) {
 	return useQuery<IAlbum>({
 		queryKey: ['spotify', 'artist', id],
 		queryFn: () => spotifyClientFetch(`/artists/${id}`),
+		enabled: !!id,
+	})
+}
+
+export function useAlbumsByArtist(id: string) {
+	return useQuery<IAlbum>({
+		queryKey: ['spotify', 'artist', 'albums', id],
+		queryFn: () => spotifyClientFetch(`/artists/${id}/albums`),
 		enabled: !!id,
 	})
 }

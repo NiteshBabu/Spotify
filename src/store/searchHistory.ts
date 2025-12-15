@@ -2,8 +2,8 @@ import { create } from 'zustand'
 
 interface SearchHistoryState {
 	history: string[]
-	push: (item: string) => void
-	pop: (item: string) => void
+	push: (item: any) => void
+	pop: (item: any) => void
 	init: () => void
 	clear: () => void
 }

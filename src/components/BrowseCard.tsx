@@ -19,14 +19,11 @@ export default function BrowseCard({
 	// const { href, image, title, subtitle } = getCardData(item, type)
 
 	return (
-		<Link href={href ?? '#'} className='group'>
-			<div className='bg-[#141414] p-3 rounded hover:bg-[#1b1b1b] cursor-pointer transition w-[200px] aspect-square'>
+		<Link href={href ?? '#'} className='group' id={id}>
+			<div
+				className={`bg-[#141414] p-3 rounded hover:bg-[#1b1b1b] cursor-pointer transition w-full aspect-square `}>
 				<div className='relative'>
-					<img
-						src={image}
-						alt={title}
-						className='object-cover rounded max-h-[200px]'
-					/>
+					<img src={image} alt={title} className='object-cover rounded' />
 					<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
 						<button className='bg-spotify hover:scale-105 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'>
 							<PlayIcon fill='#000' stroke='none' />
@@ -35,10 +32,12 @@ export default function BrowseCard({
 				</div>
 
 				<div className='mt-2'>
-					<div className='font-medium text-sm text-white line-clamp-2'>
-						{title}
-					</div>
-					{subtitle && <div className='text-xs text-gray-400'>{subtitle}</div>}
+					<div className='font-medium text-white line-clamp-2'>{title}</div>
+					{subtitle && (
+						<div className='text-sm font-semibold text-gray-400'>
+							{subtitle}
+						</div>
+					)}
 				</div>
 			</div>
 		</Link>

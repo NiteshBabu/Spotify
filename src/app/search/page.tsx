@@ -14,19 +14,21 @@ export default function SearchPage() {
 
 	if (isLoading) return <SpotifySearchLoader />
 	return (
-		<div className='p-6 grid gap-20'>
-			<div className='flex gap-4'>
-				<div className='w-1/3'>
-					<TopResult data={data} query={q} />
-				</div>
+		data && (
+			<div className='p-6 grid gap-20'>
+				<div className='flex gap-4'>
+					<div className='w-1/3'>
+						<TopResult data={data} query={q} />
+					</div>
 
-				<div className='w-3/4'>
-					<Songs tracks={data?.tracks} />
+					<div className='w-3/4'>
+						<Songs tracks={data?.tracks!} />
+					</div>
 				</div>
+				<Albums albums={data?.albums!} />
+				<Artists artists={data?.artists!} />
 			</div>
-			<Albums albums={data?.albums} />
-			<Artists artists={data?.artists} />
-		</div>
+		)
 	)
 }
 

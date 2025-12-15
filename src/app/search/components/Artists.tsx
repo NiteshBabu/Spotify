@@ -1,8 +1,15 @@
+import { IArtist } from '@/interfaces/artist'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { useSearchHistory } from '@/store/searchHistory'
 import Link from 'next/link'
 
-function Artists({ artists }) {
+function Artists({
+	artists,
+}: {
+	artists: {
+		items: IArtist[]
+	}
+}) {
 	const { push: pushSearchHistory } = useSearchHistory()
 	return (
 		artists && (

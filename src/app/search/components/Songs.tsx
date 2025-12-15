@@ -1,8 +1,15 @@
+import { ITrack } from '@/interfaces/track'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { useSearchHistory } from '@/store/searchHistory'
 import { formatDurationHuman } from '@/utils'
 
-function Songs({ tracks }) {
+function Songs({
+	tracks,
+}: {
+	tracks: {
+		items: ITrack[]
+	}
+}) {
 	const { push: pushSearchHistory } = useSearchHistory()
 	return (
 		tracks && (

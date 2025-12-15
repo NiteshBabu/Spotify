@@ -1,6 +1,7 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { IPlaylist } from '@/interfaces/playlists'
+import { IItemType } from '@/interfaces/spotify'
 import { ITrack } from '@/interfaces/track'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
@@ -8,7 +9,17 @@ import { useSearchHistory } from '@/store/searchHistory'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
-function TopResult({ data, query }) {
+function TopResult({
+	data,
+	query,
+}: {
+	data: {
+		artists?: { items: IArtist[] }
+		albums?: { items: IAlbum[] }
+		tracks?: { items: ITrack[] }
+	}
+	query: string
+}) {
 	const { push: pushSearchHistory } = useSearchHistory()
 
 	const artistIds = [
@@ -16,7 +27,7 @@ function TopResult({ data, query }) {
 			data?.tracks?.items?.flatMap((t) => t.artists.map((a) => a.id)) ?? []
 		),
 	]
-	const { data: artistDetails } = useQuery({
+	const { data: artistDetails } = useQuery<IAlbum | ITrack>({
 		queryFn: () =>
 			spotifyClientFetch(
 				`/artists?ids=${encodeURIComponent(artistIds.slice(0, 5).join(','))}`
@@ -58,7 +69,7 @@ function TopResult({ data, query }) {
 export default TopResult
 
 // this function is using custom scoring to score the spotify result items
-function scoreItem(item, type, query, artistMap) {
+function scoreItem(item: any, type: IItemType, query: string, artistMap: any) {
 	const name = item.name.toLowerCase()
 	const q = query.toLowerCase()
 	let score = 0
@@ -70,7 +81,7 @@ function scoreItem(item, type, query, artistMap) {
 	// 3. Substring match bonus
 	else if (name.includes(q)) score += 30
 
-	// 4. Popularity 
+	// 4. Popularity
 	if (item.popularity) score += item.popularity
 
 	// 5. Type priority (Proirity to tracks)
@@ -100,7 +111,7 @@ function scoreItem(item, type, query, artistMap) {
 }
 
 //
-function getTopResult(data, query, artistsMap) {
+function getTopResult(data: any, query: string, artistsMap: any) {
 	if (!data || !query) return null
 
 	let candidates: any[] = []
