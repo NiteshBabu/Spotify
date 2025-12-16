@@ -10,6 +10,14 @@
 	--spotify: #1db954;
 }
 
+@font-face {
+	font-family: 'ClashDisplay';
+	src: url('/fonts/ClashDisplay.woff') format('woff');
+	font-weight: 200 700;
+	font-display: swap;
+	font-style: normal;
+}
+
 @theme {
 	/* colors */
 	--color-background: var(--background);
@@ -21,10 +29,22 @@
 	--color-spotify: var(--spotify);
 }
 
+@layer theme {
+	/* fonts */
+	.font-primary {
+		font-family: Inter, seans-serif;
+	}
+	.font-secondary {
+		font-family: 'ClashDisplay', Inter, seans-serif;
+		word-spacing: 4px;
+	}
+}
+
 body {
 	background-color: black;
 	color: var(--text-primary);
 	-webkit-font-smoothing: antialiased;
+	font-family: Inter, sans-serif;
 }
 
 ::-webkit-scrollbar {

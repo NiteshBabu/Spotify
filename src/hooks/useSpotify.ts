@@ -73,6 +73,13 @@ export function useTrack(id: string) {
 		enabled: !!id,
 	})
 }
+export function useTracks(ids: string) {
+	return useQuery<ITrack[]>({
+		queryKey: ['spotify', 'tracks', ids],
+		queryFn: () => spotifyClientFetch(`/tracks?ids=${encodeURIComponent(ids)}`),
+		enabled: !!ids,
+	})
+}
 
 export function useAlbum(id: string) {
 	return useQuery<IAlbum>({
@@ -94,6 +101,13 @@ export function useAlbumsByArtist(id: string) {
 	return useQuery<IAlbum>({
 		queryKey: ['spotify', 'artist', 'albums', id],
 		queryFn: () => spotifyClientFetch(`/artists/${id}/albums`),
+		enabled: !!id,
+	})
+}
+export function useTopTracksByArtist(id: string) {
+	return useQuery<IAlbum>({
+		queryKey: ['spotify', 'artist', 'top-tracks', id],
+		queryFn: () => spotifyClientFetch(`/artists/${id}/top-tracks`),
 		enabled: !!id,
 	})
 }

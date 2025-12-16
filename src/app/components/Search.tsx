@@ -54,7 +54,6 @@ function Search() {
 	const handleSearchHistoryModal = () => {
 		if (!pathname.startsWith('/search')) setOpen(true)
 	}
-
 	return (
 		<div
 			id='search'
@@ -72,42 +71,48 @@ function Search() {
 				value={query}
 			/>
 			{open && (
-				<div className='absolute left-0 right-0 top-full mt-2 bg-subtle rounded-xl shadow-xl z-50 p-4 max-h-90 overflow-y-auto '>
+				<div className='absolute left-0 right-0 top-full mt-2 bg-elevated rounded-xl shadow-xl z-50 p-4 pr-0 max-h-90 overflow-y-auto '>
 					<p className='font-bold mb-2'>Recent searches</p>
 
 					{history.map((h) => (
-						<Link href={`/${h.type}s/${h.id}`}>
-							<div
-								className='group flex items-center justify-between hover:bg-elevated/90 rounded-md px-3 py-2 cursor-pointer -ml-2.5 last-of-type:mb-2'
-								key={h.id}>
+						<div
+							className='group flex items-center justify-between hover:bg-secondary/30 rounded-md px-3 py-2 cursor-pointer -ml-2.5 relative'
+							key={h.id}>
+							<Link href={`/${h.type}s/${h.id}`} className='flex-1'>
 								<div className='flex items-center gap-3 overflow-hidden'>
 									<img
 										src={h.image}
 										alt=''
-										className='w-12 h-12 rounded-md object-cover shrink-0'
+										className={`w-12 h-12 object-cover shrink-0 ${
+											h.type === 'artist' ? 'rounded-full' : 'rounded-md'
+										}`}
 									/>
 									<div className='truncate'>
-										<p className='font-bold truncate'>{h.title}</p>
-										<div className='flex text-gray-400 items-center gap-1 font-semibold'>
-											<p className='text-sm capitalize'>
+										<p className='font-bold truncate text-white'>{h.title}</p>
+										<div className='flex text-gray-400 items-center gap-1 font-medium'>
+											<p className='text-xs capitalize'>
 												{h.type === 'track' ? 'song' : h.type}
 											</p>
-											{'•'}
-											<p className='text-xs  truncate'>{h.subtitle}</p>
+											{!h.subtitle.toLowerCase().includes(h.type) && (
+												<>
+													{'•'}
+													<p className='text-xs truncate'>{h.subtitle}</p>
+												</>
+											)}
 										</div>
 									</div>
 								</div>
+							</Link>
 
-								<button
-									onClick={(e) => {
-										e.stopPropagation()
-										popHistory(h)
-									}}
-									className='opacity-0 group-hover:opacity-100 text-gray-400 hover:text-whitetransition cursor-pointer'>
-									✕
-								</button>
-							</div>
-						</Link>
+							<button
+								onClick={(e) => {
+									e.stopPropagation()
+									popHistory(h)
+								}}
+								className='opacity-0 group-hover:opacity-100 text-gray-400 hover:text-white transition cursor-pointer z-10 px-2'>
+								✕
+							</button>
+						</div>
 					))}
 
 					{history.length > 0 ? (

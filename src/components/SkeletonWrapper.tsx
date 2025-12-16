@@ -14,7 +14,7 @@ export default function SkeletonWrapper({
 	if (!isFetching) return children
 
 	return (
-		<div className={`bg-zinc-600 animate-pulse rounded ${className}`}>
+		<div className={`bg-spotify/10 animate-pulse rounded ${className}`}>
 			<div className='opacity-0 pointer-events-none'>{children}</div>
 		</div>
 	)

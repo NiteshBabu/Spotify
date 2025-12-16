@@ -7,6 +7,7 @@ import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { useSearchHistory } from '@/store/searchHistory'
 import { useQuery } from '@tanstack/react-query'
+import Link from 'next/link'
 import { useMemo } from 'react'
 
 function TopResult({
@@ -48,19 +49,21 @@ function TopResult({
 		top && (
 			<>
 				<h2 className='text-3xl font-bold mb-4'>Top result</h2>
-				<div
-					className='bg-[#1b1b1b] p-4 rounded-lg hover:bg-[#242424]'
-					onClick={() => pushSearchHistory(top)}>
-					<img className='w-40 h-40 rounded mb-3' src={top.image} />
-					<p className='text-xl font-bold'>{top.title}</p>
-					<div className='flex text-gray-400 items-center gap-1 font-semibold'>
-						<p className='capitalize'>
-							{top.type === 'track' ? 'song' : top.type}
-						</p>
-						{'•'}
-						<p className='opacity-60'>{top.subtitle}</p>
+				<Link href={top.href || '#'}>
+					<div
+						className='bg-[#1b1b1b] p-4 rounded-lg hover:bg-[#242424]'
+						onClick={() => pushSearchHistory(top)}>
+						<img className='w-40 h-40 rounded mb-3' src={top.image} />
+						<p className='text-xl font-bold'>{top.title}</p>
+						<div className='flex text-gray-400 items-center gap-1 font-semibold'>
+							<p className='capitalize'>
+								{top.type === 'track' ? 'song' : top.type}
+							</p>
+							{'•'}
+							<p className='opacity-60'>{top.subtitle}</p>
+						</div>
 					</div>
-				</div>
+				</Link>
 			</>
 		)
 	)

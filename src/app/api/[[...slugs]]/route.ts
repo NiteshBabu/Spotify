@@ -99,12 +99,18 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 	.get('/tracks/:id', async ({ params }) => {
 		return await spotifyFetch(`tracks/${params.id}?market=US`)
 	})
+	.get('/tracks', async ({ query }) => {
+		const {ids} = query
+		return await spotifyFetch(`tracks?ids=${ids}`)
+	})
 	.get('/artists/:id', async ({ params }) => {
 		return await spotifyFetch(`artists/${params.id}?market=US`)
 	})
 	.get('/artists/:id/albums', async ({ params }) => {
-		console.log({params})
-		return await spotifyFetch(`artists/${params.id}/albums?market=US`)
+		return await spotifyFetch(`artists/${params.id}/albums?include_groups=album,single&limit=50&market=US`)
+	})
+	.get('/artists/:id/top-tracks', async ({ params }) => {
+		return await spotifyFetch(`artists/${params.id}/top-tracks?market=US`)
 	})
 	.get('/artists', async ({ query }) => {
 		const { ids } = query
