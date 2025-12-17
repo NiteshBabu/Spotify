@@ -20,7 +20,7 @@ function Artists({
 						<div className='grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))]'>
 							{artists.items.slice(0, 8).map((artist) => (
 								<Link
-									href={`/albums/${artist.id}`}
+									href={`/artists/${artist.id}`}
 									className='cursor-pointer'
 									key={artist.id}>
 									<div

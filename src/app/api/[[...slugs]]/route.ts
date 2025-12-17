@@ -1,3 +1,6 @@
+import { IAlbum } from '@/interfaces/albums'
+import { IArtist } from '@/interfaces/artist'
+import { ITrack } from '@/interfaces/track'
 import { spotifyFetch } from '@/lib/spotify.server'
 import { Elysia } from 'elysia'
 
@@ -32,17 +35,17 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		const trendingAlbums = [
 			...new Map(
 				topHits.tracks.items
-					.map((x) => x.track?.album)
+					.map((x: { track: ITrack }) => x.track?.album)
 					.filter(Boolean)
-					.map((album) => [album.id, album])
+					.map((album: IAlbum) => [album.id, album])
 			).values(),
 		]
 
 		const popularArtists = [
 			...new Map(
 				topHits.tracks.items
-					.flatMap((x) => x.track?.artists ?? [])
-					.map((a) => [a.id, a])
+					.flatMap((x: { track: ITrack }) => x.track?.artists ?? [])
+					.map((a: IArtist) => [a.id, a])
 			).values(),
 		]
 
@@ -100,14 +103,16 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		return await spotifyFetch(`tracks/${params.id}?market=US`)
 	})
 	.get('/tracks', async ({ query }) => {
-		const {ids} = query
+		const { ids } = query
 		return await spotifyFetch(`tracks?ids=${ids}`)
 	})
 	.get('/artists/:id', async ({ params }) => {
 		return await spotifyFetch(`artists/${params.id}?market=US`)
 	})
 	.get('/artists/:id/albums', async ({ params }) => {
-		return await spotifyFetch(`artists/${params.id}/albums?include_groups=album,single&limit=50&market=US`)
+		return await spotifyFetch(
+			`artists/${params.id}/albums?include_groups=album,single&limit=50&market=US`
+		)
 	})
 	.get('/artists/:id/top-tracks', async ({ params }) => {
 		return await spotifyFetch(`artists/${params.id}/top-tracks?market=US`)
@@ -120,7 +125,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		const imageUrl = query.url
 
 		if (!imageUrl) {
-			return Error(400, 'Missing ?url=')
+			return Error('Missing ?url=')
 		}
 		console.log({ imageUrl })
 		try {
