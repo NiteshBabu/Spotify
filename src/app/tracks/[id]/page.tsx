@@ -124,3 +124,5 @@ export default function TrackPage() {
 		</div>
 	)
 }
+
+export const runtime = 'edge'

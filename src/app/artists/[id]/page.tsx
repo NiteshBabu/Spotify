@@ -189,3 +189,5 @@ export function ArtistGallery({ images }: { images: any[] }) {
 		</>
 	)
 }
+
+export const runtime = 'edge'
