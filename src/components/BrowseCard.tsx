@@ -17,9 +17,8 @@ export default function BrowseCard({
 	item: { href, id, image, title, subtitle },
 }: BrowseCardProps) {
 	// const { href, image, title, subtitle } = getCardData(item, type)
-
 	return (
-		<Link href={href ?? '#'} className='group' key={id}>
+		<Link href={href ?? '#'} className='group' key={id + title}>
 			<div
 				className={`bg-[#141414] p-3 rounded hover:bg-[#1b1b1b] cursor-pointer transition w-full aspect-square `}>
 				<div className='relative'>

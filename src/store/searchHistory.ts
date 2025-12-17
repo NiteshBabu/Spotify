@@ -1,7 +1,16 @@
+import { IEntityType } from '@/interfaces/spotify'
 import { create } from 'zustand'
 
+interface SearchHistory {
+	id: string
+	type: IEntityType
+	href: string
+	image: string
+	title: string
+	subtitle: string
+}
 interface SearchHistoryState {
-	history: string[]
+	history: SearchHistory[]
 	push: (item: any) => void
 	pop: (item: any) => void
 	init: () => void

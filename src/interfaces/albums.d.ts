@@ -1,4 +1,5 @@
 import type { ISimpleArtist } from './artist'
+import { ITrack } from './track'
 
 export interface IAlbum {
 	/** @description The type of the album. */
@@ -40,14 +41,14 @@ export interface IAlbum {
 	/** @description The number of tracks in the album.. */
 	total_tracks: number
 
+	/** @description The tracks of the album. */
+	tracks: {
+		items: ITrack[]
+	}
+
 	/** @description The object type. */
 	type: 'album'
 
 	/** @description The Spotify URI for the album. */
 	uri: string
-}
-
-interface AlbumFullObject extends Album {
-	/** @description The tracks of the album. */
-	tracks: Track[]
 }

@@ -18,14 +18,14 @@ export default function AlbumPage() {
 	const artists = album?.artists
 
 	const { data: tracks, isFetching: tracksIsFetching } = useTracks(
-		album?.tracks.items.map((item) => item.id).join(',')
+		album?.tracks.items.map((item) => item.id).join(',')!
 	)
 	const relatedAlbumsQueries = useQueries({
 		queries:
 			artists?.map((artist) => ({
 				queryFn: async () =>
 					await spotifyClientFetch(`/artists/${artist.id}/albums`),
-				queryKey: ['spotify', 'album', artists],
+				queryKey: ['spotify', 'album', artist],
 				enabled: !!artist.id,
 			})) ?? [],
 	})
@@ -65,9 +65,7 @@ export default function AlbumPage() {
 									{album?.name}
 								</h1>
 							</SkeletonWrapper>
-							<SkeletonWrapper
-								isFetching={isFetching}
-								className='w-[60ch] h-5'>
+							<SkeletonWrapper isFetching={isFetching} className='w-[60ch] h-5 mt-1'>
 								<div className='text-lg text-neutral-300'>
 									{album?.artists.map((a: ISimpleArtist) => (
 										<Link
@@ -83,7 +81,7 @@ export default function AlbumPage() {
 											(totalDuration, track) =>
 												totalDuration + track.duration_ms,
 											0
-										)
+										) ?? 0
 									)}{' '}
 									• {album?.release_date}
 								</div>
@@ -119,15 +117,18 @@ export default function AlbumPage() {
 				</div>
 			</section>
 			{relatedAlbumsQueries.map(
-				({ data }, indx) =>
-					data && (
+				(query: any, indx: number) =>
+					query.data?.items && (
 						<section className='p-8' key={indx}>
 							<h2 className='text-2xl font-bold mb-4'>
-								{/* More by {data.artists[0].name} */}Name
+								More by
+								<span className='text-3xl ml-2 font-secondary'>
+									{artists?.[indx].name}
+								</span>
 							</h2>
 
 							<div className='grid grid-flow-col auto-cols-[200px] gap-6 overflow-x-auto'>
-								{data.items.map((item: any) => (
+								{query.data?.items.map((item: any) => (
 									<BrowseCard
 										item={{
 											...parseSpotifyItem(item),

@@ -1,7 +1,7 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { IPlaylist } from '@/interfaces/playlists'
-import { IItemType } from '@/interfaces/spotify'
+import { IEntityType } from '@/interfaces/spotify'
 import { ITrack } from '@/interfaces/track'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
@@ -72,7 +72,12 @@ function TopResult({
 export default TopResult
 
 // this function is using custom scoring to score the spotify result items
-function scoreItem(item: any, type: IItemType, query: string, artistMap: any) {
+function scoreItem(
+	item: any,
+	type: IEntityType,
+	query: string,
+	artistMap: any
+) {
 	const name = item.name.toLowerCase()
 	const q = query.toLowerCase()
 	let score = 0
@@ -95,7 +100,7 @@ function scoreItem(item: any, type: IItemType, query: string, artistMap: any) {
 		playlist: 10,
 	}
 
-	score += typeBoost[type]
+	score += typeBoost[type as keyof typeof typeBoost]
 
 	if (type === 'track' || type === 'album') {
 		const mainArtistId = item.artists?.[0]?.id

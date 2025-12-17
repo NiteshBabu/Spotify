@@ -1,3 +1,6 @@
+'use client'
+
+
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useSearchHistory } from '@/store/searchHistory'
@@ -25,8 +28,8 @@ function Search() {
 	}, [])
 
 	useEffect(() => {
-		const handler = (e) => {
-			if (!e.target.closest('#search')) {
+		const handler = (e: MouseEvent) => {
+			if (!(e.target as HTMLElement).closest('#search')) {
 				setOpen(false)
 			}
 		}

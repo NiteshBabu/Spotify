@@ -18,7 +18,7 @@ function Songs({
 				<h2 className='text-3xl font-bold mb-4'>Songs</h2>
 				<div className='flex flex-col gap-3 justify-center'>
 					{tracks?.items.slice(0, 4).map((track) => (
-						<Link href={`tracks/${track.id}`}>
+						<Link href={`tracks/${track.id}`} key={track.id}>
 							<div
 								className='flex items-center gap-3  hover:bg-[#222] rounded-md'
 								onClick={() => pushSearchHistory(parseSpotifyItem(track))}

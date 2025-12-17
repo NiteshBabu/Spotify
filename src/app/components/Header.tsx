@@ -1,57 +1,30 @@
 'use client'
 
-import {
-	BellIcon,
-	ChevronLeftIcon,
-	ChevronRightIcon,
-	HomeIcon,
-} from 'lucide-react'
+import { useNavigationHistory } from '@/store/navigtionHistory'
+import { BellIcon, HomeIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import BackForwardButtons from './BackForwardButtons'
 import Search from './Search'
 export default function Header() {
-	const [canGoBack, setCanGoBack] = useState(false)
-	const [canGoForward, setCanGoForward] = useState(false)
-
-	useEffect(() => {
-		setCanGoBack(window.history.length > 1)
-		setCanGoForward(!!window.history.state)
-
-		const update = () => {
-			setCanGoBack(window.history.length > 1)
-			setCanGoForward(!!window.history.state)
-		}
-
-		console.log(canGoBack, canGoForward)
-
-		window.addEventListener('popstate', update)
-		return () => window.removeEventListener('popstate', update)
-	}, [])
-
-	const router = useRouter()
+	const {
+		goBack,
+		goForward,
+		backStack,
+		forwardStack,
+		reset,
+		startHistoryNavigation,
+	} = useNavigationHistory()
 
 	return (
 		<header className='flex items-center justify-between px-4 py-3'>
-			<div className='flex items-center gap-3'>
-				<button
-					onClick={() => window.history.back()}
-					disabled={canGoBack}
-					className='w-8 h-8 rounded-full bg-[--elevated] flex items-center justify-center text-[--text-primary] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed'>
-					<ChevronLeftIcon />
-				</button>
-
-				<button
-					onClick={() => window.history.forward()}
-					disabled={canGoForward}
-					className='w-8 h-8 rounded-full bg-[--elevated] flex items-center justify-center text-[--text-primary] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed'>
-					<ChevronRightIcon />
-				</button>
-			</div>
-
+			<BackForwardButtons />
 			<div className='flex items-center gap-2 flex-1 max-w-[600px] ml-16'>
 				<Link
 					href='/'
+					onClick={() => {
+						reset()
+						startHistoryNavigation()
+					}}
 					className='w-13 h-13 rounded-full bg-elevated flex items-center justify-center opacity-80 hover:opacity-100 hover:scale-105 duration-300'>
 					<HomeIcon />
 				</Link>

@@ -14,52 +14,48 @@ export default function ArtistOverviewPanel({ artist }: { artist: any }) {
 	const globalRank = getFakeRank()
 
 	return (
-		<div className=''>
-			<div className='flex gap-12'>
-				<div className='w-72 shrink-0 text-neutral-200 space-y-6'>
-					{/* Rank */}
-					<div className='bg-[#1DB954] text-black text-center px-3 py-4 rounded-xl'>
-						<p className='text-xl font-bold'>#{globalRank}</p>
-						<p className='text-sm'>in the world</p>
-					</div>
-
-					{/* Followers */}
-					<div>
-						<p className='text-3xl font-bold'>
-							{artist?.followers.total.toLocaleString()}
-						</p>
-						<p className='text-neutral-400 text-sm'>Followers</p>
-					</div>
-
-					{/* Monthly listeners */}
-					<div>
-						<p className='text-3xl font-bold'>
-							{monthlyListeners.toLocaleString()}
-						</p>
-						<p className='text-neutral-400 text-sm'>Monthly Listeners</p>
-					</div>
-
-					{/* Cities */}
-					<div className='space-y-3'>
-						{cities.map((c) => (
-							<div key={c.city}>
-								<p className='font-medium'>{c.city}</p>
-								<p className='text-neutral-400 text-sm'>
-									{c.listeners.toLocaleString()} listeners
-								</p>
-							</div>
-						))}
-					</div>
+		<div className='flex gap-12'>
+			<div className='grid h-[540px] rounded overflow-hidden hover:scale-[1.01] duration-300 max-w-1/2'>
+				<img
+					src={artist?.images[0].url}
+					alt={artist?.name}
+					className='col-start-1 row-start-1 brightness-50 w-full min-h-full object-cover object-center'
+				/>
+				<p className='col-start-1 row-start-1 z-10 w-3/4 p-10 mt-auto'>{bio}</p>
+			</div>
+			<div className='w-72 shrink-0 text-neutral-200 space-y-6 text-right'>
+				{/* Rank */}
+				<div className='bg-spotify text-black text-center px-3 py-4 rounded-xl'>
+					<p className='text-xl font-bold'>#{globalRank}</p>
+					<p className='text-sm'>in the world</p>
 				</div>
-				<div className='grid h-[540px] rounded overflow-hidden hover:scale-[1.01] duration-300'>
-					<img
-						src={artist?.images[0].url}
-						alt={artist?.name}
-						className='col-start-1 row-start-1 brightness-50 min-w-full min-h-full object-cover'
-					/>
-					<p className='col-start-1 row-start-1 z-10 w-3/4 p-10 mt-auto'>
-						{bio}
+
+				{/* Followers */}
+				<div>
+					<p className='text-3xl font-bold'>
+						{artist?.followers.total.toLocaleString()}
 					</p>
+					<p className='text-neutral-400 text-sm'>Followers</p>
+				</div>
+
+				{/* Monthly listeners */}
+				<div>
+					<p className='text-3xl font-bold'>
+						{monthlyListeners.toLocaleString()}
+					</p>
+					<p className='text-neutral-400 text-sm'>Monthly Listeners</p>
+				</div>
+
+				{/* Cities */}
+				<div className='space-y-3'>
+					{cities.map((c) => (
+						<div key={c.city}>
+							<p className='font-medium'>{c.city}</p>
+							<p className='text-neutral-400 text-sm'>
+								{c.listeners.toLocaleString()} listeners
+							</p>
+						</div>
+					))}
 				</div>
 			</div>
 		</div>

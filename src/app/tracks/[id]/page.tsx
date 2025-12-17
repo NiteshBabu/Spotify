@@ -16,6 +16,7 @@ export default function TrackPage() {
 	const { data: album, isFetching: albumIsFetching } = useAlbum(track?.album.id)
 	const { data: moreByArtist, isFetching: moreByArtistIsFetching } =
 		useAlbumsByArtist(track?.artists[0].id)
+
 	return (
 		<div>
 			<div className='relative w-full overflow-hidden h-[30rem]'>
@@ -89,16 +90,15 @@ export default function TrackPage() {
 					}}></div>
 				<div className='z-10 relative'>
 					<h2 className='text-md font-bold mb-4'>
-						In the Album <span className='text-2xl ml-2 font-secondary'>{album?.name}</span>
+						In the Album{' '}
+						<span className='text-2xl ml-2 font-secondary'>{album?.name}</span>
 					</h2>
 					<div className='rounded-xl -ml-4'>
 						<TracklistTable
-							tracks={
-								album?.tracks.items.map((t) => ({
-									...t,
-									album,
-								}))
-							}
+							tracks={album?.tracks.items.map((t) => ({
+								...t,
+								album,
+							}))}
 							isFetching={albumIsFetching}
 						/>
 					</div>

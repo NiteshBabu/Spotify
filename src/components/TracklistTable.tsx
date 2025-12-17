@@ -1,3 +1,4 @@
+import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
 import { formatDurationHuman } from '@/utils'
 import { ClockIcon, Play } from 'lucide-react'
@@ -7,7 +8,7 @@ function TracklistTable({
 	tracks,
 	isFetching,
 }: {
-	tracks: ITrack[]
+	tracks: ITrack[] | undefined
 	isFetching?: boolean
 }) {
 	const router = useRouter()
@@ -54,7 +55,7 @@ function TracklistTable({
 								<span>
 									<p className='font-medium text-base'>{t.name}</p>
 									<p className='opacity-60 text-base'>
-										{t.artists.map((artist) => artist.name).join(', ')}
+										{t.artists.map((artist: IArtist) => artist.name).join(', ')}
 									</p>
 								</span>
 							</td>

@@ -1,6 +1,7 @@
 'use client'
 
 import BrowseCard from '@/components/BrowseCard'
+import SkeletonWrapper from '@/components/SkeletonWrapper'
 import TracklistTable from '@/components/TracklistTable'
 import {
 	useAlbumsByArtist,
@@ -11,6 +12,8 @@ import { IAlbum } from '@/interfaces/albums'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
 import { useParams } from 'next/navigation'
+import { useState } from 'react'
+import ArtistOverviewPanel from './components/ArtistOverviewPanel'
 
 export default function ArtistPage() {
 	const params = useParams()
@@ -23,7 +26,6 @@ export default function ArtistPage() {
 	// const albums = spotifyClientFetch(
 	// 	`/artists/${params.id}/albums?include_groups=album,single&limit=30`
 	// )
-
 	return (
 		<>
 			<div className='relative w-full overflow-hidden h-[30rem]'>
@@ -54,15 +56,19 @@ export default function ArtistPage() {
 							</h1>
 						</SkeletonWrapper>
 
-						<p className='text-neutral-300 mt-4'>
-							<span className='font-bold'>
-								{artist?.followers.total.toLocaleString()}
-							</span>{' '}
-							followers{' '}
-							{artist?.genres?.length > 0 && (
-								<> • {artist?.genres?.join(', ')}</>
-							)}
-						</p>
+						<SkeletonWrapper
+							isFetching={artistIsFetching}
+							className='w-[30ch] h-5 mt-4'>
+							<p className='text-neutral-300 mt-4'>
+								<span className='font-bold'>
+									{artist?.followers.total.toLocaleString()}
+								</span>{' '}
+								followers{' '}
+								{artist?.genres?.length! > 0 && (
+									<> • {artist?.genres?.join(', ')}</>
+								)}
+							</p>
+						</SkeletonWrapper>
 
 						{/* <div className='flex items-center gap-4 mt-6'>
 							<button className='px-8 py-3 bg-spotify rounded-full text-black font-semibold text-lg hover:scale-105 transition'>
@@ -110,7 +116,9 @@ export default function ArtistPage() {
 
 			<section className='px-8 mt-12 mb-16'>
 				<h2 className='text-2xl font-bold mb-4'>Gallery</h2>
-				<ArtistGallery images={albums?.items.map((item) => item.images[0])} />
+				<ArtistGallery
+					images={albums?.items.map((item) => item.images[0] as any) || []}
+				/>
 			</section>
 			<section className='px-8 mt-12 mb-16'>
 				<ArtistOverviewPanel artist={artist} />
@@ -118,10 +126,6 @@ export default function ArtistPage() {
 		</>
 	)
 }
-
-import SkeletonWrapper from '@/components/SkeletonWrapper'
-import { useState } from 'react'
-import ArtistOverviewPanel from './components/ArtistOverviewPanel'
 
 export function ArtistGallery({ images }: { images: any[] }) {
 	const [open, setOpen] = useState(false)
@@ -136,7 +140,7 @@ export function ArtistGallery({ images }: { images: any[] }) {
 		<>
 			<div className='grid grid-flow-col auto-cols-[200px] gap-4 overflow-x-auto pb-4'>
 				{images
-					?.sort((img) => Math.random() - 0.5)
+					?.sort(() => Math.random() - 0.5)
 					.map((img, indx) => (
 						<div
 							key={indx}
