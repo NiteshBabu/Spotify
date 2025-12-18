@@ -6,29 +6,58 @@ import TracklistTable from '@/components/TracklistTable'
 import { useAlbum, useAlbumsByArtist, useTrack } from '@/hooks/useSpotify'
 import { IArtist } from '@/interfaces/artist'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
+import { useMusicPlayer } from '@/store/musicPlayer'
+import { PauseIcon, PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 export default function TrackPage() {
 	const { id } = useParams()
+	const { setMusicId } = useMusicPlayer()
+	const [isPlaying, setIsPlaying] = useState(false)
 
 	const { data: track, isFetching: trackIsFetching } = useTrack(id as string)
 	const { data: album, isFetching: albumIsFetching } = useAlbum(track?.album.id)
 	const { data: moreByArtist, isFetching: moreByArtistIsFetching } =
 		useAlbumsByArtist(track?.artists[0].id)
 
+	useEffect(() => {
+		let timeoutId: NodeJS.Timeout
+		if (isPlaying) {
+			setMusicId(id as string)
+			timeoutId = setTimeout(() => setIsPlaying(false), 3000)
+		}
+		return () => clearTimeout(timeoutId)
+	}, [isPlaying])
+
 	return (
 		<div>
-			<div className='relative w-full overflow-hidden h-[30rem]'>
+			<div className='relative w-full overflow-hidden h-[30rem] pb-[80px]'>
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-50'
 					style={{
-						backgroundImage: `url(${album?.images[0].url})`,
+						backgroundImage: `url(${track?.album.images[0].url})`,
 					}}
 				/>
+				<iframe
+					className='absolute  z-10'
+					data-testid='embed-iframe'
+					src={`https://open.spotify.com/embed/track/${id}`}
+					height='100'
+					width='100%'
+					frameBorder='0'
+					allowFullScreen={true}
+					style={{
+						bottom: '0',
+						// left: '4.9rem',
+						right: '0',
+					}}
+					allow='autoplay;'
+					loading='lazy'></iframe>
 				<div className='absolute bottom-0 left-0 right-0 h-30 bg-linear-to-b from-transparent to-background'></div>
 
-				<section className='relative z-10 h-full flex items-end px-8 py-10'>
+				<section className='relative z-10 h-full flex items-end px-8 py-10 pointer-events-nne'>
 					<div className='flex gap-8 items-end'>
 						<SkeletonWrapper isFetching={trackIsFetching}>
 							<img
@@ -66,8 +95,14 @@ export default function TrackPage() {
 							</SkeletonWrapper>
 
 							<div className='flex items-center gap-4 mt-6'>
-								<button className='px-6 py-2 bg-spotify rounded-full text-black font-semibold hover:scale-105 transition'>
-									Play
+								<button
+									className='bg-spotify hover:scale-105 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'
+									onClick={() => setIsPlaying((old) => !old)}>
+									{isPlaying ? (
+										<PauseIcon fill='#000' stroke='none' />
+									) : (
+										<PlayIcon fill='#000' stroke='none' />
+									)}
 								</button>
 
 								<button className='text-neutral-300 hover:text-white transition text-xl'>
@@ -124,3 +159,5 @@ export default function TrackPage() {
 		</div>
 	)
 }
+
+// export const runtime = 'edge'
