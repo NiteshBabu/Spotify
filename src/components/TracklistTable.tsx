@@ -1,8 +1,13 @@
+import { LikeUnlikeButton } from '@/app/components/LikeUnlikeButton'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
+import { getLikedSongs } from '@/lib/user.action'
+import { useMusicPlayer } from '@/store/musicPlayer'
 import { formatDurationHuman } from '@/utils'
+import { useQuery } from '@tanstack/react-query'
 import { ClockIcon, Play } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import SkeletonWrapper from './SkeletonWrapper'
 
 function TracklistTable({
 	tracks,
@@ -11,14 +16,22 @@ function TracklistTable({
 	tracks: ITrack[] | undefined
 	isFetching?: boolean
 }) {
+	const { setMusicId } = useMusicPlayer()
 	const router = useRouter()
+
+	const { data: liked, isFetching: likedIsFetching } = useQuery({
+		queryFn: getLikedSongs,
+		queryKey: ['spotify', 'liked-songs'],
+	})
+
 	return (
-		<table className='w-full text-left mx-4'>
+		<table className='w-full text-left'>
 			<thead className='border-b border-b-gray-600'>
 				<tr className='opacity-60'>
 					<th className='py-3 font-medium px-4'>#</th>
 					<th className='py-3 font-medium'>Title</th>
 					<th className='py-3 font-medium px-4'>Singers</th>
+					<th className='py-3 font-medium px-4'>Liked</th>
 					<th className='py-3 font-medium px-4'>
 						<ClockIcon size={15} />
 					</th>
@@ -27,17 +40,17 @@ function TracklistTable({
 			<tbody>
 				{!isFetching ? (
 					tracks?.map((t: any, idx: number) => (
-						<tr
-							key={t.id}
-							className='group hover:bg-neutral-800/60 transition cursor-pointer'
-							onClick={() => router.push(`/tracks/${t.id}`)}>
+						<tr key={t.id} className='group hover:bg-neutral-800/60 transition'>
 							<td
 								className={`py-1 px-4 text-neutral-400 w-10 ${
 									idx === 0 ? 'pt-6' : ''
 								}`}>
 								<span className='w-10'>
 									<span className='group-hover:hidden'>{idx + 1}</span>
-									<Play className='group-hover:block hidden fill-white stroke-0 w-[15px]' />
+									<Play
+										className='group-hover:block hidden fill-white stroke-0 w-[15px]'
+										onClick={() => setMusicId(t.id)}
+									/>
 								</span>
 							</td>
 
@@ -53,7 +66,11 @@ function TracklistTable({
 									/>
 								)}
 								<span>
-									<p className='font-medium text-base'>{t.name}</p>
+									<p
+										className='font-medium text-base cursor-pointer hover:underline'
+										onClick={() => router.push(`/tracks/${t.id}`)}>
+										{t.name}
+									</p>
 									<p className='opacity-60 text-base'>
 										{t.artists.map((artist: IArtist) => artist.name).join(', ')}
 									</p>
@@ -65,6 +82,18 @@ function TracklistTable({
 									idx === 0 ? 'pt-6' : ''
 								}`}>
 								{t.artists.map((a: any) => a.name).join(', ')}
+							</td>
+
+							<td
+								className={`py-1 px-4 text-neutral-400 ${
+									idx === 0 ? 'pt-6' : ''
+								}`}>
+								<SkeletonWrapper isFetching={likedIsFetching}>
+									<LikeUnlikeButton
+										trackId={t.id}
+										liked={liked?.includes(t.id)}
+									/>
+								</SkeletonWrapper>
 							</td>
 
 							<td

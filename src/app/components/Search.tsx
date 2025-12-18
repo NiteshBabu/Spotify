@@ -1,6 +1,5 @@
 'use client'
 
-
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { useDebounce } from '@/hooks/useDebounce'
 import { useSearchHistory } from '@/store/searchHistory'
@@ -60,10 +59,11 @@ function Search() {
 	return (
 		<div
 			id='search'
-			className='flex items-center flex-1 outline-none border-2 border-transparent rounded-full px-4 h-13 bg-[#363434] hover:bg-elevated hover:border-primary focus-within:border-primary focus-within:bg-elevated duration-300 relative'>
+			className='group flex items-center flex-1 outline-none border-2 border-transparent rounded-full px-4 h-13 bg-elevated hover:bg-elevated-secondary hover:border-primary focus-within:border-primary focus-within:bg-elevated-secondary duration-300 relative'>
 			<SearchIcon className='opacity-60 group-hover:opacity-100 duration-300' />
 			<input
 				type='text'
+				id='spotify-search'
 				placeholder='What do you want to play?'
 				className='bg-transparent outline-none text-primary w-full ml-3 placeholder:text-secondary font-semibold text-base'
 				onChange={(e) => {
@@ -71,6 +71,7 @@ function Search() {
 					setIsSearching(true)
 				}}
 				onFocus={handleSearchHistoryModal}
+				onFocusCapture={handleSearchHistoryModal}
 				value={query}
 			/>
 			{open && (
@@ -112,7 +113,7 @@ function Search() {
 									e.stopPropagation()
 									popHistory(h)
 								}}
-								className='opacity-0 group-hover:opacity-100 text-gray-400 hover:text-white transition cursor-pointer z-10 px-2'>
+								className='opacity-0 group-hover:opacity-100 text-gray-400 hover:text-white transition cursor-pointer z-10 px-2 focus-within:outline-1 outline-white rounded focus-within:opacity-100'>
 								✕
 							</button>
 						</div>

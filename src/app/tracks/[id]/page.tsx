@@ -1,12 +1,15 @@
 'use client'
 
+import { LikeUnlikeButton } from '@/app/components/LikeUnlikeButton'
 import BrowseCard from '@/components/BrowseCard'
 import SkeletonWrapper from '@/components/SkeletonWrapper'
 import TracklistTable from '@/components/TracklistTable'
 import { useAlbum, useAlbumsByArtist, useTrack } from '@/hooks/useSpotify'
 import { IArtist } from '@/interfaces/artist'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
+import { getLikedSongs } from '@/lib/user.action'
 import { useMusicPlayer } from '@/store/musicPlayer'
+import { useQuery } from '@tanstack/react-query'
 import { PauseIcon, PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -30,6 +33,11 @@ export default function TrackPage() {
 		}
 		return () => clearTimeout(timeoutId)
 	}, [isPlaying])
+
+	const { data: liked } = useQuery({
+		queryFn: getLikedSongs,
+		queryKey: ['spotify', 'liked-songs'],
+	})
 
 	return (
 		<div>
@@ -105,9 +113,10 @@ export default function TrackPage() {
 									)}
 								</button>
 
-								<button className='text-neutral-300 hover:text-white transition text-xl'>
-									♡
-								</button>
+								<LikeUnlikeButton
+									trackId={track?.id}
+									liked={liked?.includes(track?.id)}
+								/>
 
 								<button className='text-neutral-300 hover:text-white transition text-2xl'>
 									⋯
@@ -126,7 +135,13 @@ export default function TrackPage() {
 				<div className='z-10 relative'>
 					<h2 className='text-md font-bold mb-4'>
 						In the Album{' '}
-						<span className='text-2xl ml-2 font-secondary'>{album?.name}</span>
+						<Link
+							href={`/albums/${album?.id}`}
+							className='text-white! hover:underline'>
+							<span className='text-2xl ml-2 font-secondary'>
+								{album?.name}
+							</span>
+						</Link>
 					</h2>
 					<div className='rounded-xl -ml-4'>
 						<TracklistTable

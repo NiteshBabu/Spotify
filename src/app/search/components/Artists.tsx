@@ -29,7 +29,7 @@ function Artists({
 										key={artist.id}>
 										<img
 											src={artist.images?.[0]?.url}
-											className='w-44 h-44 rounded-full'
+											className='max-w-44 max-h-44 rounded-full'
 										/>
 										<p className='font-semibold'>{artist.name}</p>
 										<p className='text-base font-semibold capitalize opacity-60'>

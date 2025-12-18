@@ -3,6 +3,7 @@
 :root {
 	--background: #121212;
 	--elevated: #1f1f1f;
+	--elevated-secondary: #2a2a2a;
 	--player-bg: #181818;
 	--border-subtle: #282828;
 	--text-primary: #ffffff;
@@ -22,6 +23,7 @@
 	/* colors */
 	--color-background: var(--background);
 	--color-elevated: var(--elevated);
+	--color-elevated-secondary: var(--elevated-secondary);
 	--color-player: var(--player-bg);
 	--color-subtle: var(--border-subtle);
 	--color-primary: var(--text-primary);

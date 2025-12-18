@@ -48,19 +48,19 @@ function TopResult({
 	return (
 		top && (
 			<>
-				<h2 className='text-3xl font-bold mb-4'>Top result</h2>
+				<h2 className='text-2xl font-bold mb-3'>Top result</h2>
 				<Link href={top.href || '#'}>
 					<div
-						className='bg-[#1b1b1b] p-4 rounded-lg hover:bg-[#242424]'
+						className='bg-player p-5 rounded-lg hover:bg- duration-300'
 						onClick={() => pushSearchHistory(top)}>
 						<img className='w-40 h-40 rounded mb-3' src={top.image} />
-						<p className='text-xl font-bold'>{top.title}</p>
+						<p className='text-3xl font-bold text-white'>{top.title}</p>
 						<div className='flex text-gray-400 items-center gap-1 font-semibold'>
 							<p className='capitalize'>
 								{top.type === 'track' ? 'song' : top.type}
 							</p>
 							{'•'}
-							<p className='opacity-60'>{top.subtitle}</p>
+							<p className='text-white'>{top.subtitle}</p>
 						</div>
 					</div>
 				</Link>

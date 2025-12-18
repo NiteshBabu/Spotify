@@ -16,16 +16,16 @@ export default function Header() {
 	} = useNavigationHistory()
 
 	return (
-		<header className='flex items-center justify-between px-4 py-3'>
+		<header className='flex items-center justify-between px-4 py-2.5'>
 			<BackForwardButtons />
-			<div className='flex items-center gap-2 flex-1 max-w-[600px] ml-16'>
+			<div className='flex items-center gap-2 flex-1 max-w-[550px] ml-35'>
 				<Link
 					href='/'
 					onClick={() => {
 						reset()
 						startHistoryNavigation()
 					}}
-					className='w-13 h-13 rounded-full bg-elevated flex items-center justify-center opacity-80 hover:opacity-100 hover:scale-105 duration-300'>
+					className='w-13 h-13 rounded-full bg-elevated flex items-center justify-center hover:bg-elevated-secondary hover:scale-105 duration-300'>
 					<HomeIcon />
 				</Link>
 				<Search />
