@@ -2,7 +2,7 @@
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { useIsMounted } from '@/hooks/useIsMounted'
 import { useMusicPlayer } from '@/store/musicPlayer'
-import { ChevronLeftIcon, ListCollapseIcon } from 'lucide-react'
+import { ChevronLeftIcon, PanelRightCloseIcon } from 'lucide-react'
 import { ReactNode, useEffect, useRef, useState } from 'react'
 import {
 	ImperativePanelHandle,
@@ -10,7 +10,7 @@ import {
 	PanelGroup,
 	PanelResizeHandle,
 } from 'react-resizable-panels'
-import Sidebar from './Sidebar'
+import Sidebar from './Sidebar/Sidebar'
 
 function HomepagePanels({ children }: { children: ReactNode }) {
 	const [collapsed, setCollapsed] = useState(true)
@@ -43,7 +43,7 @@ function HomepagePanels({ children }: { children: ReactNode }) {
 						className='p-5 bg-background rounded-xl'>
 						<Sidebar />
 					</Panel>
-					<PanelResizeHandle  />
+					<PanelResizeHandle />
 					<Panel defaultSize={70} className='bg-background rounded-xl'>
 						<div className='max-h-screen overflow-y-auto pb-52'>{children}</div>
 					</Panel>
@@ -75,7 +75,7 @@ function HomepagePanels({ children }: { children: ReactNode }) {
 									collapsed ? 'opacity-0' : 'opacity-60 '
 								}`}
 								onClick={() => playerPanelRef.current?.collapse()}>
-								<ListCollapseIcon />
+								<PanelRightCloseIcon />
 							</button>
 							{musicId ? (
 								<iframe
