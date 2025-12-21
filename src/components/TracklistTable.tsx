@@ -1,13 +1,12 @@
-import { LikeUnlikeButton } from '@/app/components/LikeUnlikeButton'
+import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
 import { getLikedSongs } from '@/lib/user.action'
+import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer'
-import { formatDurationHuman } from '@/utils'
 import { useQuery } from '@tanstack/react-query'
 import { ClockIcon, Play } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import SkeletonWrapper from './SkeletonWrapper'
 
 function TracklistTable({
 	tracks,
@@ -24,6 +23,7 @@ function TracklistTable({
 		queryKey: ['spotify', 'liked-songs'],
 	})
 
+	if (!isFetching && !tracks) return
 	return (
 		<table className='w-full text-left'>
 			<thead className='border-b border-b-gray-600'>
@@ -42,13 +42,15 @@ function TracklistTable({
 					tracks?.map((t: any, idx: number) => (
 						<tr key={t.id} className='group hover:bg-neutral-800/60 transition'>
 							<td
-								className={`py-1 px-4 text-neutral-400 w-10 ${
+								className={`py-1 px-6 text-neutral-400 w-10 ${
 									idx === 0 ? 'pt-6' : ''
 								}`}>
-								<span className='w-10'>
-									<span className='group-hover:hidden'>{idx + 1}</span>
+								<span className='w-10 relative'>
+									<span className='group-hover:opacity-0 opacity-100'>
+										{idx + 1}
+									</span>
 									<Play
-										className='group-hover:block hidden fill-white stroke-0 w-[15px]'
+										className='group-hover:opacity-100 opacity-0 fill-white stroke-0 w-[15px] absolute inset-0'
 										onClick={() => setMusicId(t.id)}
 									/>
 								</span>
@@ -88,12 +90,10 @@ function TracklistTable({
 								className={`py-1 px-4 text-neutral-400 ${
 									idx === 0 ? 'pt-6' : ''
 								}`}>
-								<SkeletonWrapper isFetching={likedIsFetching}>
-									<LikeUnlikeButton
-										trackId={t.id}
-										liked={liked?.includes(t.id)}
-									/>
-								</SkeletonWrapper>
+								<LikeUnlikeButton
+									trackId={t.id}
+									liked={liked?.includes(t.id)}
+								/>
 							</td>
 
 							<td
@@ -117,16 +117,19 @@ export default TracklistTable
 const Skeleton = () => {
 	return Array.from({ length: 5 }).map((_, index) => (
 		<tr key={index}>
-			<td className='py-1 px-1 w-10'>
+			<td className='py-1 w-10'>
 				<span className='w-full rounded h-10 inline-block bg-spotify/10 animate-pulse'></span>
 			</td>
-			<td className='py-1 px-4 w-5/12'>
+			<td className='py-1 w-5/12'>
 				<span className='w-full rounded h-10 inline-block bg-spotify/10 animate-pulse'></span>
 			</td>
-			<td className='py-1 px-4 w-4/12'>
+			<td className='py-1 w-4/12'>
 				<span className='w-full rounded h-10 inline-block bg-spotify/10 animate-pulse'></span>
 			</td>
-			<td className='py-1 px-4 w-3/12'>
+			<td className='py-1 w-3/12'>
+				<span className='w-full rounded h-10 inline-block bg-spotify/10 animate-pulse'></span>
+			</td>
+			<td className='py-1 w-3/12'>
 				<span className='w-full rounded h-10 inline-block bg-spotify/10 animate-pulse'></span>
 			</td>
 		</tr>

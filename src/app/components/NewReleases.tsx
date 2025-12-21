@@ -5,7 +5,6 @@ import { useNewReleases } from '@/hooks/useSpotify'
 
 function NewReleases() {
 	const { data: newReleases, isFetching } = useNewReleases()
-
 	return (
 		<div className=''>
 			<h2 className='text-2xl font-bold mb-2'>New Releases</h2>

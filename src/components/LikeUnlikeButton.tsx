@@ -3,6 +3,7 @@
 import { likeSong, unlikeSong } from '@/lib/user.action'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { HeartIcon } from 'lucide-react'
+import { toast } from 'sonner'
 
 export function LikeUnlikeButton({
 	liked,
@@ -25,13 +26,19 @@ export function LikeUnlikeButton({
 				return [trackId, ...old]
 			})
 		},
+		onSuccess: () => {
+			!liked
+				? toast("Didn't like it?")
+				: toast.success('Nice choice, keep going!')
+		},
 		onError: (_err, _vars, ctx) => {
 			queryClient.setQueryData(['spotify', 'liked-songs'], ctx?.prev)
 		},
 	})
 
 	if (liked === undefined)
-		return <HeartIcon className='fill-zinc-300 stroke-zinc-600 animate-pulse' />
+		// return <HeartIcon className='fill-zinc-600 stroke-zinc-600 animate-pulse' />
+		return <HeartIcon  />
 	return (
 		<button onClick={() => toggleLike.mutate()}>
 			<HeartIcon

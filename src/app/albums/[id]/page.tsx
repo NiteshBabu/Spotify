@@ -1,7 +1,7 @@
 'use client'
 
-import { LikeUnlikeButton } from '@/app/components/LikeUnlikeButton'
 import BrowseCard from '@/components/BrowseCard'
+import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import SkeletonWrapper from '@/components/SkeletonWrapper'
 import TracklistTable from '@/components/TracklistTable'
 import { useAlbum, useTracks } from '@/hooks/useSpotify'
@@ -9,7 +9,7 @@ import { ISimpleArtist } from '@/interfaces/artist'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { getLikedSongs } from '@/lib/user.action'
-import { formatDurationHuman } from '@/utils'
+import { formatDurationHuman } from '@/lib/utils'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -76,11 +76,11 @@ export default function AlbumPage() {
 								isFetching={isFetching}
 								className='w-[60ch] h-5 mt-1'>
 								<div className='text-lg text-neutral-300'>
-									{album?.artists.map((a: ISimpleArtist) => (
+									{album?.artists.map((a: ISimpleArtist, index) => (
 										<Link
 											href={`/artists/${a.id}`}
 											className="after:content-[','] last:after:content-[''] text-lg font-semibold font-secondary"
-											key={a.id}>
+											key={index}>
 											{a.name}
 										</Link>
 									))}{' '}

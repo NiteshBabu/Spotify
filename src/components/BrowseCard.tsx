@@ -1,7 +1,10 @@
 'use client'
 
-import { PlayIcon } from 'lucide-react'
+import { useMusicPlayer } from '@/store/musicPlayer'
+import { MusicIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { SpotifyButton } from './ui/SpotifyButtons'
 
 type BrowseCardProps = {
 	item: {
@@ -9,37 +12,66 @@ type BrowseCardProps = {
 		href?: string
 		image: string
 		title: string
-		subtitle: string
+		titleHref?: string
+		subtitles: {
+			text: string
+			href?: string
+		}[]
 	}
 }
 
 export default function BrowseCard({
-	item: { href, id, image, title, subtitle },
+	item: { href, id, image, title, titleHref, subtitles },
 }: BrowseCardProps) {
 	// const { href, image, title, subtitle } = getCardData(item, type)
-	return (
-		<Link href={href ?? '#'} className='group' key={id + title}>
-			<div
-				className={`bg-[#141414] p-3 rounded hover:bg-[#1b1b1b] cursor-pointer transition w-full aspect-square `}>
-				<div className='relative'>
-					<img src={image} alt={title} className='object-cover rounded' />
-					<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
-						<button className='bg-spotify hover:scale-105 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'>
-							<PlayIcon fill='#000' stroke='none' />
-						</button>
-					</div>
-				</div>
 
-				<div className='mt-2'>
-					<div className='font-medium text-white line-clamp-2'>{title}</div>
-					{subtitle && (
-						<div className='text-sm font-semibold text-gray-400'>
-							{subtitle}
-						</div>
-					)}
+	const { setMusicId } = useMusicPlayer()
+	const router = useRouter()
+
+	return (
+		<div
+			className={`p-3 rounded hover:bg-elevated cursor-pointer transition cards`}
+			onClick={(e) => {
+				if (!href || e.target.closest('a, button')) return
+				router.push(href)
+			}}
+			key={id}>
+			<div className='relative w-full aspect-square'>
+				{image ? (
+					<img src={image} alt={title} className='object-cover rounded' />
+				) : (
+					<div className='bg-accent h-full grid place-content-center rounded'>
+						<MusicIcon size={30} />
+					</div>
+				)}
+				<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
+					<SpotifyButton type='play' />
 				</div>
 			</div>
-		</Link>
+
+			<div className='mt-2'>
+				<Link
+					href={titleHref ?? '#'}
+					className='font-medium text-base text-white line-clamp-2'>
+					{title}
+				</Link>
+				<div className='text-sm line-clamp-1 flex gap-[1px]'>
+					{subtitles &&
+						subtitles.map((s, index) =>
+							s.href ? (
+								<Link
+									key={index}
+									className="text-sm line-clamp-1 hover:underline inline after:content-[','] last:after:content-['']"
+									href={s.href ?? '#'}>
+									{s.text}
+								</Link>
+							) : (
+								<span className='opacity-60'>{s.text}</span>
+							)
+						)}
+				</div>
+			</div>
+		</div>
 	)
 }
 

@@ -20,7 +20,10 @@ export const playlists = pgTable('playlists', {
 		.notNull()
 		.references(() => users.id),
 	name: text('name').notNull(),
+	image: text('image'),
+	description: text('description'),
 	createdAt: timestamp('created_at').defaultNow(),
+	updatedAt: timestamp('updated_at').defaultNow(),
 })
 
 export const playlistTracks = pgTable(

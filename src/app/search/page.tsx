@@ -17,11 +17,11 @@ export default function SearchPage() {
 		data && (
 			<div className='p-6 grid gap-20'>
 				<div className='grid lg:flex gap-4'>
-					<div className='lg:w-1/3'>
+					<div className='lg:w-3/12'>
 						<TopResult data={data} query={q} />
 					</div>
 
-					<div className='lg:w-3/4'>
+					<div className='lg:min-w-full'>
 						<Songs tracks={data?.tracks!} />
 					</div>
 				</div>

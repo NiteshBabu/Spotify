@@ -5,8 +5,10 @@ import { IEntityType } from '@/interfaces/spotify'
 import { ITrack } from '@/interfaces/track'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
+import { useMusicPlayer } from '@/store/musicPlayer'
 import { useSearchHistory } from '@/store/searchHistory'
 import { useQuery } from '@tanstack/react-query'
+import { PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo } from 'react'
 
@@ -22,6 +24,7 @@ function TopResult({
 	query: string
 }) {
 	const { push: pushSearchHistory } = useSearchHistory()
+	const { setMusicId } = useMusicPlayer()
 
 	const artistIds = [
 		...new Set(
@@ -49,11 +52,12 @@ function TopResult({
 		top && (
 			<>
 				<h2 className='text-2xl font-bold mb-3'>Top result</h2>
-				<Link href={top.href || '#'}>
+				<Link href={top.href || '#'} className=''>
 					<div
-						className='bg-player p-5 rounded-lg hover:bg- duration-300'
+						className='bg-player p-5 rounded-lg hover:bg- duration-300 group relative'
 						onClick={() => pushSearchHistory(top)}>
 						<img className='w-40 h-40 rounded mb-3' src={top.image} />
+
 						<p className='text-3xl font-bold text-white'>{top.title}</p>
 						<div className='flex text-gray-400 items-center gap-1 font-semibold'>
 							<p className='capitalize'>
@@ -62,6 +66,15 @@ function TopResult({
 							{'•'}
 							<p className='text-white'>{top.subtitle}</p>
 						</div>
+						{top.type === 'track' && (
+							<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-5 bottom-5'>
+								<button
+									className='bg-spotify hover:scale-105 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'
+									onClick={() => setMusicId(top.id)}>
+									<PlayIcon fill='#000' stroke='none' />
+								</button>
+							</div>
+						)}
 					</div>
 				</Link>
 			</>

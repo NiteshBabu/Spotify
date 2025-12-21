@@ -59,13 +59,13 @@ function Search() {
 	return (
 		<div
 			id='search'
-			className='group flex items-center flex-1 outline-none border-2 border-transparent rounded-full px-4 h-13 bg-elevated hover:bg-elevated-secondary hover:border-primary focus-within:border-primary focus-within:bg-elevated-secondary duration-300 relative'>
-			<SearchIcon className='opacity-60 group-hover:opacity-100 duration-300' />
+			className='group/search flex items-center flex-1 outline-none border-2 border-transparent rounded-full px-4 h-13 bg-elevated hover:bg-elevated-secondary hover:border-primary focus-within:border-primary focus-within:bg-elevated-secondary duration-300 relative'>
+			<SearchIcon className='opacity-60 group-hover/search:opacity-100 duration-300' />
 			<input
 				type='text'
 				id='spotify-search'
 				placeholder='What do you want to play?'
-				className='bg-transparent outline-none text-primary w-full ml-3 placeholder:text-secondary font-semibold text-base'
+				className='bg-transparent outline-none w-full ml-3 text-base'
 				onChange={(e) => {
 					setQuery(e.target.value)
 					setIsSearching(true)
@@ -75,7 +75,7 @@ function Search() {
 				value={query}
 			/>
 			{open && (
-				<div className='absolute left-0 right-0 top-full mt-2 bg-elevated rounded-xl shadow-xl z-50 p-4 pr-0 max-h-90 overflow-y-auto '>
+				<div className='absolute left-0 right-0 top-full mt-2 bg-elevated rounded-xl shadow-xl z-50 p-4 pr-0 max-h-90 overflow-y-auto'>
 					<p className='font-bold mb-2'>Recent searches</p>
 
 					{history.map((h) => (

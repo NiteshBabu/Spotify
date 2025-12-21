@@ -1,7 +1,7 @@
 'use client'
 
-import { LikeUnlikeButton } from '@/app/components/LikeUnlikeButton'
 import BrowseCard from '@/components/BrowseCard'
+import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import SkeletonWrapper from '@/components/SkeletonWrapper'
 import TracklistTable from '@/components/TracklistTable'
 import { useAlbum, useAlbumsByArtist, useTrack } from '@/hooks/useSpotify'
@@ -91,11 +91,11 @@ export default function TrackPage() {
 								isFetching={trackIsFetching}
 								className='w-[40ch] h-5 mt-1'>
 								<p className='text-lg mt-1 text-neutral-300'>
-									{track?.artists.map((a: IArtist) => (
+									{track?.artists.map((a: IArtist, index) => (
 										<Link
 											href={`/artists/${a.id}`}
 											className="after:content-[','] last:after:content-[''] font-secondary "
-											key={a.id}>
+											key={index}>
 											{a.name}
 										</Link>
 									))}
@@ -161,11 +161,12 @@ export default function TrackPage() {
 				</h2>
 
 				<div className='grid grid-flow-col auto-cols-[200px] gap-6 overflow-x-auto'>
-					{moreByArtist?.items.slice(0, 6).map((item: any) => (
+					{moreByArtist?.items.slice(0, 6).map((item: any, index) => (
 						<BrowseCard
+							key={index}
 							item={{
 								...parseSpotifyItem(item),
-								subtitle: item.release_date.split('-')[0],
+								subtitles: [{ text: item.release_date.split('-')[0] }],
 							}}
 						/>
 					))}

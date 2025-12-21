@@ -15,7 +15,7 @@ import Sidebar from './Sidebar/Sidebar'
 function HomepagePanels({ children }: { children: ReactNode }) {
 	const [collapsed, setCollapsed] = useState(true)
 	const isMounted = useIsMounted()
-	const { musicId } = useMusicPlayer()
+const { musicId } = useMusicPlayer()
 	const playerPanelRef = useRef<ImperativePanelHandle>(null)
 
 	useEffect(() => {
@@ -28,9 +28,9 @@ function HomepagePanels({ children }: { children: ReactNode }) {
 	}
 	return (
 		<PanelGroup
+			className='gap-2 min-h-screen'
 			autoSaveId='homepage-wrapper'
-			direction='vertical'
-			className='gap-2'>
+			direction='vertical'>
 			<Panel defaultSize={85}>
 				<PanelGroup
 					autoSaveId='homepage'
@@ -44,7 +44,7 @@ function HomepagePanels({ children }: { children: ReactNode }) {
 						<Sidebar />
 					</Panel>
 					<PanelResizeHandle />
-					<Panel defaultSize={70} className='bg-background rounded-xl'>
+					<Panel defaultSize={60} className='bg-background rounded-xl'>
 						<div className='max-h-screen overflow-y-auto pb-52'>{children}</div>
 					</Panel>
 					<PanelResizeHandle />

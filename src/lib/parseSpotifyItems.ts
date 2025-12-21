@@ -1,5 +1,6 @@
 // Normalise spotify data for BrowseCards
 export function parseSpotifyItem(item: any, type?: string) {
+	if (!item) return
 	const detectedType =
 		type ?? item.type ?? (item.icons ? 'category' : undefined)
 
@@ -11,7 +12,12 @@ export function parseSpotifyItem(item: any, type?: string) {
 				href: `/albums/${item.id}`,
 				image: item.images?.[0]?.url,
 				title: item.name,
-				subtitle: item.artists?.map((a: any) => a.name).join(', ') || '',
+				titleHref: `/albums/${item.id}`,
+				subtitles:
+					item.artists?.map((a: any) => ({
+						text: a.name,
+						href: `/artists/${a.id}`,
+					})) || [],
 			}
 
 		case 'playlist':
@@ -19,9 +25,17 @@ export function parseSpotifyItem(item: any, type?: string) {
 				id: item.id,
 				type: 'playlist',
 				href: `/playlists/${item.id}`,
-				image: item.images?.[0]?.url,
+				image: item.image,
 				title: item.name,
-				subtitle: item.owner?.display_name || 'Playlist',
+				subtitles: [
+					{
+						text: `Playlist • ${
+							item.totalTracks > 1
+								? `${item.totalTracks} songs`
+								: `${item.totalTracks} song`
+						}`,
+					},
+				],
 			}
 
 		case 'artist':
@@ -31,7 +45,7 @@ export function parseSpotifyItem(item: any, type?: string) {
 				href: `/artists/${item.id}`,
 				image: item.images?.[0]?.url,
 				title: item.name,
-				subtitle: 'Artist',
+				subtitles: [{ text: 'Artist' }],
 			}
 
 		case 'category':
@@ -41,7 +55,7 @@ export function parseSpotifyItem(item: any, type?: string) {
 				href: `/categories/${item.id}`,
 				image: item.icons?.[0]?.url,
 				title: item.name,
-				subtitle: item.name,
+				subtitles: [{ text: item.name }],
 			}
 
 		case 'track':
@@ -51,7 +65,12 @@ export function parseSpotifyItem(item: any, type?: string) {
 				href: `/tracks/${item.id}`,
 				image: item.album?.images?.[0]?.url ?? item.images?.[0]?.url ?? null,
 				title: item.name,
-				subtitle: item.artists?.map((a: any) => a.name).join(', '),
+				titleHref: item.href,
+				subtitles:
+					item.artists?.map((a: any) => ({
+						text: a.name,
+						href: `/artists/${a.id}`,
+					})) || [],
 			}
 
 		default:
