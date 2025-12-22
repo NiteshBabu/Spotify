@@ -36,6 +36,7 @@ export default function Library() {
 		queryFn: getPlaylists,
 		queryKey: ['spotify', 'playlists'],
 	})
+
 	const likedSongsQuery = useTracks(liked?.join(',') || '')
 
 	const likedSongs = likedSongsQuery.data
@@ -66,12 +67,12 @@ export default function Library() {
 		if (orderBy === 'name') {
 			result = [...result].sort((x, y) => x.title.localeCompare(y.title))
 		}
-		if (orderBy === 'created_at') {
+		if (orderBy === 'createdAt') {
 			result = [
 				...result
-					.filter((item) => item.type === 'playlist' && item.created_at)
-					.sort((x, y) => y.created_at - x.created_at),
-				...result.filter((item) => item.type != 'playlist'),
+					.filter((item) => item?.type === 'playlist' && item?.createdAt)
+					.sort((x, y) => y?.createdAt - x?.createdAt),
+				...result.filter((item) => item?.type != 'playlist'),
 			]
 		}
 		return result
@@ -167,16 +168,4 @@ function FolderItem({ name, playlistCount }: any) {
 			<ChevronDown size={16} className='ml-auto text-neutral-400' />
 		</div>
 	)
-}
-
-function Skeleton() {
-	return Array.from({ length: 10 }).map((_, index) => (
-		<div className='flex gap-3 p-2' key={index}>
-			<div className='w-15 h-12 rounded inline-block bg-spotify/10 animate-pulse'></div>
-			<div className='grid w-full items-center'>
-				<div className='w-4/5 h-6 rounded inline-block bg-spotify/10 animate-pulse'></div>
-				<div className='w-1/3 h-4 rounded inline-block bg-spotify/10 animate-pulse'></div>
-			</div>
-		</div>
-	))
 }

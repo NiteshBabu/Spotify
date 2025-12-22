@@ -160,7 +160,7 @@
 	}
 
 	::-webkit-scrollbar {
-		width: 10px;
+		width: 5px;
 		height: 5px;
 	}
 
@@ -171,7 +171,7 @@
 
 	::-webkit-scrollbar-thumb {
 		background: #333;
-		border-radius: 10px;
+		border-radius: 5px;
 		width: 5px;
 	}
 

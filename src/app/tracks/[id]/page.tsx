@@ -1,15 +1,18 @@
 'use client'
 
 import BrowseCard from '@/components/BrowseCard'
+import HorizontalScroller from '@/components/HorizontalScroller'
 import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import SkeletonWrapper from '@/components/SkeletonWrapper'
 import TracklistTable from '@/components/TracklistTable'
-import { useAlbum, useAlbumsByArtist, useTrack } from '@/hooks/useSpotify'
+import { useAlbum, useTrack } from '@/hooks/useSpotify'
+import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
+import { spotifyClientFetch } from '@/lib/spotify.client'
 import { getLikedSongs } from '@/lib/user.action'
 import { useMusicPlayer } from '@/store/musicPlayer'
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { PauseIcon, PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -22,8 +25,16 @@ export default function TrackPage() {
 
 	const { data: track, isFetching: trackIsFetching } = useTrack(id as string)
 	const { data: album, isFetching: albumIsFetching } = useAlbum(track?.album.id)
-	const { data: moreByArtist, isFetching: moreByArtistIsFetching } =
-		useAlbumsByArtist(track?.artists[0].id)
+
+	const artists = track?.artists ?? []
+
+	const moreByArtists = useQueries({
+		queries: artists?.map((artist) => ({
+			queryFn: () => spotifyClientFetch(`/artists/${artist.id}/albums`),
+			queryKey: ['spotify', 'artist', 'albums', artist.id],
+			enabled: !!artist.id,
+		})),
+	})
 
 	useEffect(() => {
 		let timeoutId: NodeJS.Timeout
@@ -115,7 +126,7 @@ export default function TrackPage() {
 
 								<LikeUnlikeButton
 									trackId={track?.id}
-									liked={liked?.includes(track?.id)}
+									likedSongs={liked ?? []}
 								/>
 
 								<button className='text-neutral-300 hover:text-white transition text-2xl'>
@@ -149,29 +160,40 @@ export default function TrackPage() {
 								...t,
 								album,
 							}))}
+							likedSongs={liked ?? []}
 							isFetching={albumIsFetching}
 						/>
 					</div>
 				</div>
 			</section>
 
-			<section className='p-8'>
-				<h2 className='text-2xl font-bold mb-4'>
-					More by {track?.artists[0].name}
-				</h2>
+			{moreByArtists.map(
+				(query: any, indx: number) =>
+					query.data?.items && (
+						<section className='p-8' key={indx}>
+							<h2 className='text-2xl font-bold mb-4'>
+								More by
+								<Link href={`/artists/${artists?.[indx].id}`}>
+									<span className='text-3xl ml-2 font-secondary'>
+										{artists?.[indx].name}
+									</span>
+								</Link>
+							</h2>
 
-				<div className='grid grid-flow-col auto-cols-[200px] gap-6 overflow-x-auto'>
-					{moreByArtist?.items.slice(0, 6).map((item: any, index) => (
-						<BrowseCard
-							key={index}
-							item={{
-								...parseSpotifyItem(item),
-								subtitles: [{ text: item.release_date.split('-')[0] }],
-							}}
-						/>
-					))}
-				</div>
-			</section>
+							<HorizontalScroller>
+								{query.data?.items.map((item: IAlbum, index: number) => (
+									<BrowseCard
+										key={index}
+										item={{
+											...parseSpotifyItem(item)!,
+											subtitles: [{ text: item.release_date.split('-')[0] }],
+										}}
+									/>
+								))}
+							</HorizontalScroller>
+						</section>
+					)
+			)}
 		</div>
 	)
 }

@@ -3,20 +3,10 @@
 import { useNavigationHistory } from '@/store/navigtionHistory'
 import { BellIcon, HomeIcon } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import BackForwardButtons from './BackForwardButtons'
 import Search from './Search'
 export default function Header() {
-	const {
-		goBack,
-		goForward,
-		backStack,
-		forwardStack,
-		reset,
-		startHistoryNavigation,
-	} = useNavigationHistory()
-
-	const pathname = usePathname()
+	const { reset, startHistoryNavigation } = useNavigationHistory()
 
 	return (
 		<header className='flex items-center justify-between px-4 py-2.5'>

@@ -28,7 +28,7 @@ export default function AlbumPage() {
 			artists?.map((artist) => ({
 				queryFn: async () =>
 					await spotifyClientFetch(`/artists/${artist.id}/albums`),
-				queryKey: ['spotify', 'album', artist],
+				queryKey: ['spotify', 'artist', 'albums', artist.id],
 				enabled: !!artist.id,
 			})) ?? [],
 	})
@@ -99,7 +99,7 @@ export default function AlbumPage() {
 						</div>
 						<LikeUnlikeButton
 							trackId={album?.id}
-							liked={liked?.includes(album?.id)}
+							isLiked={liked?.includes(album?.id)}
 						/>
 					</div>
 				</section>
@@ -114,6 +114,7 @@ export default function AlbumPage() {
 					<TracklistTable
 						tracks={tracks?.tracks}
 						isFetching={tracksIsFetching}
+						likedSongs={liked ?? []}
 					/>
 				</div>
 			</section>
@@ -129,8 +130,9 @@ export default function AlbumPage() {
 							</h2>
 
 							<div className='grid grid-flow-col auto-cols-[200px] overflow-x-auto'>
-								{query.data?.items.map((item: IAlbum) => (
+								{query.data?.items.map((item: IAlbum, index: number) => (
 									<BrowseCard
+										key={index}
 										item={{
 											...parseSpotifyItem(item),
 											subtitles: [{ text: item.release_date.split('-')[0] }],

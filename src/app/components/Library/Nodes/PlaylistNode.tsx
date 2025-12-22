@@ -1,5 +1,5 @@
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
-import { useLibraryStore } from '@/store/library'
+import { LibraryMode, useLibraryStore } from '@/store/library'
 import { useMusicPlayer } from '@/store/musicPlayer'
 import { FileMusicIcon, PlayIcon } from 'lucide-react'
 import Link from 'next/link'
@@ -47,7 +47,13 @@ export default function PlaylistNode({ node }: { node: LibraryItemBase }) {
 	)
 }
 
-const PlaylistNodeGrid = ({ node, mode }) => {
+const PlaylistNodeGrid = ({
+	node,
+	mode,
+}: {
+	node: LibraryItemBase
+	mode: LibraryMode
+}) => {
 	const { setMusicId } = useMusicPlayer()
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
@@ -83,7 +89,7 @@ const PlaylistNodeGrid = ({ node, mode }) => {
 	)
 }
 
-const PlaylistNodeCompact = ({ node }) => {
+const PlaylistNodeCompact = ({ node }: { node: LibraryItemBase }) => {
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
 			<div className='grid items-center gap-2 p-2 rounded-md group hover:bg-neutral-800 cursor-pointer duration-300 '>

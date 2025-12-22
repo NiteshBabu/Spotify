@@ -17,7 +17,7 @@ export default function LibraryContextMenu({
 	const menuItems = [
 		{
 			label: 'Recent',
-			onClick: () => setOrderBy('created_at'),
+			onClick: () => setOrderBy('createdAt'),
 		},
 		{
 			label: 'Alphabetical',

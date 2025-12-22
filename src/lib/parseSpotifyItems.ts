@@ -2,19 +2,36 @@
 
 import { IEntityType } from '@/interfaces/spotify'
 
-export type LibraryItemBase = {
-	id: string
-	type: IEntityType
-	href: string
-	image?: string
-	title: string
-	titleHref?: string
-	created_at?: number
-	subtitles: {
-		text: string
-		href?: string
-	}[]
-}
+export type LibraryRootItemType = 'playlist' | 'folder'
+
+export type LibraryItemBase =
+	| {
+			id: string
+			type: Exclude<IEntityType, LibraryRootItemType>
+			href: string
+			image?: string
+			title: string
+			titleHref?: string
+			createdAt?: number
+			subtitles: {
+				text: string
+				href?: string
+			}[]
+	  }
+	| {
+			id: string
+			type: LibraryRootItemType
+			href: string
+			image?: string
+			title: string
+			parentId: string
+			position: number
+			createdAt?: number
+			subtitles: {
+				text: string
+				href?: string
+			}[]
+	  }
 
 export function parseSpotifyItem(
 	item: any,
@@ -43,11 +60,13 @@ export function parseSpotifyItem(
 		case 'playlist':
 			return {
 				id: item.id,
-				type: 'playlist',
+				type: item.type ?? 'playlist',
 				href: `/playlists/${item.id}`,
 				image: item.image ?? undefined,
 				title: item.name,
-				created_at: item.created_at,
+				parentId: item.parentId,
+				position: item.position,
+				createdAt: item.createdAt,
 				subtitles: [
 					{
 						text: `Playlist • ${

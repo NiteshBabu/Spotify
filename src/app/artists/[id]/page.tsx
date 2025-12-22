@@ -10,6 +10,8 @@ import {
 } from '@/hooks/useSpotify'
 import { IAlbum } from '@/interfaces/albums'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
+import { getLikedSongs } from '@/lib/user.action'
+import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
@@ -23,9 +25,11 @@ export default function ArtistPage() {
 	const { data: topTracks, isFetching: topTracksIsFetching } =
 		useTopTracksByArtist(id)
 	const { data: albums, isFetching: albumsIsFetching } = useAlbumsByArtist(id)
-	// const albums = spotifyClientFetch(
-	// 	`/artists/${params.id}/albums?include_groups=album,single&limit=30`
-	// )
+
+	const { data: liked } = useQuery({
+		queryFn: getLikedSongs,
+		queryKey: ['spotify', 'liked-songs'],
+	})
 	return (
 		<>
 			<div className='relative w-full overflow-hidden h-[30rem]'>
@@ -82,7 +86,7 @@ export default function ArtistPage() {
 				<div className='z-10 relative'>
 					<h2 className='text-2xl font-bold mb-4'>Popular</h2>
 
-					<TracklistTable tracks={topTracks?.tracks} />
+					<TracklistTable tracks={topTracks?.tracks} likedSongs={liked ?? []} />
 				</div>
 			</section>
 
@@ -94,7 +98,7 @@ export default function ArtistPage() {
 						<BrowseCard
 							key={index}
 							item={{
-								...parseSpotifyItem(album),
+								...parseSpotifyItem(album)!,
 								subtitles: [{ text: album.release_date.split('-')[0] }],
 							}}
 						/>
