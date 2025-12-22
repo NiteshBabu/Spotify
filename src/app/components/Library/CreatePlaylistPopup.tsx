@@ -4,51 +4,26 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from '@/components/ui/popover'
-import { createPlaylist } from '@/lib/user.action'
+import { useCreatePlaylist } from '@/hooks/useSpotify'
 import { PopoverClose } from '@radix-ui/react-popover'
-import { useQueryClient } from '@tanstack/react-query'
 import { BlendIcon, FileMusicIcon, FolderIcon } from 'lucide-react'
-import { useRouter } from 'next/navigation'
 import { ReactNode } from 'react'
-import { toast } from 'sonner'
 
 export function CreatePlaylistPopup({ trigger }: { trigger: ReactNode }) {
-	const queryClient = useQueryClient()
-	const router = useRouter()
+	const createPlaylist = useCreatePlaylist()
 
-	const handleCreatePlaylist = async () => {
-		toast.promise(createPlaylist, {
-			loading: 'Creating playlist...',
-			success: (res) => {
-				if (!res.id) {
-					throw new Error('something went wrong')
-				}
-
-				router.push(`/playlists/${res.id}`)
-
-				queryClient.setQueryData(['spotify', 'playlists'], (old = []) => [
-					res,
-					...(old ?? []),
-				])
-				return `${res.name} Playlist created.`
-			},
-			error: 'Something went wrong.',
-		})
-
-		// TODO:Toast Success
-	}
 	return (
 		<Popover>
 			<PopoverTrigger asChild>{trigger}</PopoverTrigger>
 			<PopoverContent className='p-1 w-fit bg-elevated' align='start'>
 				<div className='grid'>
-					{/* <form action={handleCreatePlaylist} className='grid gap-3'>
+					{/* <form action={createPlaylist} className='grid gap-3'>
 						<Label htmlFor='name'>Playlist Name</Label>
 						<Input id='name' name='name' className='' />
 					</form> */}
 					<PopoverClose asChild>
 						<button
-							onClick={handleCreatePlaylist}
+							onClick={createPlaylist}
 							className='cursor-pointer w-full hover:bg-elevated-secondary p-2 rounded-md group'>
 							<div className='flex gap-4 items-center'>
 								<div className='w-13 h-13 bg-zinc-700 rounded-full grid place-content-center duration-300'>
@@ -68,7 +43,7 @@ export function CreatePlaylistPopup({ trigger }: { trigger: ReactNode }) {
 					</PopoverClose>
 					<button
 						disabled
-						onClick={handleCreatePlaylist}
+						onClick={createPlaylist}
 						className='cursor-pointer w-full hover:bg-elevated-secondary p-2 rounded-md group'>
 						<div className='flex gap-4 items-center'>
 							<div className='w-13 h-13 bg-zinc-700 rounded-full grid place-content-center duration-300'>
@@ -88,7 +63,7 @@ export function CreatePlaylistPopup({ trigger }: { trigger: ReactNode }) {
 					<ContextMenuSeparator />
 					<button
 						disabled
-						onClick={handleCreatePlaylist}
+						onClick={createPlaylist}
 						className='cursor-pointer w-full hover:bg-elevated-secondary p-2 rounded-md group'>
 						<div className='flex gap-4 items-center'>
 							<div className='w-13 h-13 bg-zinc-700 rounded-full grid place-content-center duration-300'>

@@ -1,22 +1,25 @@
 'use client'
 
 import BrowseCard from '@/components/BrowseCard'
+import HorizontalScroller from '@/components/HorizontalScroller'
 import { useCategories } from '@/hooks/useSpotify'
+import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 
 function Categories() {
 	const { data: categories, isFetching } = useCategories()
+
+	const items: (LibraryItemBase | undefined | null)[] = isFetching
+		? Array.from({ length: 10 }, () => undefined)
+		: categories ?? []
+
 	return (
 		<div className=''>
 			<h2 className='text-2xl font-bold mb-2'>Categories</h2>
-			<div className='grid grid-flow-col auto-cols-[150px] md:auto-cols-[200px] overflow-x-auto -ml-2.5'>
-				{isFetching &&
-					Array.from({ length: 10 }).map((_, index) => (
-						<Skeleton key={index} />
-					))}
-				{categories?.map((item: any) => (
-					<BrowseCard item={item} key={item.id} />
+			<HorizontalScroller>
+				{items.map((item, index) => (
+					<BrowseCard item={item} key={index} isFetching={isFetching} />
 				))}
-			</div>
+			</HorizontalScroller>
 		</div>
 	)
 }

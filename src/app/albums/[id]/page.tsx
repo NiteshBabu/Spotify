@@ -5,6 +5,7 @@ import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import SkeletonWrapper from '@/components/SkeletonWrapper'
 import TracklistTable from '@/components/TracklistTable'
 import { useAlbum, useTracks } from '@/hooks/useSpotify'
+import { IAlbum } from '@/interfaces/albums'
 import { ISimpleArtist } from '@/interfaces/artist'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
@@ -127,12 +128,12 @@ export default function AlbumPage() {
 								</span>
 							</h2>
 
-							<div className='grid grid-flow-col auto-cols-[200px] gap-6 overflow-x-auto'>
-								{query.data?.items.map((item: any) => (
+							<div className='grid grid-flow-col auto-cols-[200px] overflow-x-auto'>
+								{query.data?.items.map((item: IAlbum) => (
 									<BrowseCard
 										item={{
 											...parseSpotifyItem(item),
-											subtitle: item.release_date.split('-')[0],
+											subtitles: [{ text: item.release_date.split('-')[0] }],
 										}}
 									/>
 								))}

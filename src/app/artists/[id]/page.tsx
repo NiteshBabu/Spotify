@@ -69,19 +69,6 @@ export default function ArtistPage() {
 								)}
 							</p>
 						</SkeletonWrapper>
-
-						{/* <div className='flex items-center gap-4 mt-6'>
-							<button className='px-8 py-3 bg-spotify rounded-full text-black font-semibold text-lg hover:scale-105 transition'>
-								Play
-							</button>
-
-							<button className='text-neutral-300 hover:text-white transition text-3xl'>
-								♡
-							</button>
-							<button className='text-neutral-300 hover:text-white transition text-3xl'>
-								⋯
-							</button>
-						</div> */}
 					</div>
 				</section>
 			</div>
@@ -103,11 +90,12 @@ export default function ArtistPage() {
 				<h2 className='text-2xl font-bold mb-4'>Discography</h2>
 
 				<div className='grid grid-flow-col auto-cols-[150px] md:auto-cols-[200px] gap-6 overflow-x-auto'>
-					{albums?.items.map((album: IAlbum) => (
+					{albums?.items.map((album: IAlbum, index) => (
 						<BrowseCard
+							key={index}
 							item={{
 								...parseSpotifyItem(album),
-								subtitle: album.release_date.split('-')[0],
+								subtitles: [{ text: album.release_date.split('-')[0] }],
 							}}
 						/>
 					))}
@@ -189,3 +177,5 @@ export function ArtistGallery({ images }: { images: any[] }) {
 		</>
 	)
 }
+
+// export const runtime = 'edge'

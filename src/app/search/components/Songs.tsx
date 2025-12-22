@@ -31,7 +31,7 @@ function Songs({
 				<div className='flex flex-col gap-3 justify-center'>
 					{tracks?.items.slice(0, 4).map((track) => (
 						<div
-							className='flex items-center gap-3  hover:bg-[#222] rounded-md'
+							className='flex items-center gap-3 hover:bg-[#222] rounded-md'
 							onClick={() => pushSearchHistory(parseSpotifyItem(track))}
 							key={track.id}>
 							<div className='relative w-13 h-13 shrink-0'>
@@ -52,12 +52,12 @@ function Songs({
 								</Link>
 								<p className='text-sm opacity-60'>{track.artists[0].name}</p>
 							</div>
-							<div className='ml-auto flex gap-5'>
+							<div className='ml-auto grid grid-cols-2 w-30'>
 								<LikeUnlikeButton
 									trackId={track.id}
 									liked={liked?.includes(track.id)}
 								/>
-								<p className='ml-auto opacity-60 px-5'>
+								<p className='opacity-60 px-5'>
 									{formatDurationHuman(track.duration_ms, 'short')}
 								</p>
 							</div>

@@ -6,6 +6,7 @@ import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer'
 import { useQuery } from '@tanstack/react-query'
 import { ClockIcon, Play } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 function TracklistTable({
@@ -55,7 +56,6 @@ function TracklistTable({
 									/>
 								</span>
 							</td>
-
 							<td
 								className={`py-1 flex gap-3 items-center ${
 									idx === 0 ? 'pt-6' : ''
@@ -73,19 +73,24 @@ function TracklistTable({
 										onClick={() => router.push(`/tracks/${t.id}`)}>
 										{t.name}
 									</p>
-									<p className='opacity-60 text-base'>
-										{t.artists.map((artist: IArtist) => artist.name).join(', ')}
+									<p className=' text-base'>
+										{t.artists.map((artist: IArtist, index: number) => (
+											<Link
+												key={index}
+												href={`/artists/${artist.id}`}
+												className='comma hover:underline text-sm'>
+												{artist.name}
+											</Link>
+										))}
 									</p>
 								</span>
 							</td>
-
 							<td
 								className={`py-1 px-4 text-neutral-400 ${
 									idx === 0 ? 'pt-6' : ''
 								}`}>
 								{t.artists.map((a: any) => a.name).join(', ')}
 							</td>
-
 							<td
 								className={`py-1 px-4 text-neutral-400 ${
 									idx === 0 ? 'pt-6' : ''
@@ -95,7 +100,6 @@ function TracklistTable({
 									liked={liked?.includes(t.id)}
 								/>
 							</td>
-
 							<td
 								className={`py-1 px-4 text-neutral-400 text-sm ${
 									idx === 0 ? 'pt-6' : ''

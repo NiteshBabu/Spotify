@@ -7,7 +7,9 @@ interface SearchHistory {
 	href: string
 	image: string
 	title: string
-	subtitle: string
+	subtitles: {
+		text: string
+	}[]
 }
 interface SearchHistoryState {
 	history: SearchHistory[]

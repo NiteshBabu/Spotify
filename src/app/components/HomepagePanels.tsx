@@ -10,7 +10,7 @@ import {
 	PanelGroup,
 	PanelResizeHandle,
 } from 'react-resizable-panels'
-import Sidebar from './Sidebar/Sidebar'
+import Sidebar from './Library/Library'
 
 function HomepagePanels({ children }: { children: ReactNode }) {
 	const [collapsed, setCollapsed] = useState(true)
@@ -40,7 +40,7 @@ const { musicId } = useMusicPlayer()
 						defaultSize={20}
 						minSize={10}
 						maxSize={20}
-						className='p-5 bg-background rounded-xl'>
+						className='p-4 pr-0 pb-0 bg-background rounded-xl'>
 						<Sidebar />
 					</Panel>
 					<PanelResizeHandle />

@@ -26,11 +26,14 @@ function TopResult({
 	const { push: pushSearchHistory } = useSearchHistory()
 	const { setMusicId } = useMusicPlayer()
 
-	const artistIds = [
-		...new Set(
-			data?.tracks?.items?.flatMap((t) => t.artists.map((a) => a.id)) ?? []
-		),
-	]
+	const artistIds = useMemo(
+		() => [
+			...new Set(
+				data?.tracks?.items?.flatMap((t) => t.artists.map((a) => a.id)) ?? []
+			),
+		],
+		[data]
+	)
 	const { data: artistDetails } = useQuery<IAlbum | ITrack>({
 		queryFn: () =>
 			spotifyClientFetch(
@@ -44,9 +47,10 @@ function TopResult({
 		return new Map(artistDetails?.artists?.map((a) => [a.id, a]) ?? [])
 	}, [artistDetails])
 
-	const top = useMemo(() => {
-		return getTopResult(data, query, artistMap)
-	}, [artistMap])
+	const top = useMemo(
+		() => getTopResult(data, query, artistMap),
+		[data, query, artistMap]
+	)
 
 	return (
 		top && (
@@ -56,7 +60,7 @@ function TopResult({
 					<div
 						className='bg-player p-5 rounded-lg hover:bg- duration-300 group relative'
 						onClick={() => pushSearchHistory(top)}>
-						<img className='w-40 h-40 rounded mb-3' src={top.image} />
+						<img className='w-35 h-35 rounded mb-3' src={top?.image} />
 
 						<p className='text-3xl font-bold text-white'>{top.title}</p>
 						<div className='flex text-gray-400 items-center gap-1 font-semibold'>
@@ -64,7 +68,21 @@ function TopResult({
 								{top.type === 'track' ? 'song' : top.type}
 							</p>
 							{'•'}
-							<p className='text-white'>{top.subtitle}</p>
+							<p className='text-white'>
+								{top.subtitles.map((item) =>
+									item.href ? (
+										<Link
+											className='after:content-[","] last:after:content-[""] hover:underline'
+											href={item.href}>
+											{item.text}
+										</Link>
+									) : (
+										<span className='after:content-[","] last:after:content-[""]'>
+											{item.text}
+										</span>
+									)
+								)}
+							</p>
 						</div>
 						{top.type === 'track' && (
 							<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-5 bottom-5'>

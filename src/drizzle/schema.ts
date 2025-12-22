@@ -22,6 +22,7 @@ export const playlists = pgTable('playlists', {
 	name: text('name').notNull(),
 	image: text('image'),
 	description: text('description'),
+	type: text('type').notNull().default('playlist'),
 	createdAt: timestamp('created_at').defaultNow(),
 	updatedAt: timestamp('updated_at').defaultNow(),
 })

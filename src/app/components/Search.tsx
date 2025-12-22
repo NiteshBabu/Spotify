@@ -97,10 +97,14 @@ function Search() {
 											<p className='text-xs capitalize'>
 												{h.type === 'track' ? 'song' : h.type}
 											</p>
-											{!h.subtitle.toLowerCase().includes(h.type) && (
+											{!h.subtitles?.[0].text
+												.toLowerCase()
+												.includes(h.type) && (
 												<>
 													{'•'}
-													<p className='text-xs truncate'>{h.subtitle}</p>
+													<p className='text-xs truncate'>
+														{h.subtitles?.[0].text}
+													</p>
 												</>
 											)}
 										</div>

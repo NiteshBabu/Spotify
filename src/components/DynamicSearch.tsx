@@ -9,7 +9,7 @@ import { addToPlaylist } from '@/lib/user.action'
 import { useQueryClient } from '@tanstack/react-query'
 import { PlusCircleIcon, SearchIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { ChangeEvent, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
 export function DynamicSearch({ playlistId, trackIds }) {
@@ -19,8 +19,9 @@ export function DynamicSearch({ playlistId, trackIds }) {
 	const queryClient = useQueryClient()
 
 	useEffect(() => {
-		const handler = (e) => {
-			if (!e.target.closest('.search-wrapper')) {
+		const handler = (e: MouseEvent) => {
+			const target = e.target as HTMLElement | null
+			if (!target?.closest('.search-wrapper')) {
 				setOpen(false)
 			}
 		}
@@ -28,7 +29,7 @@ export function DynamicSearch({ playlistId, trackIds }) {
 		return () => window.removeEventListener('click', handler)
 	}, [])
 
-	function handleChange(e) {
+	function handleChange(e: ChangeEvent<HTMLInputElement>) {
 		setQuery(e.target.value)
 		!open && setOpen(true)
 	}
@@ -36,9 +37,9 @@ export function DynamicSearch({ playlistId, trackIds }) {
 	const handlePlaylistTrackUpdate = (track: ITrack) => {
 		toast.promise(() => addToPlaylist(playlistId, track), {
 			success: (res) => {
-				// queryClient.invalidateQueries({
-				// 	queryKey: ['spotify', 'tracks', trackIds],
-				// })
+				queryClient.invalidateQueries({
+					queryKey: ['spotify', 'playlists'],
+				})
 				return 'Nice choice, keep going!'
 			},
 			error: 'Something went wrong!',

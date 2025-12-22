@@ -21,24 +21,29 @@ export function LikeUnlikeButton({
 		},
 		onMutate: async () => {
 			// Optimistic update
+			const previous = queryClient.getQueryData(['spotify', 'liked-songs'])
+
 			queryClient.setQueryData(['spotify', 'liked-songs'], (old: any[]) => {
 				if (old.includes(trackId)) return old.filter((id) => id != trackId)
 				return [trackId, ...old]
 			})
+
+			return { previous }
 		},
 		onSuccess: () => {
 			!liked
 				? toast("Didn't like it?")
 				: toast.success('Nice choice, keep going!')
+			queryClient.invalidateQueries({ queryKey: ['spotify', 'liked-songs'] })
 		},
-		onError: (_err, _vars, ctx) => {
-			queryClient.setQueryData(['spotify', 'liked-songs'], ctx?.prev)
+		onError: (_err, _ids, context) => {
+			queryClient.setQueryData(['spotify', 'liked-songs'], context?.previous)
 		},
 	})
 
 	if (liked === undefined)
 		// return <HeartIcon className='fill-zinc-600 stroke-zinc-600 animate-pulse' />
-		return <HeartIcon  />
+		return <HeartIcon />
 	return (
 		<button onClick={() => toggleLike.mutate()}>
 			<HeartIcon

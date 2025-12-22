@@ -1,81 +1,56 @@
+import { useLibraryStore } from '@/store/library'
 import { X } from 'lucide-react'
-import { Dispatch, SetStateAction } from 'react'
-import { type IFilters } from './Sidebar'
 
-function Filters({
-	filters,
-	setFilters,
-}: {
-	filters: IFilters | null
-	setFilters: Dispatch<SetStateAction<IFilters | null>>
-}) {
+export function Filters() {
+	const { filter, setFilter } = useLibraryStore()
 	return (
-		<div className='flex items-center gap-2 mb-4 overflow-x-scroll'>
-			{filters && (
+		<div
+			className={`${
+				filter ? 'pl-8' : ''
+			} flex items-center gap-2 mb-4 overflow-x-scroll relative`}>
+			{filter && (
 				<button
-					className='bg-elevated hover:bg-elevated-secondary p-1  rounded-full whitespace-nowrap cursor-pointer'
-					onClick={() => setFilters(null)}>
+					className='bg-elevated hover:bg-elevated-secondary p-1 rounded-full whitespace-nowrap cursor-pointer fixed left-4'
+					onClick={() => setFilter(null)}>
 					<X size={20} />
 				</button>
 			)}
 			<button
 				className={`${
-					filters?.type === 'track'
+					filter === 'track'
 						? 'bg-white text-black hover:bg-white/90'
 						: 'bg-elevated hover:bg-elevated-secondary'
 				} px-4 py-1.5 hover:bg-neutral-700 rounded-full whitespace-nowrap cursor-pointer`}
-				onClick={(old) =>
-					setFilters({
-						...old,
-						type: 'track',
-					})
-				}>
+				onClick={() => setFilter('track')}>
 				Songs
 			</button>
 			<button
 				className={`${
-					filters?.type === 'playlist'
+					filter === 'playlist'
 						? 'bg-white text-black hover:bg-white/90'
 						: 'bg-elevated hover:bg-elevated-secondary'
 				} px-4 py-1.5 hover:bg-neutral-700 rounded-full whitespace-nowrap cursor-pointer`}
-				onClick={(old) =>
-					setFilters({
-						...old,
-						type: 'playlist',
-					})
-				}>
+				onClick={() => setFilter('playlist')}>
 				Playlists
 			</button>
 			<button
 				className={`${
-					filters?.type === 'artist'
+					filter === 'artist'
 						? 'bg-white text-black hover:bg-white/90'
 						: 'bg-elevated hover:bg-elevated-secondary'
 				} px-4 py-1.5 hover:bg-neutral-700 rounded-full whitespace-nowrap cursor-pointer`}
-				onClick={(old) =>
-					setFilters({
-						...old,
-						type: 'artist',
-					})
-				}>
+				onClick={() => setFilter('artist')}>
 				Artists
 			</button>
 			<button
 				className={`${
-					filters?.type === 'album'
+					filter === 'album'
 						? 'bg-white text-black hover:bg-white/90'
 						: 'bg-elevated hover:bg-elevated-secondary'
 				} px-4 py-1.5 hover:bg-neutral-700 rounded-full whitespace-nowrap cursor-pointer`}
-				onClick={(old) =>
-					setFilters({
-						...old,
-						type: 'album',
-					})
-				}>
+				onClick={() => setFilter('album')}>
 				Albums
 			</button>
 		</div>
 	)
 }
-
-export default Filters

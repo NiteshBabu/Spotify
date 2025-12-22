@@ -1,6 +1,26 @@
 // Normalise spotify data for BrowseCards
-export function parseSpotifyItem(item: any, type?: string) {
-	if (!item) return
+
+import { IEntityType } from '@/interfaces/spotify'
+
+export type LibraryItemBase = {
+	id: string
+	type: IEntityType
+	href: string
+	image?: string
+	title: string
+	titleHref?: string
+	created_at?: number
+	subtitles: {
+		text: string
+		href?: string
+	}[]
+}
+
+export function parseSpotifyItem(
+	item: any,
+	type?: string
+): LibraryItemBase | null {
+	if (!item) return null
 	const detectedType =
 		type ?? item.type ?? (item.icons ? 'category' : undefined)
 
@@ -10,7 +30,7 @@ export function parseSpotifyItem(item: any, type?: string) {
 				id: item.id,
 				type: 'album',
 				href: `/albums/${item.id}`,
-				image: item.images?.[0]?.url,
+				image: item.images?.[0]?.url ?? undefined,
 				title: item.name,
 				titleHref: `/albums/${item.id}`,
 				subtitles:
@@ -25,8 +45,9 @@ export function parseSpotifyItem(item: any, type?: string) {
 				id: item.id,
 				type: 'playlist',
 				href: `/playlists/${item.id}`,
-				image: item.image,
+				image: item.image ?? undefined,
 				title: item.name,
+				created_at: item.created_at,
 				subtitles: [
 					{
 						text: `Playlist • ${
@@ -43,7 +64,7 @@ export function parseSpotifyItem(item: any, type?: string) {
 				id: item.id,
 				type: 'artist',
 				href: `/artists/${item.id}`,
-				image: item.images?.[0]?.url,
+				image: item.images?.[0]?.url ?? undefined,
 				title: item.name,
 				subtitles: [{ text: 'Artist' }],
 			}
@@ -53,7 +74,7 @@ export function parseSpotifyItem(item: any, type?: string) {
 				id: item.id,
 				type: 'category',
 				href: `/categories/${item.id}`,
-				image: item.icons?.[0]?.url,
+				image: item.icons?.[0]?.url ?? undefined,
 				title: item.name,
 				subtitles: [{ text: item.name }],
 			}
@@ -63,7 +84,8 @@ export function parseSpotifyItem(item: any, type?: string) {
 				id: item.id,
 				type: 'track',
 				href: `/tracks/${item.id}`,
-				image: item.album?.images?.[0]?.url ?? item.images?.[0]?.url ?? null,
+				image:
+					item.album?.images?.[0]?.url ?? item.images?.[0]?.url ?? undefined,
 				title: item.name,
 				titleHref: item.href,
 				subtitles:

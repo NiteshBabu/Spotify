@@ -2,10 +2,14 @@ import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { ICategory } from '@/interfaces/categories'
 import { IPagination } from '@/interfaces/pagination'
+import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
-import { useQuery } from '@tanstack/react-query'
+import { createPlaylist, deletePlaylist } from '@/lib/user.action'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePathname, useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 export function useHomepage() {
 	return useQuery({
@@ -118,4 +122,69 @@ export function useTopTracksByArtist(id: string) {
 		queryFn: () => spotifyClientFetch(`/artists/${id}/top-tracks`),
 		enabled: !!id,
 	})
+}
+
+export function useCreatePlaylist() {
+	const queryClient = useQueryClient()
+	const router = useRouter()
+	return () => {
+		toast.promise(createPlaylist, {
+			loading: 'Creating playlist...',
+			success: (res) => {
+				if (!res.id) {
+					throw new Error('something went wrong')
+				}
+
+				router.push(`/playlists/${res.id}`)
+
+				queryClient.setQueryData(['spotify', 'playlists'], (old: [] = []) => [
+					res,
+					...(old ?? []),
+				])
+				return `${res.name} Playlist created.`
+			},
+			error: 'Something went wrong.',
+		})
+	}
+}
+export function useDeletePlaylist() {
+	const pathname = usePathname()
+	const queryClient = useQueryClient()
+	const router = useRouter()
+
+	const { mutate } = useMutation({
+		mutationFn: deletePlaylist,
+
+		onMutate: async (id: string) => {
+			await queryClient.cancelQueries({
+				queryKey: ['spotify', 'playlists'],
+			})
+
+			const previous = queryClient.getQueryData<IPlaylist[]>([
+				'spotify',
+				'playlists',
+			])
+
+			queryClient.setQueryData<IPlaylist[]>(
+				['spotify', 'playlists'],
+				(old) => old?.filter((p) => p.id !== id) ?? []
+			)
+
+			return { previous, id }
+		},
+
+		onError: (_err, _id, context) => {
+			toast.error(_err.message)
+			queryClient.setQueryData(['spotify', 'playlists'], context?.previous)
+		},
+
+		onSuccess: (_d, _id, context) => {
+			toast.success('Playlist deleted successfully')
+			if (pathname === `/playlists/${context?.id}`) {
+				router.replace('/')
+			}
+		},
+	})
+
+	return mutate
 }
