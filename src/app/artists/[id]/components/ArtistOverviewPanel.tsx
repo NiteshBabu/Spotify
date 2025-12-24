@@ -15,14 +15,6 @@ export default function ArtistOverviewPanel({ artist }: { artist: any }) {
 
 	return (
 		<div className='flex gap-12'>
-			<div className='grid h-[540px] rounded overflow-hidden hover:scale-[1.01] duration-300 max-w-1/2'>
-				<img
-					src={artist?.images[0].url}
-					alt={artist?.name}
-					className='col-start-1 row-start-1 brightness-50 w-full min-h-full object-cover object-center'
-				/>
-				<p className='col-start-1 row-start-1 z-10 w-3/4 p-10 mt-auto'>{bio}</p>
-			</div>
 			<div className='w-72 shrink-0 text-neutral-200 space-y-6 text-right'>
 				{/* Rank */}
 				<div className='bg-spotify text-black text-center px-3 py-4 rounded-xl'>
@@ -57,6 +49,14 @@ export default function ArtistOverviewPanel({ artist }: { artist: any }) {
 						</div>
 					))}
 				</div>
+			</div>
+			<div className='grid h-[540px] rounded overflow-hidden hover:scale-[1.01] duration-300 '>
+				<img
+					src={artist?.images[0].url}
+					alt={artist?.name}
+					className='col-start-1 row-start-1 brightness-50 w-full min-h-full object-cover object-center'
+				/>
+				<p className='col-start-1 row-start-1 z-10 w-3/4 p-10 mt-auto'>{bio}</p>
 			</div>
 		</div>
 	)

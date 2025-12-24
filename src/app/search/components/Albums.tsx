@@ -1,7 +1,8 @@
 import BrowseCard from '@/components/BrowseCard'
+import HorizontalScroller from '@/components/HorizontalScroller'
 import { IAlbum } from '@/interfaces/albums'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
-import { useSearchHistory } from '@/store/searchHistory'
+import { useSearchHistory } from '@/store/searchHistory.store'
 
 function Albums({
 	albums,
@@ -15,7 +16,7 @@ function Albums({
 		albums && (
 			<section>
 				<h2 className='text-2xl font-bold mb-4'>Albums</h2>
-				<div className='grid grid-flow-col auto-cols-[200px] overflow-x-auto'>
+				<HorizontalScroller>
 					{albums.items.slice(0, 8).map((album, index) => (
 						<BrowseCard
 							key={index}
@@ -23,7 +24,7 @@ function Albums({
 							onClick={pushSearchHistory(album)}
 						/>
 					))}
-				</div>
+				</HorizontalScroller>
 			</section>
 		)
 	)

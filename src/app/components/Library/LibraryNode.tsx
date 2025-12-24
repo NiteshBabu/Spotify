@@ -1,4 +1,4 @@
-import { useMusicPlayer } from '@/store/musicPlayer'
+import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { FileMusicIcon, PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import LibraryNodeContextMenu from './NodeContextMenus/PlaylistNodeContextMenu'

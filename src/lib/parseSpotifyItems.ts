@@ -12,7 +12,7 @@ export type LibraryItemBase =
 			image?: string
 			title: string
 			titleHref?: string
-			createdAt?: number
+			createdAt?: Date
 			subtitles: {
 				text: string
 				href?: string
@@ -26,7 +26,7 @@ export type LibraryItemBase =
 			title: string
 			parentId: string
 			position: number
-			createdAt?: number
+			createdAt?: Date
 			subtitles: {
 				text: string
 				href?: string
@@ -61,6 +61,26 @@ export function parseSpotifyItem(
 			return {
 				id: item.id,
 				type: item.type ?? 'playlist',
+				href: `/playlists/${item.id}`,
+				image: item.image ?? undefined,
+				title: item.name,
+				parentId: item.parentId,
+				position: item.position,
+				createdAt: item.createdAt,
+				subtitles: [
+					{
+						text: `Playlist • ${
+							item.totalTracks > 1
+								? `${item.totalTracks} songs`
+								: `${item.totalTracks} song`
+						}`,
+					},
+				],
+			}
+		case 'folder':
+			return {
+				id: item.id,
+				type: item.type ?? 'folder',
 				href: `/playlists/${item.id}`,
 				image: item.image ?? undefined,
 				title: item.name,

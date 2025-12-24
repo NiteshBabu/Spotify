@@ -1,4 +1,5 @@
-import { useNavigationHistory } from '@/store/navigtionHistory'
+import { useLayoutStore } from '@/store/layout.store'
+import { useNavigationHistory } from '@/store/navigtionHistory.store'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
@@ -15,10 +16,12 @@ export default function BackForwardButtons() {
 		forwardStack,
 	} = useNavigationHistory()
 	const router = useRouter()
+	const { collapseLibrary } = useLayoutStore()
 
 	useEffect(() => {
 		if (!pathname) return
 		navigate(pathname)
+		collapseLibrary()
 		endHistoryNavigation()
 	}, [pathname])
 

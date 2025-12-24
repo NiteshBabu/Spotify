@@ -22,7 +22,7 @@ export default function RootLayout({
 						<HomepagePanels>{children}</HomepagePanels>
 						<Toaster
 							icons={{
-								success: "👍",
+								success: '👍',
 							}}
 							position='bottom-center'
 							offset={{ bottom: 150 }}

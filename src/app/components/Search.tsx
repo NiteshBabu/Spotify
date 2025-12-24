@@ -2,7 +2,7 @@
 
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { useDebounce } from '@/hooks/useDebounce'
-import { useSearchHistory } from '@/store/searchHistory'
+import { useSearchHistory } from '@/store/searchHistory.store'
 import { SearchIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'

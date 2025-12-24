@@ -1,7 +1,7 @@
 'use client'
 
 import { IEntityType } from '@/interfaces/spotify'
-import { useMusicPlayer } from '@/store/musicPlayer'
+import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { MusicIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -51,7 +51,7 @@ export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
 						<MusicIcon size={30} />
 					</div>
 				)}
-				<div className='opacity-0 group-hover/browseCard:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
+				<div className='opacity-0 group-hover/browseCard:opacity-100 transition  translate-y-2 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
 					<SpotifyButton type='play' />
 				</div>
 			</div>

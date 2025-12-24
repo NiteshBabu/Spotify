@@ -4,7 +4,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from '@/components/ui/popover'
-import { useLibraryStore } from '@/store/library'
+import { useLibraryStore } from '@/store/library.store'
 import { Grid2x2Icon, Grid3x3Icon, ListIcon, MenuIcon } from 'lucide-react'
 import { ReactNode } from 'react'
 

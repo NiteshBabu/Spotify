@@ -15,7 +15,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog'
-import { useCreatePlaylist, useDeletePlaylist } from '@/hooks/useSpotify'
+import { playlistsMutation } from '@/hooks/mutations'
 import {
 	FileMusicIcon,
 	MinusCircleIcon,
@@ -32,8 +32,8 @@ export default function PlaylistNodeContextMenu({
 	children: ReactNode
 	item: { id: string; title: string }
 }) {
-	const createPlaylist = useCreatePlaylist()
-	const deletePlaylist = useDeletePlaylist()
+	const createPlaylist = playlistsMutation.useCreatePlaylist()
+	const deletePlaylist = playlistsMutation.useDeletePlaylist()
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
 	const menuItems = useMemo(

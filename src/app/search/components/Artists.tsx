@@ -1,6 +1,7 @@
+import HorizontalScroller from '@/components/HorizontalScroller'
 import { IArtist } from '@/interfaces/artist'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
-import { useSearchHistory } from '@/store/searchHistory'
+import { useSearchHistory } from '@/store/searchHistory.store'
 import Link from 'next/link'
 
 function Artists({
@@ -15,7 +16,7 @@ function Artists({
 		artists && (
 			<section>
 				<h2 className='text-2xl font-bold mb-4'>Artists</h2>
-				<div className='grid grid-flow-col auto-cols-[200px] overflow-x-auto'>
+				<HorizontalScroller>
 					{artists.items.slice(0, 8).map((artist, index) => (
 						<Link
 							href={`/artists/${artist.id}`}
@@ -35,7 +36,7 @@ function Artists({
 							</div>
 						</Link>
 					))}
-				</div>
+				</HorizontalScroller>
 			</section>
 		)
 	)

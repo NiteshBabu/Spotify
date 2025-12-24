@@ -1,3 +1,5 @@
+'use client'
+
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { ReactNode, useEffect, useRef, useState } from 'react'
 
@@ -42,7 +44,7 @@ export default function HorizontalScroller({
 		})
 	}
 	return (
-		<div className='group duration-300 relative'>
+		<div className='group duration-300 relative -ml-2'>
 			<div
 				ref={ref}
 				className={`grid grid-flow-col auto-cols-[${cardWidth}px] gap-2 overflow-x-auto snap-x snap-mandatory scroll-smooth overscroll-x-contain scrollbar-hide`}>

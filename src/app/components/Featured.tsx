@@ -1,13 +1,13 @@
 'use client'
 
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
-import { useFeatured } from '@/hooks/useSpotify'
+import { playlistsQuery } from '@/hooks/queries'
 import Link from 'next/link'
 
 function Featured() {
-	const { data: featured, isFetching } = useFeatured()
+	const { data: featured, isFetching } = playlistsQuery.useFeatured()
 	return (
-		<div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-5'>
+		<div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
 			{!isFetching
 				? featured?.map((album) => (
 						<Link

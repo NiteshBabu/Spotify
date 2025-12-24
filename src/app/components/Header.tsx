@@ -1,6 +1,6 @@
 'use client'
 
-import { useNavigationHistory } from '@/store/navigtionHistory'
+import { useNavigationHistory } from '@/store/navigtionHistory.store'
 import { BellIcon, HomeIcon } from 'lucide-react'
 import Link from 'next/link'
 import BackForwardButtons from './BackForwardButtons'

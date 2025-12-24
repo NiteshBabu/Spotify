@@ -1,11 +1,11 @@
 import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
-import { formatDurationHuman } from '@/lib/utils'
-import { useMusicPlayer } from '@/store/musicPlayer'
+import { formatDurationHuman, spotifyPlays } from '@/lib/utils'
+import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { ClockIcon, Play } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 
 function TracklistTable({
 	tracks,
@@ -25,13 +25,15 @@ function TracklistTable({
 	return (
 		<table className='w-full text-left'>
 			<thead className='border-b border-b-gray-600'>
-				<tr className='opacity-60'>
-					<th className='py-3 font-medium px-4'>#</th>
-					<th className='py-3 font-medium'>Title</th>
-					<th className='py-3 font-medium px-4'>Singers</th>
-					<th className='py-3 font-medium px-4'>Liked</th>
-					<th className='py-3 font-medium px-4'>
-						<ClockIcon size={15} />
+				<tr className='opacity-80 text-sm'>
+					<th className='py-2 text-center font-light'>#</th>
+					<th className='py-2 w-3/4 font-light'>Title</th>
+					<th className='py-2 w-[30ch] text-right font-light'>
+						Plays
+					</th>
+					<th className='py-2 w-full text-center font-light'>Liked</th>
+					<th className='py-2 text-center font-light'>
+						<ClockIcon size={15} className='mx-auto' />
 					</th>
 				</tr>
 			</thead>
@@ -60,18 +62,17 @@ const TrackRow = ({
 	idx,
 	isLiked,
 }: {
-	track: ITrack
+	track: ITrack & { plays: string }
 	idx: number
 	isLiked: boolean
 }) => {
 	const { setMusicId } = useMusicPlayer()
 	const router = useRouter()
+	const pathname = usePathname()
+
 	return (
-		<tr key={t.id} className='group hover:bg-neutral-800/60 transition'>
-			<td
-				className={`py-1 px-6 text-neutral-400 w-10 ${
-					idx === 0 ? 'pt-6' : ''
-				}`}>
+		<tr className='group hover:bg-subtle transition'>
+			<td className={`py-1 px-6 text-neutral-400 ${idx === 0 ? 'pt-6' : ''}`}>
 				<span className='w-10 relative'>
 					<span className='group-hover:opacity-0 opacity-100'>{idx + 1}</span>
 					<Play
@@ -80,8 +81,9 @@ const TrackRow = ({
 					/>
 				</span>
 			</td>
-			<td className={`py-1 flex gap-3 items-center ${idx === 0 ? 'pt-6' : ''}`}>
-				{t.album && (
+			<td
+				className={`py-1 flex gap-3 items-center  ${idx === 0 ? 'pt-6' : ''}`}>
+				{!pathname.includes('albums') && (
 					<img
 						src={t.album?.images?.[0].url}
 						alt={t.name}
@@ -94,26 +96,35 @@ const TrackRow = ({
 						onClick={() => router.push(`/tracks/${t.id}`)}>
 						{t.name}
 					</p>
-					<p className=' text-base'>
+					<p className='text-base flex gap-[.5px]'>
 						{t.artists.map((artist: IArtist, index: number) => (
 							<Link
 								key={index}
 								href={`/artists/${artist.id}`}
-								className='comma hover:underline text-sm'>
+								className='comma hover:underline text-sm opacity-80 group-hover:text-white group-hover:opacity-100'>
 								{artist.name}
 							</Link>
 						))}
 					</p>
 				</span>
 			</td>
-			<td className={`py-1 px-4 text-neutral-400 ${idx === 0 ? 'pt-6' : ''}`}>
-				{t.artists.map((a: any) => a.name).join(', ')}
+			<td
+				className={`py-1 opacity-80 text-right text-sm group-hover:opacity-100 ${
+					idx === 0 ? 'pt-6' : ''
+				}`}>
+				{spotifyPlays({
+					id: t.id,
+					popularity: t.popularity,
+				})}
 			</td>
-			<td className={`py-1 px-4 text-neutral-400 ${idx === 0 ? 'pt-6' : ''}`}>
+			<td
+				className={`py-1 px-4 text-neutral-400 text-center ${
+					idx === 0 ? 'pt-6' : ''
+				}`}>
 				<LikeUnlikeButton track={t} isLiked={isLiked} />
 			</td>
 			<td
-				className={`py-1 px-4 text-neutral-400 text-sm ${
+				className={`py-1 px-4 text-neutral-400 text-sm font-semibold ${
 					idx === 0 ? 'pt-6' : ''
 				}`}>
 				{formatDurationHuman(t.duration_ms, 'short')}

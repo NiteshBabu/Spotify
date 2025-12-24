@@ -1,6 +1,8 @@
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
-import { useLibraryStore } from '@/store/library'
-import Node from '../Nodes'
+import { cn } from '@/lib/utils'
+import { useLayoutStore } from '@/store/layout.store'
+import { useLibraryStore } from '@/store/library.store'
+import Node from './Nodes'
 
 export default function LibraryLayout({ items }: { items: LibraryItemBase[] }) {
 	const { mode } = useLibraryStore()
@@ -14,8 +16,15 @@ const ListLayout = ({ items }: { items: LibraryItemBase[] }) => {
 	return items.map((item, index) => <Node key={index} node={item} />)
 }
 const GridLayout = ({ items }: { items: LibraryItemBase[] }) => {
+	const { libraryMode } = useLayoutStore()
 	return (
-		<div className='grid grid-cols-3'>
+		<div
+			className={cn(
+				'grid',
+				libraryMode === 'expanded'
+					? 'grid-cols-[repeat(auto-fit,minmax(160px,1fr))]'
+					: 'grid-cols-[repeat(auto-fit,minmax(100px,1fr))]'
+			)}>
 			{items.map((item, index) => (
 				<Node key={index} node={item} />
 			))}

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { PlayIcon } from 'lucide-react'
 
 export type SpotifyButtonType =
@@ -8,21 +9,15 @@ export type SpotifyButtonType =
 	| 'square'
 	| 'outline'
 
-interface SpotifyButtonProps {
-	type: SpotifyButtonType
-	children?: React.ReactNode
-	onClick?: () => void
-	className?: string
-}
-
 export function SpotifyButton({
 	type,
-	children,
 	onClick,
-	className = '',
-}: SpotifyButtonProps) {
+	className,
+	children,
+	...props
+}: { type: SpotifyButtonType } & React.ComponentProps<'button'>) {
 	let base =
-		'transition font-medium select-none whitespace-nowrap cursor-pointer hover:scale-105 duration-300'
+		'transition font-medium select-none whitespace-nowrap cursor-pointer hover:scale-105 duration-300 disabled:opacity-50'
 
 	const styles = {
 		premium:
@@ -35,10 +30,8 @@ export function SpotifyButton({
 		square:
 			'px-3 py-2 rounded-md bg-[#1b1b1b] text-sm text-primary] hover:bg-[#242424]',
 
-		'see-all': 'text-sm text-secondary] hover:text-primary] hover:underline',
-
 		outline:
-			'px-4 py-1.5 rounded-full text-sm border border-white/40 text-white hover:bg-white hover:text-black transition-all',
+			'px-4 py-1.5 rounded-full text-sm border-1 border-transparent outline text-white hover:scale-105 hover:border-white transition-all',
 	}
 
 	if (type === 'play')
@@ -50,7 +43,8 @@ export function SpotifyButton({
 	return (
 		<button
 			onClick={onClick}
-			className={`${base} ${styles[type]} ${className}`}>
+			className={cn(base, styles[type], className)}
+			{...props}>
 			{children}
 		</button>
 	)

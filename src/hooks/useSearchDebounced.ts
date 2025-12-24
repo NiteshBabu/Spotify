@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearch } from './useSpotify'
+import { useSearch } from './queries/others'
 
 export function useSearchDebounced(query: string) {
 	const [debounced, setDebounced] = useState('')

@@ -3,33 +3,47 @@
 import BrowseCard from '@/components/BrowseCard'
 import SkeletonWrapper from '@/components/SkeletonWrapper'
 import TracklistTable from '@/components/TracklistTable'
-import {
-	useAlbumsByArtist,
-	useArtist,
-	useTopTracksByArtist,
-} from '@/hooks/useSpotify'
+import { SpotifyButton } from '@/components/ui/SpotifyButtons'
+
+import HorizontalScroller from '@/components/HorizontalScroller'
+import { artistsMutation } from '@/hooks/mutations'
+import { artistsQuery, tracksQuery } from '@/hooks/queries'
 import { IAlbum } from '@/interfaces/albums'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
-import { getLikedSongs } from '@/lib/user.action'
+import { getfollowedArtists } from '@/lib/user.action'
+import { cn } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
 import { useParams } from 'next/navigation'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import ArtistOverviewPanel from './components/ArtistOverviewPanel'
 
 export default function ArtistPage() {
 	const params = useParams()
 	const id = params.id as string
 
-	const { data: artist, isFetching: artistIsFetching } = useArtist(id)
+	const { data: artist, isFetching: artistIsFetching } =
+		artistsQuery.useArtist(id)
 	const { data: topTracks, isFetching: topTracksIsFetching } =
-		useTopTracksByArtist(id)
-	const { data: albums, isFetching: albumsIsFetching } = useAlbumsByArtist(id)
+		artistsQuery.useTopTracksByArtist(id)
+	const { data: albums, isFetching: albumsIsFetching } =
+		artistsQuery.useAlbumsByArtist(id)
 
-	const { data: liked } = useQuery({
-		queryFn: getLikedSongs,
-		queryKey: ['spotify', 'liked-songs'],
-	})
+	const { data: likedSongs } = tracksQuery.useLikedSongs()
+	const { data: followedArtists, isLoading: followedArtistsIsFetching } =
+		useQuery({
+			queryFn: getfollowedArtists,
+			queryKey: ['spotify', 'followed-artists'],
+			select: (d) => d.map((item) => item.artistId),
+		})
+	const isFollowing = !!(artist?.id && followedArtists?.includes(artist.id))
+
+	const artistId = artist?.id
+	const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(
+		artistId,
+		isFollowing
+	)
+
 	return (
 		<>
 			<div className='relative w-full overflow-hidden h-[30rem]'>
@@ -40,7 +54,7 @@ export default function ArtistPage() {
 					}}></div>
 				<div className='absolute bottom-0 left-0 right-0 h-50 bg-linear-to-b from-transparent to-background'></div>
 
-				<section className='relative z-10 h-full flex px-8 py-10 gap-5 items-end'>
+				<section className='relative z-10 h-full flex px-5 py-10 gap-5 items-end'>
 					<SkeletonWrapper
 						isFetching={artistIsFetching}
 						className='rounded-full'>
@@ -51,7 +65,7 @@ export default function ArtistPage() {
 						/>
 					</SkeletonWrapper>
 
-					<div className='flex flex-col'>
+					<div className='flex flex-col gap-4'>
 						<SkeletonWrapper
 							isFetching={artistIsFetching}
 							className='w-[60ch] h-20'>
@@ -73,6 +87,20 @@ export default function ArtistPage() {
 								)}
 							</p>
 						</SkeletonWrapper>
+						<SkeletonWrapper
+							isFetching={followedArtistsIsFetching}
+							className='rounded-full w-[10ch]'>
+							<SpotifyButton
+								className={cn(
+									'w-fit transition-colors duration-300',
+									isFollowing && 'bg-spotify'
+								)}
+								type='outline'
+								onClick={() => followUnfollowToggle.mutate()}
+								disabled={followUnfollowToggle.isPending}>
+								{isFollowing ? 'Following' : 'Follow'}
+							</SpotifyButton>
+						</SkeletonWrapper>
 					</div>
 				</section>
 			</div>
@@ -86,14 +114,17 @@ export default function ArtistPage() {
 				<div className='z-10 relative'>
 					<h2 className='text-2xl font-bold mb-4'>Popular</h2>
 
-					<TracklistTable tracks={topTracks?.tracks} likedSongs={liked ?? []} />
+					<TracklistTable
+						tracks={topTracks?.tracks}
+						likedSongs={likedSongs ?? []}
+						isFetching={topTracksIsFetching}
+					/>
 				</div>
 			</section>
 
 			<section className='px-8 mt-12'>
 				<h2 className='text-2xl font-bold mb-4'>Discography</h2>
-
-				<div className='grid grid-flow-col auto-cols-[150px] md:auto-cols-[200px] gap-6 overflow-x-auto'>
+				<HorizontalScroller>
 					{albums?.items.map((album: IAlbum, index) => (
 						<BrowseCard
 							key={index}
@@ -103,7 +134,7 @@ export default function ArtistPage() {
 							}}
 						/>
 					))}
-				</div>
+				</HorizontalScroller>
 			</section>
 
 			<section className='px-8 mt-12 mb-16'>
@@ -127,25 +158,26 @@ export function ArtistGallery({ images }: { images: any[] }) {
 		setActive(i)
 		setOpen(true)
 	}
-
+	const shuffledImage = useMemo(
+		() => [...images].sort(() => Math.random() - 0.5),
+		[images]
+	)
 	return (
 		<>
-			<div className='grid grid-flow-col auto-cols-[200px] gap-4 overflow-x-auto pb-4'>
-				{images
-					?.sort(() => Math.random() - 0.5)
-					.map((img, indx) => (
-						<div
-							key={indx}
-							className='relative w-full aspect-square cursor-pointer group'
-							onClick={() => openModal(indx)}>
-							<img
-								src={img.url}
-								alt="Singer's Image"
-								className='object-cover rounded-lg group-hover:opacity-80 transition fill'
-							/>
-						</div>
-					))}
-			</div>
+			<HorizontalScroller>
+				{shuffledImage.map((img, indx) => (
+					<div
+						key={indx}
+						className='relative w-full aspect-square cursor-pointer group'
+						onClick={() => openModal(indx)}>
+						<img
+							src={img.url}
+							alt="Singer's Image"
+							className='object-cover rounded-lg group-hover:opacity-80 transition fill'
+						/>
+					</div>
+				))}
+			</HorizontalScroller>
 
 			{open && (
 				<div

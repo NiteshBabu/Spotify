@@ -1,55 +1,72 @@
 'use client'
 
-import { useTracks } from '@/hooks/useSpotify'
+import { artistsQuery, tracksQuery } from '@/hooks/queries'
 import { IEntityType } from '@/interfaces/spotify'
-import { LibraryModeIcons } from '@/lib/constants'
+import { LibraryModeIcons, LibraryOrderBy } from '@/lib/constants'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
-import { getLikedSongs, getPlaylists } from '@/lib/user.action'
-import { useLibraryStore } from '@/store/library'
+import { getfollowedArtists, getPlaylists } from '@/lib/user.action'
+import { cn } from '@/lib/utils'
+import { useLayoutStore } from '@/store/layout.store'
+import { useLibraryStore } from '@/store/library.store'
 import { useQuery } from '@tanstack/react-query'
 import {
 	ChevronDown,
-	ExpandIcon,
 	FolderIcon,
 	LibraryIcon,
-	Plus,
+	Maximize2,
+	Minimize2,
+	PlusIcon,
 } from 'lucide-react'
 import { useMemo } from 'react'
 import { CreatePlaylistPopup } from './CreatePlaylistPopup'
 import { Filters } from './Filters'
+import LibraryLayout from './LibraryLayout'
 import LibraryNode from './LibraryNode'
 import LibraryContextMenu from './NodeContextMenus/LibraryContextMenu'
-import LibraryLayout from './NodeContextMenus/LibraryLayout'
 
 export interface IFilters {
 	type: IEntityType
 }
 
-export default function Library() {
+export default function Library({
+	onToggleExpand,
+}: {
+	onToggleExpand: () => void
+}) {
 	const { mode, search, setSearch, filter, orderBy } = useLibraryStore()
+	const { libraryMode, expandLibrary, collapseLibrary } = useLayoutStore()
 
-	const { data: liked } = useQuery({
-		queryFn: getLikedSongs,
-		queryKey: ['spotify', 'liked-songs'],
-	})
+	const { data: liked } = tracksQuery.useLikedSongs()
 	const playlistsQuery = useQuery({
 		queryFn: getPlaylists,
 		queryKey: ['spotify', 'playlists'],
 	})
+	const { data: followedArtistsIds } = useQuery({
+		queryFn: getfollowedArtists,
+		queryKey: ['spotify', 'followed-artists'],
+		select: (d) => d.map((item) => item.artistId),
+	})
 
-	const likedSongsQuery = useTracks(liked?.join(',') || '')
+	const likedSongsQuery = tracksQuery.useTracks(liked?.join(',') || '')
+	const followedArtistsQuery = artistsQuery.useArtist(
+		followedArtistsIds?.join(',') || '',
+		true
+	)
 
 	const likedSongs = likedSongsQuery.data
 		? likedSongsQuery.data.tracks.map((s) => parseSpotifyItem(s))
 		: []
 	const playlists = playlistsQuery.data
-		? playlistsQuery.data.map((p) =>
-				parseSpotifyItem({ ...p, type: 'playlist' })
-		  )
+		? playlistsQuery.data.map((p) => parseSpotifyItem(p))
+		: []
+	const followedArtists = followedArtistsQuery.data
+		? followedArtistsQuery.data.artists.map((p) => parseSpotifyItem(p))
 		: []
 
 	const filteredEntity = useMemo(() => {
-		let result = [...playlists, ...likedSongs].filter(Boolean)
+		let result = [...playlists, ...likedSongs, ...followedArtists].filter(
+			Boolean
+		)
 
 		if (filter) {
 			result = result.filter(
@@ -76,47 +93,70 @@ export default function Library() {
 			]
 		}
 		return result
-	}, [filter, search, orderBy, likedSongs, playlists])
+	}, [filter, search, orderBy, likedSongs, playlists, followedArtists])
 
 	return (
-		<div className='h-full flex flex-col text-sm '>
+		<div className='h-full flex flex-col text-sm group/library'>
 			<div className='pr-4'>
-				<div className='flex items-center justify-between mb-4'>
-					<div className='flex items-center gap-2 font-semibold text-neutral-100'>
-						{/* TODO: Toggle Panel */}
-						<LibraryIcon size={18} />
+				<div className='flex items-center justify-between mb-4 '>
+					<div className='flex items-center font-semibold -translate-x-7 text-base gap-2 group-hover/library:translate-x-0 group-hover/library:gap-1 duration-300'>
+						<button className='pr-1 cursor-pointer opacity-80 hover:opacity-100 hover:brightness-125' onClick={collapseLibrary}>
+							<LibraryIcon
+								size={18}
+								className='opacity-0 group-hover/library:opacity-100 duration-300'
+							/>
+						</button>
 						Your Library
 					</div>
 
 					<div className='flex items-center gap-2'>
-						<button className='p-1 hover:bg-neutral-700 rounded'>
-							<CreatePlaylistPopup trigger={<Plus size={18} />} />
-						</button>
+						<CreatePlaylistPopup
+							trigger={
+								<button
+									type='outline'
+									className='flex gap-1 rounded-full bg-accent items-center justify-between px-4 py-2 cursor-pointer hover:brightness-125 duration-300 font-bold'
+									title='Create Playlist'>
+									<PlusIcon size={20} className='stroke-2 opacity-80' />
+									Create
+								</button>
+							}
+						/>
 
-						<button className='p-1 hover:bg-neutral-700 rounded'>
-							{/* TODO: Go To Liked Pages */}
-							<ExpandIcon size={18} />
+						<button
+							className='p-2 hover:bg-subtle rounded-full cursor-pointer'
+							title={
+								libraryMode === 'normal'
+									? 'Expand Your Library'
+									: 'Minimise Your Library'
+							}
+							onClick={onToggleExpand}>
+							{libraryMode === 'normal' ? (
+								<Maximize2 size={18} />
+							) : (
+								<Minimize2 size={18} />
+							)}
 						</button>
 					</div>
 				</div>
+				<div
+					className={cn(libraryMode === 'expanded' && 'flex justify-between')}>
+					<Filters />
+					<div className='flex items-center justify-between gap-5 mb-2'>
+						<input
+							placeholder='Search in your library'
+							type='search'
+							className='bg-elevated rounded px-3 py-1 outline-none'
+							onChange={(e) => setSearch(e.target.value)}
+							value={search}
+						/>
 
-				<Filters />
-
-				<div className='flex items-center justify-between mb-2'>
-					<input
-						placeholder='Search in your library'
-						type='search'
-						className='bg-elevated rounded px-3 py-2 outline-none'
-						onChange={(e) => setSearch(e.target.value)}
-						value={search}
-					/>
-
-					{/* TODO: Maybe Grid & List Item */}
-					<LibraryContextMenu>
-						<div className='flex items-center gap-1 opacity-60'>
-							{orderBy} {LibraryModeIcons[mode]}
-						</div>
-					</LibraryContextMenu>
+						{/* TODO: Maybe Grid & List Item */}
+						<LibraryContextMenu>
+							<div className='flex items-center gap-1 opacity-60 hover:scale-105 hover:opacity-100 cursor-pointer duration-300'>
+								{LibraryOrderBy[orderBy]} {LibraryModeIcons[mode]}
+							</div>
+						</LibraryContextMenu>
+					</div>
 				</div>
 			</div>
 

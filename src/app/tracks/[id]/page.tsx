@@ -5,14 +5,13 @@ import HorizontalScroller from '@/components/HorizontalScroller'
 import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import SkeletonWrapper from '@/components/SkeletonWrapper'
 import TracklistTable from '@/components/TracklistTable'
-import { useAlbum, useTrack } from '@/hooks/useSpotify'
+import { albumsQuery, tracksQuery } from '@/hooks/queries'
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
-import { getLikedSongs } from '@/lib/user.action'
-import { useMusicPlayer } from '@/store/musicPlayer'
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { useMusicPlayer } from '@/store/musicPlayer.store'
+import { useQueries } from '@tanstack/react-query'
 import { PauseIcon, PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -23,11 +22,15 @@ export default function TrackPage() {
 	const { setMusicId } = useMusicPlayer()
 	const [isPlaying, setIsPlaying] = useState(false)
 
-	const { data: track, isFetching: trackIsFetching } = useTrack(id as string)
-	const { data: album, isFetching: albumIsFetching } = useAlbum(track?.album.id)
+	const { data: liked } = tracksQuery.useLikedSongs()
+	const { data: track, isFetching: trackIsFetching } = tracksQuery.useTrack(
+		id as string
+	)
+	const { data: album, isFetching: albumIsFetching } = albumsQuery.useAlbum(
+		track?.album.id
+	)
 
 	const artists = track?.artists ?? []
-
 	const moreByArtists = useQueries({
 		queries: artists?.map((artist) => ({
 			queryFn: () => spotifyClientFetch(`/artists/${artist.id}/albums`),
@@ -44,11 +47,6 @@ export default function TrackPage() {
 		}
 		return () => clearTimeout(timeoutId)
 	}, [isPlaying])
-
-	const { data: liked } = useQuery({
-		queryFn: getLikedSongs,
-		queryKey: ['spotify', 'liked-songs'],
-	})
 
 	return (
 		<div>
@@ -69,14 +67,13 @@ export default function TrackPage() {
 					allowFullScreen={true}
 					style={{
 						bottom: '0',
-						// left: '4.9rem',
 						right: '0',
 					}}
 					allow='autoplay;'
 					loading='lazy'></iframe>
 				<div className='absolute bottom-0 left-0 right-0 h-30 bg-linear-to-b from-transparent to-background'></div>
 
-				<section className='relative z-10 h-full flex items-end px-8 py-10 pointer-events-nne'>
+				<section className='relative z-10 h-full flex items-end px-5 py-10 pointer-events-nne'>
 					<div className='flex gap-8 items-end'>
 						<SkeletonWrapper isFetching={trackIsFetching}>
 							<img
@@ -124,10 +121,12 @@ export default function TrackPage() {
 									)}
 								</button>
 
-								<LikeUnlikeButton
-									trackId={track?.id}
-									likedSongs={liked ?? []}
-								/>
+								{track && (
+									<LikeUnlikeButton
+										track={track}
+										isLiked={liked?.includes(track.id)}
+									/>
+								)}
 
 								<button className='text-neutral-300 hover:text-white transition text-2xl'>
 									⋯
@@ -137,24 +136,26 @@ export default function TrackPage() {
 					</div>
 				</section>
 			</div>
-			<section className='p-8 relative'>
+			<section className='p-5 relative'>
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-[.3] blur-3xl z-0 h-[10rem]'
 					style={{
 						backgroundImage: `url(${album?.images[0].url})`,
 					}}></div>
 				<div className='z-10 relative'>
-					<h2 className='text-md font-bold mb-4'>
-						In the Album{' '}
-						<Link
-							href={`/albums/${album?.id}`}
-							className='text-white! hover:underline'>
-							<span className='text-2xl ml-2 font-secondary'>
-								{album?.name}
-							</span>
-						</Link>
-					</h2>
-					<div className='rounded-xl -ml-4'>
+					<SkeletonWrapper isFetching={albumIsFetching} className='w-[30ch]'>
+						<h2 className='text-md font-bold mb-4'>
+							In the Album{' '}
+							<Link
+								href={`/albums/${album?.id}`}
+								className='text-white! hover:underline'>
+								<span className='text-2xl ml-2 font-secondary'>
+									{album?.name}
+								</span>
+							</Link>
+						</h2>
+					</SkeletonWrapper>
+					<div className='rounded-xl'>
 						<TracklistTable
 							tracks={album?.tracks.items.map((t) => ({
 								...t,

@@ -1,3 +1,5 @@
+import { SpotifyButton } from '@/components/ui/SpotifyButtons'
+import { artistsMutation } from '@/hooks/mutations'
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { IPlaylist } from '@/interfaces/playlists'
@@ -5,11 +7,14 @@ import { IEntityType } from '@/interfaces/spotify'
 import { ITrack } from '@/interfaces/track'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
-import { useMusicPlayer } from '@/store/musicPlayer'
-import { useSearchHistory } from '@/store/searchHistory'
+import { getfollowedArtists } from '@/lib/user.action'
+import { cn } from '@/lib/utils'
+import { useMusicPlayer } from '@/store/musicPlayer.store'
+import { useSearchHistory } from '@/store/searchHistory.store'
 import { useQuery } from '@tanstack/react-query'
 import { PlayIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useMemo } from 'react'
 
 function TopResult({
@@ -25,6 +30,7 @@ function TopResult({
 }) {
 	const { push: pushSearchHistory } = useSearchHistory()
 	const { setMusicId } = useMusicPlayer()
+	const router = useRouter()
 
 	const artistIds = useMemo(
 		() => [
@@ -52,16 +58,52 @@ function TopResult({
 		[data, query, artistMap]
 	)
 
+	const { data: followedArtists } = useQuery({
+		queryFn: getfollowedArtists,
+		queryKey: ['spotify', 'followed-artists'],
+		select: (d) => d.map((item) => item.artistId),
+	})
+	const isFollowing = !!(top?.id && followedArtists?.includes(top.id))
+
+	const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(
+		top?.id,
+		isFollowing
+	)
 	return (
 		top && (
 			<>
 				<h2 className='text-2xl font-bold mb-3'>Top result</h2>
-				<Link href={top.href || '#'} className=''>
-					<div
-						className='bg-player p-5 rounded-lg hover:bg- duration-300 group relative'
-						onClick={() => pushSearchHistory(top)}>
-						<img className='w-35 h-35 rounded mb-3' src={top?.image} />
-
+				<div
+					className='bg-player p-5 rounded-lg hover:bg-subtle cursor-pointer duration-300 group relative'
+					onClick={(e) => {
+						if ((e.target as HTMLElement).closest('a, button')) return
+						top.href && router.push(top.href)
+						pushSearchHistory(top)
+					}}>
+					<div className='flex justify-between items-start gap-3'>
+						<img
+							className={cn(
+								'w-35 h-35 rounded mb-3',
+								top.type === 'artist' && 'rounded-full'
+							)}
+							src={top?.image}
+						/>
+						{top.type === 'artist' && followUnfollowToggle && (
+							<div className='flex'>
+								<SpotifyButton
+									className={cn(isFollowing && 'bg-spotify')}
+									type='outline'
+									onClick={(e) => {
+										e.preventDefault()
+										followUnfollowToggle.mutate()
+									}}
+									disabled={followUnfollowToggle.isPending}>
+									{isFollowing ? 'Following' : 'Follow'}
+								</SpotifyButton>
+							</div>
+						)}
+					</div>
+					<div className='grid'>
 						<p className='text-3xl font-bold text-white'>{top.title}</p>
 						<div className='flex text-gray-400 items-center gap-1 font-semibold'>
 							<p className='capitalize'>
@@ -69,32 +111,35 @@ function TopResult({
 							</p>
 							{'•'}
 							<p className='text-white'>
-								{top.subtitles.map((item) =>
+								{top.subtitles.map((item, index) =>
 									item.href ? (
 										<Link
 											className='after:content-[","] last:after:content-[""] hover:underline'
-											href={item.href}>
+											href={item.href}
+											key={index}>
 											{item.text}
 										</Link>
 									) : (
-										<span className='after:content-[","] last:after:content-[""]'>
+										<span
+											className='after:content-[","] last:after:content-[""]'
+											key={index}>
 											{item.text}
 										</span>
 									)
 								)}
 							</p>
 						</div>
-						{top.type === 'track' && (
-							<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-5 bottom-5'>
-								<button
-									className='bg-spotify hover:scale-105 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'
-									onClick={() => setMusicId(top.id)}>
-									<PlayIcon fill='#000' stroke='none' />
-								</button>
-							</div>
-						)}
 					</div>
-				</Link>
+					{top.type === 'track' && (
+						<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-5 bottom-5'>
+							<button
+								className='bg-spotify hover:scale-105 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'
+								onClick={() => setMusicId(top.id)}>
+								<PlayIcon fill='#000' stroke='none' />
+							</button>
+						</div>
+					)}
+				</div>
 			</>
 		)
 	)

@@ -1,4 +1,4 @@
-import { useLibraryStore } from '@/store/library'
+import { useLibraryStore } from '@/store/library.store'
 import { X } from 'lucide-react'
 
 export function Filters() {

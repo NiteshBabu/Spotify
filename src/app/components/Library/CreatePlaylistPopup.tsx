@@ -4,13 +4,13 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from '@/components/ui/popover'
-import { useCreatePlaylist } from '@/hooks/useSpotify'
+import { playlistsMutation } from '@/hooks/mutations'
 import { PopoverClose } from '@radix-ui/react-popover'
 import { BlendIcon, FileMusicIcon, FolderIcon } from 'lucide-react'
 import { ReactNode } from 'react'
 
 export function CreatePlaylistPopup({ trigger }: { trigger: ReactNode }) {
-	const createPlaylist = useCreatePlaylist()
+	const createPlaylist = playlistsMutation.useCreatePlaylist()
 
 	return (
 		<Popover>

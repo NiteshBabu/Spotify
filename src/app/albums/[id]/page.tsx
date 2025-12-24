@@ -1,26 +1,24 @@
 'use client'
 
 import BrowseCard from '@/components/BrowseCard'
-import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import SkeletonWrapper from '@/components/SkeletonWrapper'
 import TracklistTable from '@/components/TracklistTable'
-import { useAlbum, useTracks } from '@/hooks/useSpotify'
+import { albumsQuery, tracksQuery } from '@/hooks/queries'
 import { IAlbum } from '@/interfaces/albums'
 import { ISimpleArtist } from '@/interfaces/artist'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
-import { getLikedSongs } from '@/lib/user.action'
 import { formatDurationHuman } from '@/lib/utils'
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { useQueries } from '@tanstack/react-query'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
 export default function AlbumPage() {
 	const { id } = useParams()
-	const { data: album, isFetching } = useAlbum(id as string)
+	const { data: album, isFetching } = albumsQuery.useAlbum(id as string)
 	const artists = album?.artists
 
-	const { data: tracks, isFetching: tracksIsFetching } = useTracks(
+	const { data: tracks, isFetching: tracksIsFetching } = tracksQuery.useTracks(
 		album?.tracks.items.map((item) => item.id).join(',')!
 	)
 	const relatedAlbumsQueries = useQueries({
@@ -33,10 +31,7 @@ export default function AlbumPage() {
 			})) ?? [],
 	})
 
-	const { data: liked } = useQuery({
-		queryFn: getLikedSongs,
-		queryKey: ['spotify', 'liked-songs'],
-	})
+	const { data: liked } =tracksQuery.useLikedSongs()
 
 	return (
 		<>
@@ -80,7 +75,7 @@ export default function AlbumPage() {
 									{album?.artists.map((a: ISimpleArtist, index) => (
 										<Link
 											href={`/artists/${a.id}`}
-											className="after:content-[','] last:after:content-[''] text-lg font-semibold font-secondary"
+											className="after:content-[','] last:after:content-[''] text-lg font-semibold font-secondary hover:underline"
 											key={index}>
 											{a.name}
 										</Link>
@@ -97,10 +92,6 @@ export default function AlbumPage() {
 								</div>
 							</SkeletonWrapper>
 						</div>
-						<LikeUnlikeButton
-							trackId={album?.id}
-							isLiked={liked?.includes(album?.id)}
-						/>
 					</div>
 				</section>
 			</div>
@@ -118,9 +109,9 @@ export default function AlbumPage() {
 					/>
 				</div>
 			</section>
-			{relatedAlbumsQueries.map(
-				(query: any, indx: number) =>
-					query.data?.items && (
+			{relatedAlbumsQueries.map((query: any, indx: number) =>
+				query.data ? (
+					query.data.items && (
 						<section className='p-8' key={indx}>
 							<h2 className='text-2xl font-bold mb-4'>
 								More by
@@ -134,7 +125,7 @@ export default function AlbumPage() {
 									<BrowseCard
 										key={index}
 										item={{
-											...parseSpotifyItem(item),
+											...parseSpotifyItem(item)!,
 											subtitles: [{ text: item.release_date.split('-')[0] }],
 										}}
 									/>
@@ -142,6 +133,9 @@ export default function AlbumPage() {
 							</div>
 						</section>
 					)
+				) : (
+					"HI"
+				)
 			)}
 		</>
 	)

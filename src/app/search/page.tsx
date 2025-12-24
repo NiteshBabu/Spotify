@@ -1,6 +1,6 @@
 'use client'
 
-import { useSearch } from '@/hooks/useSpotify'
+import { useSearch } from '@/hooks/queries/others'
 import { useSearchParams } from 'next/navigation'
 import Albums from './components/Albums'
 import Artists from './components/Artists'
@@ -15,7 +15,7 @@ export default function SearchPage() {
 	if (isLoading) return <SpotifySearchLoader />
 	return (
 		data && (
-			<div className='p-6 grid gap-20'>
+			<div className='flex flex-col gap-20 p-4'>
 				<div className='flex gap-4'>
 					<div className='w-1/4'>
 						<TopResult data={data} query={q} />

@@ -17,7 +17,7 @@ export default async function PlaylistPage({ params }: PageProps) {
 	const trackIds = tracks.map((t) => t.trackId)
 
 	return (
-		<div className='h-full w-full p-6 grid gap-10'>
+		<div className='h-full w-full p-6 flex flex-col gap-10'>
 			<PlaylistEditor playlist={playlist} />
 			<div className='grid gap-3'>
 				<h2 className='text-xl'>Let's find something for your playlist</h2>

@@ -2,11 +2,11 @@
 
 import BrowseCard from '@/components/BrowseCard'
 import HorizontalScroller from '@/components/HorizontalScroller'
-import { useCategories } from '@/hooks/useSpotify'
+import { playlistsQuery } from '@/hooks/queries'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 
 function Categories() {
-	const { data: categories, isFetching } = useCategories()
+	const { data: categories, isFetching } = playlistsQuery.useCategories()
 
 	const items: (LibraryItemBase | undefined | null)[] = isFetching
 		? Array.from({ length: 10 }, () => undefined)

@@ -7,8 +7,9 @@ import {
 	playlistTracks,
 	recentlyPlayed,
 } from '@/drizzle/schema.sqlite'
+import { ITrack } from '@/interfaces/track'
 import { db } from '@/lib/db'
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
 import { revalidatePath } from 'next/cache'
 const USER_ID = 'nishu'
@@ -150,3 +151,38 @@ export async function removeFromPlaylist(playlistId: string, trackId: string) {
 	revalidatePath(`/playlist/${playlistId}`)
 }
 
+export async function followArtist(artistId: string) {
+	await db
+		.insert(followedArtists)
+		.values({
+			userId: USER_ID,
+			artistId,
+		})
+		.onConflictDoNothing()
+}
+
+export async function unfollowArtist(artistId: string) {
+	await db
+		.delete(followedArtists)
+		.where(
+			and(
+				eq(followedArtists.userId, USER_ID),
+				eq(followedArtists.artistId, artistId)
+			)
+		)
+}
+
+export async function getfollowedArtists() {
+	return await db
+		.select()
+		.from(followedArtists)
+		.where(eq(followedArtists.userId, USER_ID))
+}
+
+export async function logRecentlyPlayed(trackId: string) {
+	await db.insert(recentlyPlayed).values({
+		id: nanoid(),
+		userId: USER_ID,
+		trackId,
+	})
+}

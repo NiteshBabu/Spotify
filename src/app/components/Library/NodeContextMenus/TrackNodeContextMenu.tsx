@@ -15,28 +15,44 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog'
-import { useCreatePlaylist, useDeletePlaylist } from '@/hooks/useSpotify'
-import { unlikeSong } from '@/lib/user.action'
-import { FileMusicIcon, ShareIcon, ThumbsDownIcon } from 'lucide-react'
+import { playlistsMutation, tracksMutation } from '@/hooks/mutations'
+import { LibraryItemBase } from '@/lib/parseSpotifyItems'
+import { cn } from '@/lib/utils'
+import {
+	FileMusicIcon,
+	ShareIcon,
+	ThumbsDownIcon,
+	ThumbsUpIcon,
+} from 'lucide-react'
 import { ReactNode, useMemo, useState } from 'react'
 
 export default function TrackNodeContextMenu({
 	children,
 	item,
+	isLiked = true,
 }: {
 	children: ReactNode
-	item: { id: string; title: string }
+	item: LibraryItemBase
+	isLiked: boolean
 }) {
-	const createPlaylist = useCreatePlaylist()
-	const deletePlaylist = useDeletePlaylist()
+	const createPlaylist = playlistsMutation.useCreatePlaylist()
+	const deletePlaylist = playlistsMutation.useDeletePlaylist()
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+
+	const toggleLike = tracksMutation.useLikeUnlikeToggle(
+		{
+			id: item.id,
+			label: item.title,
+		},
+		isLiked
+	)
 
 	const menuItems = useMemo(
 		() => [
 			{
-				label: 'Unlike',
-				icon: <ThumbsDownIcon />,
-				onClick: () => unlikeSong(item.id),
+				label: isLiked ? 'Unlike' : 'Like',
+				icon: isLiked ? <ThumbsDownIcon /> : <ThumbsUpIcon />,
+				onClick: () => toggleLike(),
 			},
 			{
 				type: 'separator',
@@ -49,7 +65,10 @@ export default function TrackNodeContextMenu({
 			{
 				label: 'Share',
 				icon: <ShareIcon />,
-				onClick: () => window.navigator.clipboard.writeText(`http://localhost:3000/tracks/${item.id}`),
+				onClick: () =>
+					window.navigator.clipboard.writeText(
+						`http://localhost:3000/tracks/${item.id}`
+					),
 			},
 		],
 		[]
@@ -59,9 +78,10 @@ export default function TrackNodeContextMenu({
 		<Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
 			<ContextMenu>
 				<ContextMenuTrigger>{children}</ContextMenuTrigger>
-				<ContextMenuContent className='w-52 bg-subtle'>
+				<ContextMenuContent className={cn('w-52 bg-subtle')}>
 					{menuItems.map((item, index) => {
-						if (item.type === 'separator') return <ContextMenuSeparator key={index} />
+						if (item.type === 'separator')
+							return <ContextMenuSeparator key={index} />
 						return (
 							<ContextMenuItem
 								key={index}
