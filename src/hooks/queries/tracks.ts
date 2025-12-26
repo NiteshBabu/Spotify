@@ -36,6 +36,6 @@ export function useTracks(ids: string[]) {
 export function useLikedSongs() {
 	return useQuery({
 		queryFn: getLikedSongs,
-		queryKey: ['spotify', 'liked-playlist'],
+		queryKey: ['spotify', 'liked-songs'],
 	})
 }

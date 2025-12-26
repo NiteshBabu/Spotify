@@ -13,9 +13,11 @@ import { usePathname, useRouter } from 'next/navigation'
 function TracklistTable({
 	tracks,
 	isFetching,
+	showLikes = true,
 }: {
 	tracks: (ITrack & LibraryTrackItem)[] | undefined
 	isFetching?: boolean
+	showLikes: boolean
 }) {
 	if (!isFetching && !tracks) return null
 
@@ -29,8 +31,10 @@ function TracklistTable({
 				<tr className='opacity-80 text-sm'>
 					<th className='py-2 text-center font-light'>#</th>
 					<th className='py-2 w-3/4 font-light'>Title</th>
-					<th className='py-2 w-[30ch] text-right font-light'>Plays</th>
-					<th className='py-2 w-full text-center font-light'>Liked</th>
+					<th className='py-2 w-[30ch] font-light'>Plays</th>
+					{showLikes && (
+						<th className='py-2 w-full text-center font-light'>Liked</th>
+					)}
 					<th className='py-2 text-center font-light'>
 						<ClockIcon size={15} className='mx-auto' />
 					</th>
@@ -41,7 +45,7 @@ function TracklistTable({
 					isFetching ? (
 						<SkeletonRow key={idx} />
 					) : (
-						<TrackRow key={idx} track={row} idx={idx} />
+						<TrackRow key={idx} track={row} idx={idx} showLikes={showLikes} />
 					)
 				)}
 			</tbody>
@@ -54,9 +58,11 @@ export default TracklistTable
 const TrackRow = ({
 	track: t,
 	idx,
+	showLikes = true,
 }: {
 	track: ITrack & LibraryTrackItem
 	idx: number
+	showLikes: boolean
 }) => {
 	const { setMusicId } = useMusicPlayer()
 	const router = useRouter()
@@ -101,7 +107,7 @@ const TrackRow = ({
 				</span>
 			</td>
 			<td
-				className={`py-1 opacity-80 text-right text-sm group-hover:opacity-100 ${
+				className={`py-1 opacity-80 text-sm group-hover:opacity-100 ${
 					idx === 0 ? 'pt-6' : ''
 				}`}>
 				{spotifyPlays({
@@ -109,12 +115,14 @@ const TrackRow = ({
 					popularity: 50,
 				})}
 			</td>
-			<td
-				className={`py-1 px-4 text-neutral-400 text-center ${
-					idx === 0 ? 'pt-6' : ''
-				}`}>
-				<LikeUnlikeButton track={t} isLiked={Boolean(t.likedAt)} />
-			</td>
+			{showLikes && (
+				<td
+					className={`py-1 px-4 text-neutral-400 text-center ${
+						idx === 0 ? 'pt-6' : ''
+					}`}>
+					<LikeUnlikeButton track={t} isLiked={Boolean(t.likedAt)} />
+				</td>
+			)}
 			<td
 				className={`py-1 px-4 text-neutral-400 text-sm font-semibold ${
 					idx === 0 ? 'pt-6' : ''

@@ -111,7 +111,7 @@ export function useTopTracksByArtist(id: string) {
 	return useQuery<{ tracks: ITrack[] }>({
 		queryKey: ['spotify', 'artist', 'top-tracks', id],
 		queryFn: () => spotifyClientFetch(`/artists/${id}/top-tracks`),
-		enabled: !!(id && liked.length > 0),
+		enabled: !!(id),
 		select: (d) => {
 			// insert liked timestamp if exists in liked songs
 			const likedMap = new Map(liked.map((l) => [l.trackId, l.likedAt]))

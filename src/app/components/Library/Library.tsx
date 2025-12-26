@@ -31,7 +31,7 @@ export default function Library({
 	const { mode, search, setSearch, orderBy } = useLibraryStore()
 	const { libraryMode, collapseLibrary } = useLayoutStore()
 
-	const { likedPlaylist, filteredEntity } = useLibraryData()
+	const filteredEntity  = useLibraryData()
 
 	return (
 		<div className='h-full flex flex-col text-sm group/library'>
@@ -99,7 +99,6 @@ export default function Library({
 			</div>
 
 			<div className='overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2'>
-				{likedPlaylist && <LibraryLayout items={[likedPlaylist]} />}
 				<LibraryLayout items={filteredEntity} />
 			</div>
 			{/* TODO: Spotify Like Folder Items */}

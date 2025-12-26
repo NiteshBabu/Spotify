@@ -30,7 +30,7 @@ export async function getLikedPlaylist() {
 		.leftJoin(playlistTracks, eq(playlistTracks.playlistId, playlists.id))
 		.where(eq(playlists.isLiked, 1))
 
-	return playlist ?? null
+	return playlist.id ? playlist : null
 }
 
 // By disjoining like & unlike we take care of double & concurrent clicks
@@ -53,7 +53,7 @@ export async function likeSong(trackId: string) {
 					position: 0,
 				})
 				.returning()
-		)[0].id
+		)[0]
 
 	await db
 		.insert(playlistTracks)

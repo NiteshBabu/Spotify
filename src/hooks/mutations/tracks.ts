@@ -35,6 +35,13 @@ export function useLikeUnlikeToggle(
 			queryClient.invalidateQueries({
 				queryKey: ['spotify', 'liked-playlist'],
 			})
+			const likedPlaylist = document.querySelector('#liked-playlist img')
+			if (!likedPlaylist) return
+			likedPlaylist.classList.add('scale-110', 'duration-300')
+			setTimeout(
+				() => likedPlaylist.classList.remove('scale-110', 'duration-300'),
+				300
+			)
 		},
 
 		onError: (_err, _vars, context) => {

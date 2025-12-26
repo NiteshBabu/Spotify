@@ -34,8 +34,8 @@ export function useLibraryData() {
 	const { data: _followedArtists } = artistsQuery.useArtists(followArtistIds)
 
 	const likedPlaylist = likedPlaylistsQuery.data
-		? parseSpotifyItem(likedPlaylistsQuery.data)
-		: null
+		? [parseSpotifyItem(likedPlaylistsQuery.data)]
+		: []
 
 	const playlists = playlistsQuery.data
 		? playlistsQuery.data.map((p) => parseSpotifyItem(p))
@@ -45,7 +45,7 @@ export function useLibraryData() {
 		: []
 
 	const filteredEntity = useMemo(() => {
-		let result = [...playlists, ...followedArtists].filter(
+		let result = [...likedPlaylist, ...playlists, ...followedArtists].filter(
 			(item): item is NonNullable<typeof item> => item !== null
 		)
 
@@ -81,7 +81,7 @@ export function useLibraryData() {
 			]
 		}
 		return result
-	}, [filter, search, orderBy, playlists, followedArtists])
+	}, [filter, search, orderBy, likedPlaylist, playlists, followedArtists])
 
-	return { filteredEntity, likedPlaylist }
+	return filteredEntity
 }
