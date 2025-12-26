@@ -19,7 +19,7 @@ export default function AlbumPage() {
 	const artists = album?.artists
 
 	const { data: tracks, isFetching: tracksIsFetching } = tracksQuery.useTracks(
-		album?.tracks.items.map((item) => item.id).join(',')!
+		album?.tracks.items.map((item) => item.id)!
 	)
 	const relatedAlbumsQueries = useQueries({
 		queries:
@@ -31,8 +31,7 @@ export default function AlbumPage() {
 			})) ?? [],
 	})
 
-	const { data: liked } =tracksQuery.useLikedSongs()
-
+	// const { data: liked } = tracksQuery.useLikedSongs()
 	return (
 		<>
 			<div className='relative w-full overflow-hidden h-[30rem]'>
@@ -105,37 +104,34 @@ export default function AlbumPage() {
 					<TracklistTable
 						tracks={tracks?.tracks}
 						isFetching={tracksIsFetching}
-						likedSongs={liked ?? []}
 					/>
 				</div>
 			</section>
 			{relatedAlbumsQueries.map((query: any, indx: number) =>
-				query.data ? (
-					query.data.items && (
-						<section className='p-8' key={indx}>
-							<h2 className='text-2xl font-bold mb-4'>
-								More by
-								<span className='text-3xl ml-2 font-secondary'>
-									{artists?.[indx].name}
-								</span>
-							</h2>
+				query.data
+					? query.data.items && (
+							<section className='p-8' key={indx}>
+								<h2 className='text-2xl font-bold mb-4'>
+									More by
+									<span className='text-3xl ml-2 font-secondary'>
+										{artists?.[indx].name}
+									</span>
+								</h2>
 
-							<div className='grid grid-flow-col auto-cols-[200px] overflow-x-auto'>
-								{query.data?.items.map((item: IAlbum, index: number) => (
-									<BrowseCard
-										key={index}
-										item={{
-											...parseSpotifyItem(item)!,
-											subtitles: [{ text: item.release_date.split('-')[0] }],
-										}}
-									/>
-								))}
-							</div>
-						</section>
-					)
-				) : (
-					"HI"
-				)
+								<div className='grid grid-flow-col auto-cols-[200px] overflow-x-auto'>
+									{query.data?.items.map((item: IAlbum, index: number) => (
+										<BrowseCard
+											key={index}
+											item={{
+												...parseSpotifyItem(item)!,
+												subtitles: [{ text: item.release_date.split('-')[0] }],
+											}}
+										/>
+									))}
+								</div>
+							</section>
+					  )
+					: ''
 			)}
 		</>
 	)

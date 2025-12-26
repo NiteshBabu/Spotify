@@ -1,6 +1,9 @@
+'use client'
+
 import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
+import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { formatDurationHuman, spotifyPlays } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { ClockIcon, Play } from 'lucide-react'
@@ -10,15 +13,13 @@ import { usePathname, useRouter } from 'next/navigation'
 function TracklistTable({
 	tracks,
 	isFetching,
-	likedSongs,
 }: {
-	tracks: ITrack[] | undefined
+	tracks: (ITrack & LibraryTrackItem)[] | undefined
 	isFetching?: boolean
-	likedSongs: string[]
 }) {
 	if (!isFetching && !tracks) return null
 
-	const rows: ITrack[] | null = isFetching
+	const rows: (ITrack & LibraryTrackItem)[] | null = isFetching
 		? Array.from({ length: 5 })
 		: tracks ?? []
 
@@ -28,9 +29,7 @@ function TracklistTable({
 				<tr className='opacity-80 text-sm'>
 					<th className='py-2 text-center font-light'>#</th>
 					<th className='py-2 w-3/4 font-light'>Title</th>
-					<th className='py-2 w-[30ch] text-right font-light'>
-						Plays
-					</th>
+					<th className='py-2 w-[30ch] text-right font-light'>Plays</th>
 					<th className='py-2 w-full text-center font-light'>Liked</th>
 					<th className='py-2 text-center font-light'>
 						<ClockIcon size={15} className='mx-auto' />
@@ -42,12 +41,7 @@ function TracklistTable({
 					isFetching ? (
 						<SkeletonRow key={idx} />
 					) : (
-						<TrackRow
-							key={idx}
-							track={row}
-							idx={idx}
-							isLiked={likedSongs.includes(row.id)}
-						/>
+						<TrackRow key={idx} track={row} idx={idx} />
 					)
 				)}
 			</tbody>
@@ -60,11 +54,9 @@ export default TracklistTable
 const TrackRow = ({
 	track: t,
 	idx,
-	isLiked,
 }: {
-	track: ITrack & { plays: string }
+	track: ITrack & LibraryTrackItem
 	idx: number
-	isLiked: boolean
 }) => {
 	const { setMusicId } = useMusicPlayer()
 	const router = useRouter()
@@ -85,7 +77,7 @@ const TrackRow = ({
 				className={`py-1 flex gap-3 items-center  ${idx === 0 ? 'pt-6' : ''}`}>
 				{!pathname.includes('albums') && (
 					<img
-						src={t.album?.images?.[0].url}
+						src={t.album.images[0].url}
 						alt={t.name}
 						className='w-10 h-10 rounded'
 					/>
@@ -114,14 +106,14 @@ const TrackRow = ({
 				}`}>
 				{spotifyPlays({
 					id: t.id,
-					popularity: t.popularity,
+					popularity: 50,
 				})}
 			</td>
 			<td
 				className={`py-1 px-4 text-neutral-400 text-center ${
 					idx === 0 ? 'pt-6' : ''
 				}`}>
-				<LikeUnlikeButton track={t} isLiked={isLiked} />
+				<LikeUnlikeButton track={t} isLiked={Boolean(t.likedAt)} />
 			</td>
 			<td
 				className={`py-1 px-4 text-neutral-400 text-sm font-semibold ${

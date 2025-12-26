@@ -29,6 +29,12 @@ export function useLikeUnlikeToggle(
 			isLiked
 				? toast.success(`Unliked Successfully`, { id: item.id })
 				: toast.success(`Liked Successfully`, { id: item.id })
+			queryClient.invalidateQueries({
+				queryKey: key,
+			})
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'liked-playlist'],
+			})
 		},
 
 		onError: (_err, _vars, context) => {

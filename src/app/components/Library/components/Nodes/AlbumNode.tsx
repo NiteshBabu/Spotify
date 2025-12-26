@@ -1,38 +1,24 @@
-import { LibraryItemBase } from '@/lib/parseSpotifyItems'
+import { LibraryAlbumItem } from '@/lib/parseSpotifyItems'
 import { useLibraryStore } from '@/store/library.store'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
-import { FileMusicIcon, PlayIcon } from 'lucide-react'
+import { PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
-export default function ArtistNode({ node }: { node: LibraryItemBase }) {
+export default function AlbumNode({ node }: { node: LibraryAlbumItem }) {
 	const { setMusicId } = useMusicPlayer()
 	const router = useRouter()
-	const { mode } = useLibraryStore()
 
-	if (['grid', 'grid-compact'].includes(mode))
-		return <ArtistNodeGrid node={node} mode={mode} />
-	if (mode === 'compact') return <ArtistNodeCompact node={node} />
 	return (
 		<div
 			className='flex items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300 '
 			onClick={() => router.push(`/${node.type}s/${node.id}`)}>
-			<div className='relative w-12 h-12 rounded-full overflow-hidden grid place-content-center'>
-				{node.image ? (
-					<img
-						src={node.image}
-						alt={node.title}
-						className='rounded-full object-cover'
-					/>
-				) : (
-					//  : node.type === 'likedSongs' ? (
-					// 	<img src='/liked-songs.png' alt='' className='rounded' />
-					// )
-					// <div className='bg-linear-to-br from-[#753ef7] via-[#6366f1] to-[#b5fde2] absolute inset-0 grid place-content-center rounded '>
-					// 	{/* <HeartIcon fill='white' stroke='none' size={25} /> */}
-					// </div>
-					<FileMusicIcon />
-				)}
+			<div className='relative w-12 h-12 shrink-0 grid place-content-center'>
+				<img
+					src={node.image}
+					alt={node.title}
+					className='rounded-full object-cover'
+				/>
 				<button
 					onClick={() => setMusicId(node.id)}
 					className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
@@ -64,25 +50,22 @@ export default function ArtistNode({ node }: { node: LibraryItemBase }) {
 		</div>
 	)
 }
-export function ArtistNodeGrid({ node }: { node: LibraryItemBase }) {
+
+export function AlbumNodeGrid({ node }: { node: LibraryAlbumItem }) {
 	const { setMusicId } = useMusicPlayer()
 	const router = useRouter()
 	const { mode } = useLibraryStore()
-
 	return (
 		<div
 			className='grid gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300 '
 			onClick={() => router.push(`/${node.type}s/${node.id}`)}>
 			<div className='relative rounded-full overflow-hidden grid place-content-center aspect-square'>
-				{node.image ? (
-					<img
-						src={node.image}
-						alt={node.title}
-						className='rounded-full object-cover'
-					/>
-				) : (
-					<FileMusicIcon />
-				)}
+				<img
+					src={node.image}
+					alt={node.title}
+					className='rounded-full object-cover'
+				/>
+
 				<button
 					onClick={() => setMusicId(node.id)}
 					className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
@@ -110,7 +93,7 @@ export function ArtistNodeGrid({ node }: { node: LibraryItemBase }) {
 	)
 }
 
-export function ArtistNodeCompact({ node }: { node: LibraryItemBase }) {
+export function AlbumNodeCompact({ node }: { node: LibraryAlbumItem }) {
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
 			<div className='grid items-center gap-2 p-2 rounded-md group hover:bg-neutral-800 cursor-pointer duration-300 '>

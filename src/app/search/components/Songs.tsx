@@ -1,4 +1,5 @@
 import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
+import { tracksQuery } from '@/hooks/queries'
 import { ITrack } from '@/interfaces/track'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { formatDurationHuman } from '@/lib/utils'
@@ -17,7 +18,7 @@ function Songs({
 	const { push: pushSearchHistory } = useSearchHistory()
 	const { setMusicId } = useMusicPlayer()
 
-	const { data: liked } =tracksQuery.useLikedSongs()
+	const { data: liked } = tracksQuery.useLikedSongs()
 
 	return (
 		tracks && (

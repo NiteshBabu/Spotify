@@ -2,7 +2,7 @@
 
 import {
 	followedArtists,
-	likedTracks,
+	pinnedPlaylists,
 	playlists,
 	playlistTracks,
 	recentlyPlayed,
@@ -14,45 +14,97 @@ import { nanoid } from 'nanoid'
 import { revalidatePath } from 'next/cache'
 const USER_ID = 'nishu'
 
+// db.insert(users).values({
+// 	id: USER_ID,
+// 	email: 'nishu@spotify.com',
+// 	username: 'nishu',
+// })
+
+export async function getLikedPlaylist() {
+	const [playlist] = await db
+		.select({
+			...playlists,
+			totalTracks: sql<number>`count(${playlistTracks.trackId})`,
+		})
+		.from(playlists)
+		.leftJoin(playlistTracks, eq(playlistTracks.playlistId, playlists.id))
+		.where(eq(playlists.isLiked, 1))
+
+	return playlist ?? null
+}
+
 // By disjoining like & unlike we take care of double & concurrent clicks
+
 export async function likeSong(trackId: string) {
+	let likedPlaylist = await getLikedPlaylist()
+
+	// if no likedPlaylist then create one
+	const playlist =
+		likedPlaylist ??
+		(
+			await db
+				.insert(playlists)
+				.values({
+					id: nanoid(),
+					name: 'Liked Songs',
+					userId: USER_ID,
+					image: '/liked-songs.png',
+					isLiked: 1,
+					position: 0,
+				})
+				.returning()
+		)[0].id
+
 	await db
-		.insert(likedTracks)
+		.insert(playlistTracks)
 		.values({
-			userId: USER_ID,
+			playlistId: playlist.id,
 			trackId,
 		})
 		.onConflictDoNothing()
 }
+
 export async function unlikeSong(trackId: string) {
+	const likedPlaylist = await getLikedPlaylist()
+	if (!likedPlaylist) throw new Error('Liked playlist not created')
 	await db
-		.delete(likedTracks)
+		.delete(playlistTracks)
 		.where(
-			and(eq(likedTracks.userId, USER_ID), eq(likedTracks.trackId, trackId))
+			and(
+				eq(playlistTracks.playlistId, likedPlaylist.id),
+				eq(playlistTracks.trackId, trackId)
+			)
 		)
 }
 
 export async function isLiked(trackId: string) {
-	const rows = await db
-		.select()
-		.from(likedTracks)
-		.where(
-			and(eq(likedTracks.userId, USER_ID), eq(likedTracks.trackId, trackId))
-		)
+	const likedPlaylist = await getLikedPlaylist()
+	if (!likedPlaylist) return false
 
-	return rows.length > 0
+	const row = await db
+		.select()
+		.from(playlistTracks)
+		.where(
+			and(
+				eq(playlistTracks.playlistId, likedPlaylist.id),
+				eq(playlistTracks.trackId, trackId)
+			)
+		)
+		.limit(1)
+
+	return row.length > 0
 }
 
 export async function getLikedSongs() {
-	const rows = await db
+	return await db
 		.select({
-			trackId: likedTracks.trackId,
+			trackId: playlistTracks.trackId,
+			likedAt: playlistTracks.createdAt,
 		})
-		.from(likedTracks)
-		.where(eq(likedTracks.userId, USER_ID))
-		.orderBy(desc(likedTracks.likedAt))
-
-	return rows.map((r) => r.trackId)
+		.from(playlistTracks)
+		.innerJoin(playlists, eq(playlists.id, playlistTracks.playlistId))
+		.where(eq(playlists.isLiked, 1))
+		.orderBy(desc(playlistTracks.createdAt))
 }
 
 export async function createPlaylist() {
@@ -103,7 +155,7 @@ export async function getPlaylist(id: string) {
 		.select()
 		.from(playlistTracks)
 		.where(eq(playlistTracks.playlistId, id))
-		.orderBy(desc(playlistTracks.addedAt))
+		.orderBy(desc(playlistTracks.createdAt))
 	return { playlist: rows[0], tracks: playlistTracksRows }
 }
 
@@ -115,6 +167,7 @@ export async function getPlaylists() {
 		})
 		.from(playlists)
 		.leftJoin(playlistTracks, eq(playlistTracks.playlistId, playlists.id))
+		.where(eq(playlists.isLiked, 0))
 		.groupBy(playlists.id)
 		.orderBy(desc(playlists.updatedAt))
 }

@@ -7,6 +7,6 @@ export const LibraryModeIcons = {
 	'grid-compact': <Grid3x3Icon size={16} />,
 }
 export const LibraryOrderBy = {
-	createdAt: 'Recents',
+	timestamp: 'Recents',
 	name: 'Alphabetical',
 }

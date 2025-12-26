@@ -1,4 +1,3 @@
-
 export interface ITrack {
 	/** @description The album on which the track appears. The album object includes a link in href to full information about the album. */
 	album: Album
@@ -43,6 +42,9 @@ export interface ITrack {
 
 	/** @description The name of the track. */
 	name: string
+
+	/** @description No. of times the song is played */
+	plays: number
 
 	/** @description The popularity of the track. The value will be between 0 and 100, with 100 being the most popular. The track's popularity is calculated from the popularity of all the track's album. */
 	popularity: number

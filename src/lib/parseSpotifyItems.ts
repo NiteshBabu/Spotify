@@ -1,43 +1,52 @@
 // Normalise spotify data for BrowseCards
+export interface LibraryBase {
+	id: string
+	href: string
+	image?: string
+	title: string
+	subtitles: {
+		text: string
+		href?: string
+	}[]
+}
+export interface LibraryTrackItem extends LibraryBase {
+	type: 'track'
+	titleHref: string
+	likedAt?: Date
+}
 
-import { IEntityType } from '@/interfaces/spotify'
+export interface LibraryCategoryItem extends LibraryBase {
+	type: 'category'
+}
+export interface LibraryAlbumItem extends LibraryBase {
+	type: 'album'
+	titleHref: string
+}
+export interface LibraryArtistItem extends LibraryBase {
+	type: 'artist'
+	followedAt?: Date
+}
 
-export type LibraryRootItemType = 'playlist' | 'folder'
+export interface LibraryRootItem extends LibraryBase {
+	type: 'playlist' | 'folder'
+	isLiked: number
+	parentId: string
+	position: number
+	createdAt?: Date
+}
 
 export type LibraryItemBase =
-	| {
-			id: string
-			type: Exclude<IEntityType, LibraryRootItemType>
-			href: string
-			image?: string
-			title: string
-			titleHref?: string
-			createdAt?: Date
-			subtitles: {
-				text: string
-				href?: string
-			}[]
-	  }
-	| {
-			id: string
-			type: LibraryRootItemType
-			href: string
-			image?: string
-			title: string
-			parentId: string
-			position: number
-			createdAt?: Date
-			subtitles: {
-				text: string
-				href?: string
-			}[]
-	  }
+	| LibraryTrackItem
+	| LibraryCategoryItem
+	| LibraryArtistItem
+	| LibraryAlbumItem
+	| LibraryRootItem
 
 export function parseSpotifyItem(
 	item: any,
 	type?: string
 ): LibraryItemBase | null {
-	if (!item) return null
+	if (!item || Object.keys(item).length === 0) return null
 	const detectedType =
 		type ?? item.type ?? (item.icons ? 'category' : undefined)
 
@@ -64,6 +73,7 @@ export function parseSpotifyItem(
 				href: `/playlists/${item.id}`,
 				image: item.image ?? undefined,
 				title: item.name,
+				isLiked: item.isLiked,
 				parentId: item.parentId,
 				position: item.position,
 				createdAt: item.createdAt,
@@ -106,6 +116,7 @@ export function parseSpotifyItem(
 				image: item.images?.[0]?.url ?? undefined,
 				title: item.name,
 				subtitles: [{ text: 'Artist' }],
+				followedAt: item.followedAt ?? null,
 			}
 
 		case 'category':
@@ -127,15 +138,16 @@ export function parseSpotifyItem(
 					item.album?.images?.[0]?.url ?? item.images?.[0]?.url ?? undefined,
 				title: item.name,
 				titleHref: item.href,
+				likedAt: item.likedAt ?? undefined,
 				subtitles:
 					item.artists?.map((a: any) => ({
 						text: a.name,
 						href: `/artists/${a.id}`,
 					})) || [],
-			}
+			} as LibraryTrackItem
 
 		default:
-			console.log(detectedType)
+			console.log({ type, item })
 			throw new Error(`Unknown Spotify item type: ${detectedType}`)
 	}
 }

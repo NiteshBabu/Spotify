@@ -9,16 +9,16 @@ import { getPlaylists } from '@/lib/user.action'
 import { useLibraryStore } from '@/store/library.store'
 import { useQuery } from '@tanstack/react-query'
 import {
-    ExpandIcon,
-    FolderIcon,
-    LibraryIcon,
-    Plus
+	ExpandIcon,
+	FolderIcon,
+	LibraryIcon,
+	Plus
 } from 'lucide-react'
 import { useMemo } from 'react'
-import { CreatePlaylistPopup } from './CreatePlaylistPopup'
-import { Filters } from './Filters'
-import LibraryNode from './LibraryNode'
-import LibraryContextMenu from './NodeContextMenus/LibraryContextMenu'
+import { CreatePlaylistPopup } from './components/CreatePlaylistPopup'
+import { Filters } from './components/Filters'
+import LibraryNode from './components/LibraryNode'
+import LibraryContextMenu from './components/NodeContextMenus/LibraryContextMenu'
 
 export interface IFilters {
 	type: IEntityType

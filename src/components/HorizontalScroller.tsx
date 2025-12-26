@@ -47,7 +47,7 @@ export default function HorizontalScroller({
 		<div className='group duration-300 relative -ml-2'>
 			<div
 				ref={ref}
-				className={`grid grid-flow-col auto-cols-[${cardWidth}px] gap-2 overflow-x-auto snap-x snap-mandatory scroll-smooth overscroll-x-contain scrollbar-hide`}>
+				className={`grid grid-flow-col auto-cols-[${cardWidth}px] overflow-x-auto snap-x snap-mandatory scroll-smooth overscroll-x-contain scrollbar-hide`}>
 				{children}
 
 				<div

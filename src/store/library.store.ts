@@ -2,7 +2,7 @@ import { IEntityType } from '@/interfaces/spotify'
 import { create } from 'zustand'
 
 export type LibraryMode = 'compact' | 'list' | 'grid' | 'grid-compact'
-export type LibraryOrderBy = 'name' | 'createdAt'
+export type LibraryOrderBy = 'name' | 'timestamp'
 export type LibraryFilter = IEntityType | null
 
 interface LibraryState {
@@ -26,7 +26,7 @@ export const useLibraryStore = create<LibraryState>((set) => ({
 	mode: 'list',
 	search: '',
 	filter: null,
-	orderBy: 'createdAt',
+	orderBy: 'timestamp',
 	pane: { parentId: null },
 
 	openFolder: (id: string) => set({ pane: { parentId: id } }),

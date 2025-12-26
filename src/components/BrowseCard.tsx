@@ -23,7 +23,7 @@ export type BrowseCardProps = {
 		  }
 		| null
 		| undefined
-	isFetching?: boolean
+	isFetching?: boolean,
 }
 
 export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
@@ -59,10 +59,10 @@ export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
 			<div className='mt-2'>
 				<Link
 					href={item.titleHref ?? '#'}
-					className='font-medium text-base text-white line-clamp-2'>
+					className='font-medium text-sm text-white line-clamp-1'>
 					{item.title}
 				</Link>
-				<div className='text-sm line-clamp-1'>
+				<div className='text-md line-clamp-1'>
 					{item.subtitles &&
 						item.subtitles.map((s, index) =>
 							s.href ? (
