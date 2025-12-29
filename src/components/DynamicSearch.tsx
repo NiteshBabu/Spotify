@@ -5,14 +5,14 @@ import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
-import { addToPlaylist } from '@/lib/user.action'
+import { addToPlaylist } from '@/lib/dal/playlist.action'
 import { useQueryClient } from '@tanstack/react-query'
 import { PlusCircleIcon, SearchIcon } from 'lucide-react'
 import Link from 'next/link'
 import { ChangeEvent, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
-export function DynamicSearch({ playlistId, trackIds }) {
+export function DynamicSearch({ playlistId }) {
 	const [query, setQuery] = useState('')
 	const [open, setOpen] = useState(false)
 	const { data, isLoading } = useSearchDebounced(query)

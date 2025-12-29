@@ -2,8 +2,9 @@ import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { IPagination } from '@/interfaces/pagination'
 import { ITrack } from '@/interfaces/track'
+import { getFollowedArtists } from '@/lib/dal/artist.action'
+import { getLikedSongs } from '@/lib/dal/track.action'
 import { spotifyClientFetch } from '@/lib/spotify.client'
-import { getfollowedArtists, getLikedSongs } from '@/lib/user.action'
 import { useQuery, UseQueryResult } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
@@ -14,7 +15,7 @@ import { useMemo } from 'react'
 // ): UseQueryResult<{ artists: IArtist[] }>
 // export function useArtist(id: string, multiple: boolean = false) {
 // 	const { data: followedArtists = [] } = useQuery({
-// 		queryFn: getfollowedArtists,
+// 		queryFn: getFollowedArtists,
 // 		queryKey: ['spotify', 'followed-artists'],
 // 	})
 
@@ -51,7 +52,7 @@ export function useArtist(
 ): UseQueryResult<IArtist & { followedAt?: Date }> {
 	const { data: followedArtists = [] } = useQuery({
 		queryKey: ['spotify', 'followed-artists'],
-		queryFn: getfollowedArtists,
+		queryFn: getFollowedArtists,
 	})
 
 	const followMap = useMemo(
@@ -69,12 +70,19 @@ export function useArtist(
 		}),
 	})
 }
+export function useFollowedArtists() {
+	return useQuery({
+		queryFn: getFollowedArtists,
+		queryKey: ['spotify', 'followed-artists'],
+	})
+}
+
 export function useArtists(
 	ids: string[]
 ): UseQueryResult<(IArtist & { followedAt?: Date })[]> {
 	const { data: followedArtists = [] } = useQuery({
 		queryKey: ['spotify', 'followed-artists'],
-		queryFn: getfollowedArtists,
+		queryFn: getFollowedArtists,
 	})
 
 	const followMap = useMemo(
@@ -111,7 +119,7 @@ export function useTopTracksByArtist(id: string) {
 	return useQuery<{ tracks: ITrack[] }>({
 		queryKey: ['spotify', 'artist', 'top-tracks', id],
 		queryFn: () => spotifyClientFetch(`/artists/${id}/top-tracks`),
-		enabled: !!(id),
+		enabled: !!id,
 		select: (d) => {
 			// insert liked timestamp if exists in liked songs
 			const likedMap = new Map(liked.map((l) => [l.trackId, l.likedAt]))

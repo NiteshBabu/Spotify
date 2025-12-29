@@ -1,3 +1,5 @@
+import { ITrack } from './track'
+
 export interface IPlaylist {
 	/**
 	 * @description true if the owner allows other users to modify the playlist.
@@ -80,6 +82,7 @@ export interface IPlaylist {
 	 * @nullable
 	 */
 	tracks: {
+		items: { track: ITrack }[]
 		href: string
 		total: number
 	} | null

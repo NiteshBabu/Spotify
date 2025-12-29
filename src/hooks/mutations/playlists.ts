@@ -1,5 +1,9 @@
 import { IPlaylist } from '@/interfaces/playlists'
-import { createPlaylist, deletePlaylist } from '@/lib/user.action'
+import {
+	createPlaylist,
+	deletePlaylist,
+	followPlaylist,
+} from '@/lib/dal/playlist.action'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { usePathname, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -66,4 +70,28 @@ export function useDeletePlaylist() {
 	})
 
 	return mutate
+}
+
+export function useFollowUnfollowPlaylist(playlist: IPlaylist) {
+	const queryClient = useQueryClient()
+	const router = useRouter()
+	return () => {
+		toast.promise(() => followPlaylist(playlist), {
+			loading: 'Following playlist...',
+			success: (res) => {
+				if (!res.id) {
+					throw new Error('something went wrong')
+				}
+
+				router.push(`/playlists/${res.id}`)
+
+				queryClient.setQueryData(['spotify', 'playlists'], (old: [] = []) => [
+					res,
+					...(old ?? []),
+				])
+				return `${res.name} Playlist followed.`
+			},
+			error: 'Something went wrong.',
+		})
+	}
 }

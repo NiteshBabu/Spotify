@@ -2,7 +2,9 @@
 
 import { tracksMutation } from '@/hooks/mutations'
 import { ITrack } from '@/interfaces/track'
+import { useUser } from '@clerk/nextjs'
 import { HeartIcon } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 export function LikeUnlikeButton({
 	track,
@@ -14,13 +16,24 @@ export function LikeUnlikeButton({
 	if (!track || isLiked === undefined)
 		// return <HeartIcon className='fill-zinc-600 stroke-zinc-600 animate-pulse' />
 		return <HeartIcon />
+
+	const router = useRouter()
+	const { isSignedIn } = useUser()
+
 	const toggleLike = tracksMutation.useLikeUnlikeToggle(
 		{ id: track.id, label: track.name },
 		isLiked
 	)
-
 	return (
-		<button title={isLiked ? 'Unlike' : 'Like'} onClick={() => toggleLike()}>
+		<button
+			title={isLiked ? 'Unlike' : 'Like'}
+			onClick={() => {
+				if (!isSignedIn) {
+					router.push('/sign-in')
+					return
+				}
+				toggleLike()
+			}}>
 			<HeartIcon
 				className={`cursor-pointer opacity-90 hover:scale-110 hover:opacity-100 duration-300 ${
 					isLiked ? 'fill-red-500 stroke-red-500' : ''

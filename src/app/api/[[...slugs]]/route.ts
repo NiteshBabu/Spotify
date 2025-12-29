@@ -1,6 +1,7 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
+import { ensureUser } from '@/lib/auth/ensureUser'
 import { spotifyFetch } from '@/lib/spotify.server'
 import { Elysia } from 'elysia'
 
@@ -148,6 +149,11 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		}
 	})
 
-const spotify = new Elysia().use(spotifyRoutes)
+const webhookRoutes = new Elysia({ prefix: 'api/webhooks' }).get(
+	'/clerk',
+	ensureUser
+)
+
+const spotify = new Elysia().use([spotifyRoutes, webhookRoutes])
 
 export const GET = spotify.fetch

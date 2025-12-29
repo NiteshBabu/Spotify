@@ -52,7 +52,7 @@ export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
 					</div>
 				)}
 				<div className='opacity-0 group-hover/browseCard:opacity-100 transition  translate-y-2 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
-					<SpotifyButton type='play' />
+					<SpotifyButton buttonType='play' />
 				</div>
 			</div>
 

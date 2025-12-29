@@ -1,4 +1,4 @@
-import { likeSong, unlikeSong } from '@/lib/user.action'
+import { likeSong, unlikeSong } from '@/lib/dal/track.action'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 

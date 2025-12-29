@@ -1,51 +1,79 @@
 import { cn } from '@/lib/utils'
-import { PlayIcon } from 'lucide-react'
+import { Slot } from '@radix-ui/react-slot'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { Loader2, PlayIcon } from 'lucide-react'
+import * as React from 'react'
 
-export type SpotifyButtonType =
-	| 'play'
-	| 'premium'
-	| 'clear'
-	| 'pill'
-	| 'square'
-	| 'outline'
+const spotifyButtonStyles = cva(
+	'inline-flex items-center w-fit justify-center gap-2 whitespace-nowrap font-medium select-none transition duration-200  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+	{
+		variants: {
+			buttonType: {
+				play: 'bg-spotify w-12 h-12 rounded-full shadow-xl hover:brightness-125',
 
-export function SpotifyButton({
-	type,
-	onClick,
-	className,
-	children,
-	...props
-}: { type: SpotifyButtonType } & React.ComponentProps<'button'>) {
-	let base =
-		'transition font-medium select-none whitespace-nowrap cursor-pointer hover:scale-105 duration-300 disabled:opacity-50'
+				premium:
+					'px-5 py-1.5 rounded-full bg-white text-black text-sm shadow-sm hover:shadow-md',
 
-	const styles = {
-		premium:
-			'px-5 py-1.5 rounded-full bg-white text-black text-sm hover:scale-[1.03] active:scale-[0.97] shadow-sm hover:shadow-md',
+				clear: 'text-xs text-secondary hover:text-primary hover:underline',
 
-		clear: 'text-xs text-secondary] hover:text-primary] hover:underline',
+				pill: 'px-3 py-1.5 rounded-full text-primary text-sm hover:brightness-120 hover:scale-105',
 
-		pill: 'px-3 py-1.5 rounded-full bg-[#2a2a2a] text-primary] text-sm hover:bg-[#3a3a3a]',
+				square:
+					'px-3 py-2 rounded-md bg-subtle text-sm text-primary hover:brightness-120 hover:scale-105',
 
-		square:
-			'px-3 py-2 rounded-md bg-[#1b1b1b] text-sm text-primary] hover:bg-[#242424]',
+				outline:
+					'px-4 py-1.5 rounded-full text-sm outline-1 outline-white text-white hover:outline-2 hover:scale-105',
+			},
+			size: {
+				sm: 'text-xs',
+				md: 'text-sm',
+				lg: 'text-base',
+			},
+		},
+		defaultVariants: {
+			size: 'md',
+		},
+	}
+)
 
-		outline:
-			'px-4 py-1.5 rounded-full text-sm border-1 border-transparent outline text-white hover:scale-105 hover:border-white transition-all',
+type SpotifyButtonProps = React.ComponentProps<'button'> &
+	VariantProps<typeof spotifyButtonStyles> & {
+		asChild?: boolean
+		isLoading?: boolean
+		leftIcon?: React.ReactNode
+		rightIcon?: React.ReactNode
 	}
 
-	if (type === 'play')
-		return (
-			<button className='bg-spotify hover:scale-105 hover:brightness-125 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'>
-				<PlayIcon fill='#000' stroke='none' />
-			</button>
-		)
+export function SpotifyButton({
+	asChild = false,
+	buttonType,
+	size,
+	className,
+	isLoading,
+	leftIcon,
+	rightIcon,
+	children,
+	disabled,
+	...props
+}: SpotifyButtonProps) {
+	const Comp = asChild ? Slot : 'button'
+
 	return (
-		<button
-			onClick={onClick}
-			className={cn(base, styles[type], className)}
+		<Comp
+			className={cn(spotifyButtonStyles({ buttonType, size }), className)}
+			disabled={disabled || isLoading}
 			{...props}>
-			{children}
-		</button>
+			{isLoading ? (
+				<Loader2 className='h-4 w-4 animate-spin' />
+			) : buttonType === 'play' ? (
+				<PlayIcon fill='#000' stroke='none' />
+			) : (
+				<>
+					{leftIcon}
+					{children}
+					{rightIcon}
+				</>
+			)}
+		</Comp>
 	)
 }

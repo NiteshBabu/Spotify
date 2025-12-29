@@ -1,9 +1,8 @@
 import RootProvider from '@/components/Providers/RootProvider'
 import '@/globals.css'
+import { ClerkProvider } from '@clerk/nextjs'
 import { Inter } from 'next/font/google'
 import { Toaster } from 'sonner'
-import Header from './components/Header'
-import HomepagePanels from './components/HomepagePanels'
 const inter = Inter({
 	subsets: ['latin'],
 })
@@ -14,12 +13,11 @@ export default function RootLayout({
 	children: React.ReactNode
 }) {
 	return (
-		<RootProvider>
+		<ClerkProvider>
 			<html lang='en' className='dark'>
 				<body className={`${inter.className} bg-black`}>
-					<Header />
-					<main className='max-h-[calc(100vh-72px)] overflow-hidden'>
-						<HomepagePanels>{children}</HomepagePanels>
+					<RootProvider>
+						{children}
 						<Toaster
 							icons={{
 								success: '👍',
@@ -30,9 +28,9 @@ export default function RootLayout({
 								className: 'text-base! w-fit!',
 							}}
 						/>
-					</main>
+					</RootProvider>
 				</body>
 			</html>
-		</RootProvider>
+		</ClerkProvider>
 	)
 }

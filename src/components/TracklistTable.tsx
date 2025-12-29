@@ -1,6 +1,7 @@
 'use client'
 
 import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
+import { tracksQuery } from '@/hooks/queries'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
 import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
@@ -9,17 +10,33 @@ import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { ClockIcon, Play } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { useMemo } from 'react'
 
 function TracklistTable({
-	tracks,
+	tracks: _tracks,
 	isFetching,
 	showLikes = true,
 }: {
 	tracks: (ITrack & LibraryTrackItem)[] | undefined
 	isFetching?: boolean
-	showLikes: boolean
+	showLikes?: boolean
 }) {
-	if (!isFetching && !tracks) return null
+	if (!isFetching && !_tracks) return null
+	const { data: liked } = tracksQuery.useLikedSongs()
+
+	const likedMap = useMemo(
+		() => new Map(liked?.map((l) => [l.trackId, l.likedAt])),
+		[liked]
+	)
+
+	const tracks = useMemo(
+		() =>
+			_tracks?.map((t) => ({
+				...t,
+				likedAt: likedMap.get(t.id),
+			})),
+		[likedMap, _tracks]
+	)
 
 	const rows: (ITrack & LibraryTrackItem)[] | null = isFetching
 		? Array.from({ length: 5 })
@@ -32,9 +49,7 @@ function TracklistTable({
 					<th className='py-2 text-center font-light'>#</th>
 					<th className='py-2 w-3/4 font-light'>Title</th>
 					<th className='py-2 w-[30ch] font-light'>Plays</th>
-					{showLikes && (
-						<th className='py-2 w-full text-center font-light'>Liked</th>
-					)}
+					<th className='py-2 w-full text-center font-light'></th>
 					<th className='py-2 text-center font-light'>
 						<ClockIcon size={15} className='mx-auto' />
 					</th>
@@ -117,7 +132,7 @@ const TrackRow = ({
 			</td>
 			{showLikes && (
 				<td
-					className={`py-1 px-4 text-neutral-400 text-center ${
+					className={`py-1 px-4 text-neutral-400 text-center opacity-0 group-hover:opacity-100 ${
 						idx === 0 ? 'pt-6' : ''
 					}`}>
 					<LikeUnlikeButton track={t} isLiked={Boolean(t.likedAt)} />

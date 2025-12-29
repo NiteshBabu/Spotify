@@ -1,4 +1,4 @@
-import { followArtist, unfollowArtist } from '@/lib/user.action'
+import { followArtist, unfollowArtist } from '@/lib/dal/artist.action'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 

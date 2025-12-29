@@ -1,10 +1,10 @@
 // Normalise spotify data for BrowseCards
 export interface LibraryBase {
 	id: string
-	href: string
+	href?: string
 	image?: string
-	title: string
-	subtitles: {
+	title?: string
+	subtitles?: {
 		text: string
 		href?: string
 	}[]
@@ -30,8 +30,11 @@ export interface LibraryArtistItem extends LibraryBase {
 export interface LibraryRootItem extends LibraryBase {
 	type: 'playlist' | 'folder'
 	isLiked: number
+	userId: string
 	parentId: string
 	position: number
+	trackCount: number
+	source: string
 	createdAt?: Date
 }
 
@@ -69,20 +72,23 @@ export function parseSpotifyItem(
 		case 'playlist':
 			return {
 				id: item.id,
+				userId: item.userId,
 				type: item.type ?? 'playlist',
 				href: `/playlists/${item.id}`,
-				image: item.image ?? undefined,
+				image: item.image ?? item.images?.[0]?.url ?? undefined,
 				title: item.name,
 				isLiked: item.isLiked,
 				parentId: item.parentId,
 				position: item.position,
+				trackCount: item.trackCount ?? item.tracks?.items?.length ?? 0,
+				source: item.source ?? 'external',
 				createdAt: item.createdAt,
 				subtitles: [
 					{
 						text: `Playlist • ${
-							item.totalTracks > 1
-								? `${item.totalTracks} songs`
-								: `${item.totalTracks} song`
+							item.trackCount || item.tracks?.items?.length > 1
+								? `${item.trackCount || item.tracks?.items?.length} songs`
+								: `${item.trackCount || item.tracks?.items?.length} song`
 						}`,
 					},
 				],
