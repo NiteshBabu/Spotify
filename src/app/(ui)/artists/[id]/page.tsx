@@ -22,14 +22,14 @@ export default function ArtistPage() {
 	const params = useParams()
 	const id = params.id as string
 
-	const { data: artist, isFetching: artistIsFetching } =
+	const { data: artist, isPending: artistIsPending } =
 		artistsQuery.useArtist(id)
-	const { data: topTracks, isFetching: topTracksIsFetching } =
+	const { data: topTracks, isPending: topTracksIsPending } =
 		artistsQuery.useTopTracksByArtist(id)
-	const { data: albums, isFetching: albumsIsFetching } =
+	const { data: albums, isPending: albumsIsFetching } =
 		artistsQuery.useAlbumsByArtist(id)
 
-	const { data: followedArtists, isLoading: followedArtistsIsFetching } =
+	const { data: followedArtists, isPending: followedArtistsIsPending } =
 		useQuery({
 			queryFn: getFollowedArtists,
 			queryKey: ['spotify', 'followed-artists'],
@@ -38,10 +38,7 @@ export default function ArtistPage() {
 	const isFollowing = !!(artist?.id && followedArtists?.includes(artist.id))
 
 	const artistId = artist?.id
-	const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(
-		artistId,
-		isFollowing
-	)
+	const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(artistId)
 
 	return (
 		<>
@@ -55,7 +52,7 @@ export default function ArtistPage() {
 
 				<section className='relative z-10 h-full flex px-5 py-10 gap-5 items-end'>
 					<SkeletonWrapper
-						isFetching={artistIsFetching}
+						isFetching={artistIsPending}
 						className='rounded-full'>
 						<img
 							src={artist?.images?.[0]?.url}
@@ -66,7 +63,7 @@ export default function ArtistPage() {
 
 					<div className='flex flex-col gap-4'>
 						<SkeletonWrapper
-							isFetching={artistIsFetching}
+							isFetching={artistIsPending}
 							className='w-[60ch] h-20'>
 							<h1 className='text-8xl font-bold tracking-tight font-secondary'>
 								{artist?.name}
@@ -74,7 +71,7 @@ export default function ArtistPage() {
 						</SkeletonWrapper>
 
 						<SkeletonWrapper
-							isFetching={artistIsFetching}
+							isFetching={artistIsPending}
 							className='w-[30ch] h-5 mt-4'>
 							<p className='text-neutral-300 mt-4'>
 								<span className='font-bold'>
@@ -87,12 +84,16 @@ export default function ArtistPage() {
 							</p>
 						</SkeletonWrapper>
 						<SkeletonWrapper
-							isFetching={followedArtistsIsFetching}
+							isFetching={followedArtistsIsPending}
 							className='rounded-full w-[10ch]'>
 							<SpotifyButton
 								className={cn(isFollowing && 'bg-spotify')}
 								buttonType='outline'
-								onClick={() => followUnfollowToggle.mutate()}
+								onClick={() =>
+									followUnfollowToggle.mutate(
+										isFollowing ? 'unfollow' : 'follow'
+									)
+								}
 								disabled={followUnfollowToggle.isPending}>
 								{isFollowing ? 'Following' : 'Follow'}
 							</SpotifyButton>
@@ -112,7 +113,7 @@ export default function ArtistPage() {
 
 					<TracklistTable
 						tracks={topTracks?.tracks}
-						isFetching={topTracksIsFetching}
+						isFetching={topTracksIsPending}
 					/>
 				</div>
 			</section>

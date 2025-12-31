@@ -1,3 +1,5 @@
+'use client'
+
 import { Button } from '@/components/ui/button'
 import {
 	ContextMenu,
@@ -16,6 +18,8 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog'
 import { playlistsMutation } from '@/hooks/mutations'
+import { usePinUnpinPlaylist } from '@/hooks/mutations/playlists'
+import { playlistsQuery } from '@/hooks/queries'
 import { LibraryRootItem } from '@/lib/parseSpotifyItems'
 import {
 	FileMusicIcon,
@@ -36,7 +40,13 @@ export default function PlaylistNodeContextMenu({
 }) {
 	const createPlaylist = playlistsMutation.useCreatePlaylist()
 	const deletePlaylist = playlistsMutation.useDeletePlaylist()
+	const { data: pinnedPlaylists } = playlistsQuery.usePinnedPlaylists()
+	const { mutate: togglePin } = usePinUnpinPlaylist(item?.id)
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+
+	if (!item) return children
+
+	const isPinned = pinnedPlaylists?.some((p) => p.playlistId === item?.id) ?? false
 
 	const menuItems = [
 		...(!item.isLiked
@@ -65,9 +75,9 @@ export default function PlaylistNodeContextMenu({
 			type: 'separator',
 		},
 		{
-			label: 'Pin playlist',
+			label: isPinned ? 'Unpin playlist' : 'Pin Playlist',
 			icon: <PinIcon />,
-			onClick: () => console.log('TODO: PIN ITEM'),
+			onClick: () => togglePin(isPinned ? 'unpin' : 'pin'),
 		},
 		{
 			label: 'Share',

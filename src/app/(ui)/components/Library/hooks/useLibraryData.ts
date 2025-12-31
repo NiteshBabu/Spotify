@@ -9,6 +9,7 @@ export function useLibraryData() {
 	const { search, filter, orderBy } = useLibraryStore()
 
 	const likedPlaylistQuery = playlistsQuery.useLikedPlaylist()
+	const pinnedPlaylistsQuery = playlistsQuery.usePinnedPlaylists()
 	const myPlaylistsQuery = playlistsQuery.useMyPlaylists()
 
 	const followedArtistsQuery = artistsQuery.useFollowedArtists()
@@ -29,44 +30,79 @@ export function useLibraryData() {
 		? _followedArtists.map((p) => parseSpotifyItem(p))
 		: []
 
+	const pinnedIds = useMemo(
+		() => new Set(pinnedPlaylistsQuery.data?.map((p) => p.playlistId) ?? []),
+		[pinnedPlaylistsQuery.data]
+	)
 	const filteredEntity = useMemo(() => {
-		let result = [...likedPlaylist, ...playlists, ...followedArtists].filter(
+		let items = [...likedPlaylist, ...playlists, ...followedArtists].filter(
 			(item): item is NonNullable<typeof item> => item !== null
 		)
 
+		items = items.map((item) =>
+			item.type === 'playlist'
+				? { ...item, isPinned: pinnedIds.has(item.id) }
+				: item
+		)
+
 		if (filter) {
-			result = result.filter(
-				(item) => item && item.type.toLowerCase() === filter.toLowerCase()
-			)
+			items = items.filter((i) => i.type.toLowerCase() === filter.toLowerCase())
 		}
 
 		if (search) {
-			result = result.filter(
-				(item) =>
-					item?.title.toLowerCase().includes(search.toLowerCase()) ||
-					item?.subtitles?.[0].text.toLowerCase().includes(search.toLowerCase())
+			const q = search.toLowerCase()
+			items = items.filter(
+				(i) =>
+					i.title.toLowerCase().includes(q) ||
+					i.subtitles?.[0]?.text.toLowerCase().includes(q)
 			)
 		}
+
+		const pinned: typeof items = []
+		const unpinned: typeof items = []
+
+		for (const item of items) {
+			if (item.isPinned) pinned.push(item)
+			else unpinned.push(item)
+		}
+
 		if (orderBy === 'name') {
-			result = [...result].sort((x, y) => x.title.localeCompare(y.title))
+			pinned.sort((a, b) => a.title.localeCompare(b.title))
+			unpinned.sort((a, b) => a.title.localeCompare(b.title))
 		}
+
 		if (orderBy === 'timestamp') {
-			result = [
-				...result.sort((x, y) => {
-					const xt =
-						sortTimeByType[x.type as keyof typeof sortTimeByType](
-							x
-						)?.getTime() ?? 0
-					const yt =
-						sortTimeByType[y.type as keyof typeof sortTimeByType](
-							y
-						)?.getTime() ?? 0
-					return yt - xt
-				}),
-			]
+			pinned.sort((a, b) => {
+				const at =
+					sortTimeByType[a.type as keyof typeof sortTimeByType](a)?.getTime() ??
+					0
+				const bt =
+					sortTimeByType[b.type as keyof typeof sortTimeByType](b)?.getTime() ??
+					0
+				return bt - at
+			})
+
+			unpinned.sort((a, b) => {
+				const at =
+					sortTimeByType[a.type as keyof typeof sortTimeByType](a)?.getTime() ??
+					0
+				const bt =
+					sortTimeByType[b.type as keyof typeof sortTimeByType](b)?.getTime() ??
+					0
+				return bt - at
+			})
 		}
-		return result
-	}, [filter, search, orderBy, likedPlaylist, playlists, followedArtists])
+
+		return [...pinned, ...unpinned]
+	}, [
+		filter,
+		search,
+		orderBy,
+		likedPlaylist,
+		playlists,
+		followedArtists,
+		pinnedIds,
+	])
 
 	return filteredEntity
 }

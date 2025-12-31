@@ -9,7 +9,7 @@ const spotifyButtonStyles = cva(
 	{
 		variants: {
 			buttonType: {
-				play: 'bg-spotify w-12 h-12 rounded-full shadow-xl hover:brightness-125',
+				play: 'bg-spotify w-12 h-12 rounded-full shadow-xl hover:brightness-125 hover:scale-105',
 
 				premium:
 					'px-5 py-1.5 rounded-full bg-white text-black text-sm shadow-sm hover:shadow-md',

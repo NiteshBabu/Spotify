@@ -115,7 +115,7 @@ export function useTopTracksByArtist(id: string) {
 		queryFn: getLikedSongs,
 		queryKey: ['spotify', 'liked-songs'],
 	})
-	console.log(liked)
+	
 	return useQuery<{ tracks: ITrack[] }>({
 		queryKey: ['spotify', 'artist', 'top-tracks', id],
 		queryFn: () => spotifyClientFetch(`/artists/${id}/top-tracks`),

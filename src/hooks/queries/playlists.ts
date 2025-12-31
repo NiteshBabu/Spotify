@@ -1,7 +1,11 @@
 import { IAlbum } from '@/interfaces/albums'
 import { ICategory } from '@/interfaces/categories'
 import { ITrack } from '@/interfaces/track'
-import { getLikedPlaylist, getPlaylists } from '@/lib/dal/playlist.action'
+import {
+	getLikedPlaylist,
+	getPinnedPlaylists,
+	getPlaylists,
+} from '@/lib/dal/playlist.action'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { useQuery } from '@tanstack/react-query'
@@ -17,6 +21,10 @@ export function useMyPlaylists() {
 	return useQuery({
 		queryKey: ['spotify', 'playlists'],
 		queryFn: getPlaylists,
+		select: (d) =>
+			d
+				.map((item) => parseSpotifyItem(item))
+				.filter((item): item is NonNullable<typeof item> => item != null),
 	})
 }
 
@@ -24,6 +32,12 @@ export function useLikedPlaylist() {
 	return useQuery({
 		queryFn: getLikedPlaylist,
 		queryKey: ['spotify', 'liked-playlist'],
+	})
+}
+export function usePinnedPlaylists() {
+	return useQuery({
+		queryFn: getPinnedPlaylists,
+		queryKey: ['spotify', 'pinned-playlists'],
 	})
 }
 export function usePlaylistTracks(ids: string) {

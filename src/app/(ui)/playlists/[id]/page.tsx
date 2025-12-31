@@ -4,7 +4,7 @@ import { getPlaylist } from '@/lib/dal/playlist.action'
 import { getLikedSongs } from '@/lib/dal/track.action'
 import { spotifyFetch } from '@/lib/spotify.server'
 import { redirect } from 'next/navigation'
-import { PlaylistEditor } from './components/PlaylistEditor'
+import { PlaylistTopSection } from './components/PlaylistTopSection'
 
 interface PageProps {
 	params: { id: string }
@@ -38,7 +38,7 @@ export default async function PlaylistPage({ params }: PageProps) {
 	}
 	return (
 		<div className='p-5 space-y-10'>
-			<PlaylistEditor playlistItem={{ ...playlist, tracks }} />
+			<PlaylistTopSection playlistItem={{ ...playlist, tracks }} />
 			{!(playlist.source === 'external') && (
 				<div className='grid gap-3'>
 					<h2 className='text-xl'>Let's find something for your playlist</h2>

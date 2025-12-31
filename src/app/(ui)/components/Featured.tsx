@@ -5,10 +5,10 @@ import { playlistsQuery } from '@/hooks/queries'
 import Link from 'next/link'
 
 function Featured() {
-	const { data: featured, isFetching } = playlistsQuery.useFeatured()
+	const { data: featured, isPending } = playlistsQuery.useFeatured()
 	return (
 		<div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
-			{!isFetching
+			{!isPending
 				? featured?.map((album) => (
 						<Link
 							key={album.id}

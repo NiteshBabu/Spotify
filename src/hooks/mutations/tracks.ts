@@ -1,32 +1,32 @@
-import { likeSong, unlikeSong } from '@/lib/dal/track.action'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { likeSong, unlikeSong } from '@/lib/dal/track.action';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
-export function useLikeUnlikeToggle(
-	item: {
-		id: string
-		label: string
-	},
-	isLiked: boolean
-) {
+export function useLikeUnlikeToggle(item: { id: string; label: string }) {
 	const queryClient = useQueryClient()
 	const key = ['spotify', 'liked-songs']
-	const { mutate } = useMutation({
-		mutationFn: async () => {
-			isLiked ? unlikeSong(item.id) : likeSong(item.id)
+	return useMutation({
+		mutationFn: async (action: 'like' | 'unlike') => {
+			action === 'unlike' ? unlikeSong(item.id) : likeSong(item.id)
 		},
-		onMutate: async () => {
+		onMutate: async (action) => {
+			await queryClient.cancelQueries({
+				queryKey: key,
+			})
+
 			const previous = queryClient.getQueryData<string[]>(key) ?? []
 
 			queryClient.setQueryData<string[]>(key, (old = []) =>
-				isLiked ? old.filter((id) => id !== item.id) : [item.id, ...old]
+				action === 'unlike'
+					? old.filter((id) => id !== item.id)
+					: [item.id, ...old]
 			)
 
-			return { previous }
+			return { previous, action }
 		},
 
-		onSuccess: (_data, _vars) => {
-			isLiked
+		onSuccess: (_data, _vars, context) => {
+			context.action === 'unlike'
 				? toast.success(`Unliked Successfully`, { id: item.id })
 				: toast.success(`Liked Successfully`, { id: item.id })
 			queryClient.invalidateQueries({
@@ -49,7 +49,10 @@ export function useLikeUnlikeToggle(
 				queryClient.setQueryData(key, context.previous)
 			}
 		},
+		onSettled: () => {
+			queryClient.invalidateQueries({
+				queryKey: key,
+			})
+		},
 	})
-
-	return mutate
 }

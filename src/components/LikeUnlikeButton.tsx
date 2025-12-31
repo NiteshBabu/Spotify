@@ -20,10 +20,10 @@ export function LikeUnlikeButton({
 	const router = useRouter()
 	const { isSignedIn } = useUser()
 
-	const toggleLike = tracksMutation.useLikeUnlikeToggle(
-		{ id: track.id, label: track.name },
-		isLiked
-	)
+	const toggleLike = tracksMutation.useLikeUnlikeToggle({
+		id: track.id,
+		label: track.name,
+	})
 	return (
 		<button
 			title={isLiked ? 'Unlike' : 'Like'}
@@ -32,12 +32,12 @@ export function LikeUnlikeButton({
 					router.push('/sign-in')
 					return
 				}
-				toggleLike()
-			}}>
+				toggleLike.mutate(isLiked ? 'unlike' : 'like')
+			}}
+			disabled={toggleLike.isPending}
+			className='cursor-pointer opacity-90 hover:scale-110 hover:opacity-100 duration-300'>
 			<HeartIcon
-				className={`cursor-pointer opacity-90 hover:scale-110 hover:opacity-100 duration-300 ${
-					isLiked ? 'fill-red-500 stroke-red-500' : ''
-				}`}
+				className={`${isLiked ? 'fill-red-500 stroke-red-500' : ''}`}
 			/>
 		</button>
 	)

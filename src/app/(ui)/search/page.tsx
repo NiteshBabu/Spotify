@@ -1,12 +1,10 @@
 'use client'
 
-import BrowseCard from '@/components/BrowseCard'
-import HorizontalScroller from '@/components/HorizontalScroller'
 import { useSearch } from '@/hooks/queries/others'
-import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { useSearchParams } from 'next/navigation'
 import Albums from './components/Albums'
 import Artists from './components/Artists'
+import Playlists from './components/Playlists'
 import Songs from './components/Songs'
 import TopResult from './components/TopResult'
 
@@ -17,7 +15,6 @@ export default function SearchPage() {
 
 	if (isLoading) return <SpotifySearchLoader />
 
-	console.log(parseSpotifyItem(data?.playlists.items[3]))
 	return (
 		data && (
 			<div className='flex flex-col gap-20 p-4'>
@@ -31,11 +28,7 @@ export default function SearchPage() {
 				</div>
 				<Albums albums={data?.albums} />
 				<Artists artists={data?.artists} />
-				<HorizontalScroller>
-					{data?.playlists.items.filter(Boolean).map((p) => (
-						<BrowseCard item={parseSpotifyItem(p)} key={p.id} />
-					))}
-				</HorizontalScroller>
+				<Playlists playlists={data?.playlists?.items.filter(Boolean)} />
 			</div>
 		)
 	)

@@ -125,7 +125,6 @@ export async function getPlaylist(playlistId: string) {
 
 export async function getPlaylists() {
 	const userId = await requireUser()
-
 	return await db
 		.select()
 		.from(playlists)
@@ -201,9 +200,8 @@ export async function followPlaylist<
 >(playlist: T) {
 	const userId = await requireUser()
 	if (!userId) return
-	const [newPlaylist] = await db
-		.insert(playlists)
-		.values({
+	try {
+		await db.insert(playlists).values({
 			id: playlist.id,
 			type: 'playlist',
 			source: 'external',
@@ -212,6 +210,93 @@ export async function followPlaylist<
 			image: playlist.image,
 			trackCount: playlist.trackCount,
 		})
-		.returning()
-	return newPlaylist
+		return {
+			ok: true,
+		}
+	} catch (e) {
+		return {
+			ok: false,
+			error: e,
+		}
+	}
+}
+export async function unfollowPlaylist<
+	T extends LibraryItemBase & { type: 'playlist' }
+>(playlist: T) {
+	const userId = await requireUser()
+	if (!userId) return
+
+	try {
+		const res = await db
+			.delete(playlists)
+			.where(and(eq(playlists.userId, userId), eq(playlists.id, playlist.id)))
+		return {
+			ok: true,
+		}
+	} catch (e) {
+		return {
+			ok: false,
+			error: e,
+		}
+	}
+}
+
+export async function pinPlaylist(playlistId: string) {
+	const userId = await requireUser()
+
+	const [{ count: pinnedPlaylistsCount }] = await db
+		.select({ count: sql<number>`count(*)` })
+		.from(pinnedPlaylists)
+		.where(eq(pinnedPlaylists.userId, userId))
+
+	if (pinnedPlaylistsCount > 4) {
+		throw new Error("You're out of pins, max 4 pins!")
+	}
+
+	try {
+		await db.insert(pinnedPlaylists).values({
+			playlistId: playlistId,
+			userId,
+			position: 0,
+		})
+		return {
+			ok: true,
+		}
+	} catch (e) {
+		return {
+			ok: false,
+			error: e,
+		}
+	}
+}
+
+export async function unpinPlaylist(playlistId: string) {
+	const userId = await requireUser()
+
+	try {
+		await db
+			.delete(pinnedPlaylists)
+			.where(
+				and(
+					eq(pinnedPlaylists.userId, userId),
+					eq(pinnedPlaylists.playlistId, playlistId)
+				)
+			)
+		return {
+			ok: true,
+		}
+	} catch (e) {
+		return {
+			ok: false,
+			error: e,
+		}
+	}
+}
+export async function getPinnedPlaylists() {
+	const userId = await requireUser()
+
+	return await db
+		.select()
+		.from(pinnedPlaylists)
+		.where(eq(pinnedPlaylists.userId, userId))
 }

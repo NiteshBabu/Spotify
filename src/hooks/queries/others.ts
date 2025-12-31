@@ -1,5 +1,6 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
+import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { useQuery } from '@tanstack/react-query'
@@ -13,6 +14,7 @@ export function useHomepage() {
 
 export interface ISearchResponse {
 	tracks?: { items: ITrack[] }
+	playlists?: { items: IPlaylist[] }
 	albums?: { items: IAlbum[] }
 	artists?: { items: IArtist[] }
 }

@@ -66,10 +66,7 @@ function TopResult({
 	})
 	const isFollowing = !!(top?.id && followedArtists?.includes(top.id))
 
-	const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(
-		top?.id,
-		isFollowing
-	)
+	const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(top?.id)
 
 	return (
 		top && (
@@ -98,7 +95,9 @@ function TopResult({
 										buttonType='outline'
 										onClick={(e) => {
 											e.preventDefault()
-											followUnfollowToggle.mutate()
+											followUnfollowToggle.mutate(
+												isFollowing ? 'unfollow' : 'follow'
+											)
 										}}
 										disabled={followUnfollowToggle.isPending}>
 										{isFollowing ? 'Following' : 'Follow'}
@@ -158,9 +157,8 @@ function scoreItem(
 	query: string,
 	artistMap: any
 ) {
-	if(!item) return 0
+	if (!item) return 0
 
-	
 	const name = item.name.toLowerCase()
 	const q = query.toLowerCase()
 	let score = 0

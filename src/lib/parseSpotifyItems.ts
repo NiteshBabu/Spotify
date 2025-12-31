@@ -3,7 +3,8 @@ export interface LibraryBase {
 	id: string
 	href?: string
 	image?: string
-	title?: string
+	isPinned?: boolean
+	title: string
 	subtitles?: {
 		text: string
 		href?: string
@@ -76,19 +77,20 @@ export function parseSpotifyItem(
 				type: item.type ?? 'playlist',
 				href: `/playlists/${item.id}`,
 				image: item.image ?? item.images?.[0]?.url ?? undefined,
-				title: item.name,
+				title: item.name ?? item.title,
 				isLiked: item.isLiked,
 				parentId: item.parentId,
 				position: item.position,
 				trackCount: item.trackCount ?? item.tracks?.items?.length ?? 0,
 				source: item.source ?? 'external',
+				isPinned: item.isPinned ?? false,
 				createdAt: item.createdAt,
 				subtitles: [
 					{
 						text: `Playlist • ${
-							item.trackCount || item.tracks?.items?.length > 1
-								? `${item.trackCount || item.tracks?.items?.length} songs`
-								: `${item.trackCount || item.tracks?.items?.length} song`
+							item.trackCount ?? item.tracks.total > 1
+								? `${item.trackCount ?? item.tracks.total} songs`
+								: `${item.trackCount ?? item.tracks.total} song`
 						}`,
 					},
 				],
