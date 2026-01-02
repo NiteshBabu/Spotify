@@ -10,3 +10,5 @@ export const LibraryOrderBy = {
 	timestamp: 'Recents',
 	name: 'Alphabetical',
 }
+
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

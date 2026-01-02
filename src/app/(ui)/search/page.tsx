@@ -1,5 +1,6 @@
 'use client'
 
+import { SpotifyLoader } from '@/components/SpotifyLoader'
 import { useSearch } from '@/hooks/queries/others'
 import { useSearchParams } from 'next/navigation'
 import Albums from './components/Albums'
@@ -37,13 +38,7 @@ export default function SearchPage() {
 function SpotifySearchLoader() {
 	return (
 		<div className='flex items-center justify-center h-[calc(100vh-270px)] overflow-hidden w-full my-10'>
-			<div className='flex gap-1'>
-				<span className='w-2 h-6 bg-spotify rounded-sm origin-bottom animate-bounce [animation-delay:-0.3s]' />
-				<span className='w-2 h-6 bg-spotify rounded-sm origin-bottom animate-bounce [animation-delay:-0.15s]' />
-				<span className='w-2 h-6 bg-spotify rounded-sm origin-bottom animate-bounce' />
-				<span className='w-2 h-6 bg-spotify rounded-sm origin-bottom animate-bounce [animation-delay:-0.15s]' />
-				<span className='w-2 h-6 bg-spotify rounded-sm origin-bottom animate-bounce [animation-delay:-0.3s]' />
-			</div>
+			<SpotifyLoader />
 		</div>
 	)
 }

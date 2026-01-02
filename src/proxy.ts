@@ -23,16 +23,26 @@ const isProtectedPageRoute = createRouteMatcher([
 	'/library(.*)',
 	'/liked-songs',
 	'/settings(.*)',
-	'/playlist/(.*)',
 ])
+
+const isAuthRoute = createRouteMatcher(['/sign-in(.*)', '/sign-up(.*)'])
 
 export default clerkMiddleware(async (auth, req) => {
 	const { userId } = await auth()
+
+	if (userId && isAuthRoute(req)) {
+		return NextResponse.redirect(new URL('/', req.url))
+	}
+
+	if (isPublicRoute(req)) {
+		return NextResponse.next()
+	}
 
 	if (isProtectedApiRoute(req)) {
 		if (!userId) {
 			return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 		}
+		return NextResponse.next()
 	}
 
 	if (isProtectedPageRoute(req)) {
@@ -41,9 +51,6 @@ export default clerkMiddleware(async (auth, req) => {
 			signInUrl.searchParams.set('redirect', req.nextUrl.pathname)
 			return NextResponse.redirect(signInUrl)
 		}
-	}
-
-	if (isPublicRoute(req)) {
 		return NextResponse.next()
 	}
 

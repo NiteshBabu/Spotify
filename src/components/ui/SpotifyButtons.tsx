@@ -5,7 +5,7 @@ import { Loader2, PlayIcon } from 'lucide-react'
 import * as React from 'react'
 
 const spotifyButtonStyles = cva(
-	'inline-flex items-center w-fit justify-center gap-2 whitespace-nowrap font-medium select-none transition duration-200  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+	'inline-flex items-center w-fit justify-center gap-2 whitespace-nowrap font-medium select-none transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
 	{
 		variants: {
 			buttonType: {
@@ -16,7 +16,7 @@ const spotifyButtonStyles = cva(
 
 				clear: 'text-xs text-secondary hover:text-primary hover:underline',
 
-				pill: 'px-3 py-1.5 rounded-full text-primary text-sm hover:brightness-120 hover:scale-105',
+				pill: 'px-3 py-1.5 rounded-full text-primary text-sm hover:brightness-120 hover:scale-103 focus-visible:ring-3 focus-visible:ring-white',
 
 				square:
 					'px-3 py-2 rounded-md bg-subtle text-sm text-primary hover:brightness-120 hover:scale-105',
