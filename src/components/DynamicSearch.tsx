@@ -17,7 +17,6 @@ export function DynamicSearch({ playlistId }) {
 	const [open, setOpen] = useState(false)
 	const { data, isLoading } = useSearchDebounced(query)
 	const queryClient = useQueryClient()
-
 	useEffect(() => {
 		const handler = (e: MouseEvent) => {
 			const target = e.target as HTMLElement | null
@@ -64,7 +63,7 @@ export function DynamicSearch({ playlistId }) {
 							)}
 							{data && (
 								<>
-									{data.tracks.items.length > 0 && (
+									{data.tracks && data.tracks.items.length > 0 && (
 										<div className='mb-4'>
 											<p className='text-xs opacity-70 mb-1'>Tracks</p>
 											{data.tracks?.items.map((track: ITrack) => (
@@ -90,16 +89,16 @@ export function DynamicSearch({ playlistId }) {
 														className='text-sm flex-1 hover:underline'>
 														{track.album.name}
 													</Link>
-													<PlusCircleIcon
-														className='cursor-pointer opacity-60 hover:opacity-100 duration-300 hover:scale-110'
-														onClick={() => handlePlaylistTrackUpdate(track)}
-													/>
+													<button
+														onClick={() => handlePlaylistTrackUpdate(track)}>
+														<PlusCircleIcon className='cursor-pointer opacity-60 hover:opacity-100 duration-300 hover:scale-110' />
+													</button>
 												</div>
 											))}
 										</div>
 									)}
 
-									{data.artists?.items.length > 0 && (
+									{data.artists && data.artists.items.length > 0 && (
 										<div className='mb-4'>
 											<p className='text-xs opacity-70 mb-1'>Artists</p>
 											{data.artists.items.map((artist: IArtist) => (
@@ -117,7 +116,7 @@ export function DynamicSearch({ playlistId }) {
 										</div>
 									)}
 
-									{data.albums?.items.length > 0 && (
+									{data.albums && data.albums.items.length > 0 && (
 										<div className='mb-4'>
 											<p className='text-xs opacity-70 mb-1'>Albums</p>
 											{data.albums.items.map((album: IAlbum) => (
@@ -135,21 +134,24 @@ export function DynamicSearch({ playlistId }) {
 										</div>
 									)}
 
-									{data.playlists?.items.length > 0 && (
+									{data.playlists && data.playlists.items.length > 0 && (
 										<div>
 											<p className='text-xs opacity-70 mb-1'>Playlists</p>
-											{data.playlists.items.map((pl: IPlaylist) => (
-												<Link
-													key={pl.id}
-													href={`/playlists/${pl.id}`}
-													className='flex items-center gap-3 p-2 hover:bg-elevated-secondary rounded-md'>
-													<img
-														src={pl.images?.[0]?.url}
-														className='w-13 h-13 rounded'
-													/>
-													<p className='text-sm truncate'>{pl.name}</p>
-												</Link>
-											))}
+											{data.playlists.items.map(
+												(pl: IPlaylist) =>
+													pl && (
+														<Link
+															key={pl.id}
+															href={`/playlists/${pl.id}`}
+															className='flex items-center gap-3 p-2 hover:bg-elevated-secondary rounded-md'>
+															<img
+																src={pl.images?.[0]?.url}
+																className='w-13 h-13 rounded'
+															/>
+															<p className='text-sm truncate'>{pl.name}</p>
+														</Link>
+													)
+											)}
 										</div>
 									)}
 								</>

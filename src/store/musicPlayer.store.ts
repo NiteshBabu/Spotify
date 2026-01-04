@@ -1,13 +1,17 @@
+import { ITrack } from '@/interfaces/track'
+import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { create } from 'zustand'
 
 interface MusicPlayerState {
-	musicId: string | null
-	setMusicId: (id: string) => void
+	music: (ITrack & LibraryTrackItem) | null
+	setMusic: (track: ITrack & LibraryTrackItem) => void
 }
 
 export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
-	musicId: null,
-	setMusicId: (id: string) => {
-		set({ musicId: id })
+	music: null,
+	setMusic: (track: ITrack & LibraryTrackItem) => {
+		set({
+			music: track,
+		})
 	},
 }))

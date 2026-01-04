@@ -3,11 +3,11 @@
 import {
 	AppleLogo,
 	FacebookLogo,
-	GoogleLogo,
-	SpotifyLogo,
+	GoogleLogo
 } from '@/components/icons'
 import { SpotifyLoader } from '@/components/SpotifyLoader'
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
+import { EMAIL_REGEX } from '@/lib/constants'
 import { useSignup } from '@/store/signup.store'
 import { useSignUp } from '@clerk/nextjs'
 import Link from 'next/link'
@@ -46,7 +46,6 @@ export default function SignUpPage() {
 	return (
 		<div className='h-full'>
 			<div className='w-full max-w-sm text-white text-center px-6'>
-				<SpotifyLogo className='m-auto mb-6' size={32} />
 				<h1 className='text-5xl font-bold mb-8 font-secondary tracking-tight'>
 					Sign up to start listening
 				</h1>
@@ -112,11 +111,11 @@ export default function SignUpPage() {
 					/>
 
 					<p className='text-white/60 mt-8 grid gap-4'>
-						Don't have an account?{' '}
+						Have an account?{' '}
 						<Link
-							href='/sign-up'
+							href='/sign-in'
 							className='text-white font-bold hover:underline hover:scale-105 duration-200 transition'>
-							Sign up
+							Sign In
 						</Link>
 					</p>
 				</div>

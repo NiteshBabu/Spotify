@@ -1,8 +1,8 @@
 'use client'
 
-import { SpotifyLogo } from '@/components/icons'
 import { useSignup } from '@/store/signup.store'
 import { ChevronLeft } from 'lucide-react'
+import { Suspense } from 'react'
 import { OTPStep } from './components/OTPStep'
 import { PasswordStep } from './components/PasswordStep'
 import { ProfileStep } from './components/ProfileStep'
@@ -10,7 +10,11 @@ import { TermsConditionsStep } from './components/TermsConditionsStep'
 import { useSyncSignupStepWithUrl } from './hooks/useSyncSignupStepWithUrl'
 
 export default function Page() {
-	return <CreateProfileJourney />
+	return (
+		<Suspense>
+			<CreateProfileJourney />
+		</Suspense>
+	)
 }
 
 function CreateProfileJourney() {
@@ -19,8 +23,7 @@ function CreateProfileJourney() {
 
 	return (
 		<div className='flex justify-center px-4 w-md'>
-			<div className='pt-12'>
-				<SpotifyLogo className='m-auto mb-6' size={32} />
+			<div className=''>
 				<div className='mt-4 h-0.5 w-full bg-subtle'>
 					<div
 						className='h-full bg-spotify'

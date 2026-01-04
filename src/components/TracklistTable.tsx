@@ -79,7 +79,7 @@ const TrackRow = ({
 	idx: number
 	showLikes: boolean
 }) => {
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 	const router = useRouter()
 	const pathname = usePathname()
 
@@ -90,7 +90,7 @@ const TrackRow = ({
 					<span className='group-hover:opacity-0 opacity-100'>{idx + 1}</span>
 					<Play
 						className='group-hover:opacity-100 opacity-0 fill-white stroke-0 w-[15px] absolute inset-0'
-						onClick={() => setMusicId(t.id)}
+						onClick={() => setMusic(t)}
 					/>
 				</span>
 			</td>

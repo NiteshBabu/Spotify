@@ -51,7 +51,7 @@ export function PasswordStep() {
 					type='button'
 					aria-label={showPassword ? 'Hide password' : 'Show password'}
 					onClick={() => setShowPasword((old) => !old)}
-					className='absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white focus:outline-none cursor-pointer'>
+					className='absolute right-3 top-1/2  text-white/60 hover:text-white focus:outline-none cursor-pointer'>
 					{showPassword ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
 				</button>
 			</div>

@@ -30,7 +30,7 @@ function TopResult({
 	query: string
 }) {
 	const { push: pushSearchHistory } = useSearchHistory()
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 	const router = useRouter()
 
 	const artistIds = useMemo(
@@ -113,7 +113,7 @@ function TopResult({
 								</p>
 								{'•'}
 								<p className='text-white'>
-									{top.subtitles.map((item, index) =>
+									{top.subtitles?.map((item, index) =>
 										item.href ? (
 											<Link
 												className='after:content-[","] last:after:content-[""] hover:underline'
@@ -136,7 +136,7 @@ function TopResult({
 							<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-5 bottom-5'>
 								<button
 									className='bg-spotify hover:scale-105 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'
-									onClick={() => setMusicId(top.id)}>
+									onClick={() => setMusic(top)}>
 									<PlayIcon fill='#000' stroke='none' />
 								</button>
 							</div>

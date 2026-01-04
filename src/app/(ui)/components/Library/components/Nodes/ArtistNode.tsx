@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 export default function ArtistNode({ node }: { node: LibraryArtistItem }) {
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 	const router = useRouter()
 	const { mode } = useLibraryStore()
 	const { libraryMode } = useLayoutStore()
@@ -31,7 +31,7 @@ export default function ArtistNode({ node }: { node: LibraryArtistItem }) {
 							<FileMusicIcon />
 						)}
 						<button
-							onClick={() => setMusicId(node.id)}
+							onClick={() => setMusic(node)}
 							className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
 							<PlayIcon className='fill-white stroke-none' />
 						</button>
@@ -42,7 +42,7 @@ export default function ArtistNode({ node }: { node: LibraryArtistItem }) {
 							{node.title}
 						</span>
 						<span className='text-neutral-400 text-sm truncate'>
-							{node.subtitles.map((s, index) =>
+							{node.subtitles?.map((s, index) =>
 								s.href ? (
 									<Link
 										className='after:content-[","] last:after:content-[""] hover:underline'
@@ -71,7 +71,7 @@ export default function ArtistNode({ node }: { node: LibraryArtistItem }) {
 }
 
 export function ArtistNodeGrid({ node }: { node: LibraryArtistItem }) {
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 	const router = useRouter()
 	const { mode } = useLibraryStore()
 	return (
@@ -89,7 +89,7 @@ export function ArtistNodeGrid({ node }: { node: LibraryArtistItem }) {
 					<FileMusicIcon />
 				)}
 				<button
-					onClick={() => setMusicId(node.id)}
+					onClick={() => setMusic(node)}
 					className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
 					<PlayIcon className='fill-white stroke-none' />
 				</button>
@@ -107,7 +107,7 @@ export function ArtistNodeGrid({ node }: { node: LibraryArtistItem }) {
 						</Link>
 					</span>
 					<span className='text-neutral-400 text-xs truncate'>
-						{node.subtitles[0].text}
+						{node.subtitles?.[0].text}
 					</span>
 				</div>
 			)}
@@ -122,7 +122,7 @@ export function ArtistNodeCompact({ node }: { node: LibraryArtistItem }) {
 				<div className='flex gap-1 items-center truncate'>
 					<span className='font-medium text-white truncate'>{node.title}</span>
 					<span className='text-neutral-400 text-xs truncate'>
-						- {node.subtitles[0].text}
+						- {node.subtitles?.[0].text}
 					</span>
 				</div>
 			</div>

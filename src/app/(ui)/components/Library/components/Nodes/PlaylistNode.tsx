@@ -7,11 +7,10 @@ import { FileMusicIcon, PinIcon, PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 
 export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 	const { mode } = useLibraryStore()
 	const { libraryMode } = useLayoutStore()
 
-	console.log(node)
 	if (['grid', 'grid-compact'].includes(mode))
 		return <PlaylistNodeGrid node={node} mode={mode} />
 	if (mode === 'compact') return <PlaylistNodeCompact node={node} />
@@ -33,7 +32,7 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 							<FileMusicIcon />
 						)}
 						<button
-							onClick={() => setMusicId(node.id)}
+							onClick={() => setMusic(node)}
 							className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
 							<PlayIcon className='fill-white stroke-none' />
 						</button>
@@ -70,7 +69,7 @@ const PlaylistNodeGrid = ({
 	node: LibraryRootItem
 	mode: LibraryMode
 }) => {
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
 			<div className='grid items-center gap-2 p-2 rounded-md group hover:bg-neutral-800 cursor-pointer duration-300 '>
@@ -85,7 +84,7 @@ const PlaylistNodeGrid = ({
 						<FileMusicIcon />
 					)}
 					<button
-						onClick={() => setMusicId(node.id)}
+						onClick={() => setMusic(node)}
 						className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
 						<PlayIcon className='fill-white stroke-none' />
 					</button>

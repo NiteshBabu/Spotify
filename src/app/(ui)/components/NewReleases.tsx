@@ -8,8 +8,10 @@ import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 function NewReleases() {
 	const { data: newReleases, isFetching } = playlistsQuery.useNewReleases()
 
-	const items: (LibraryItemBase | undefined | null)[] = isFetching
-		? Array.from({ length: 10 }, () => undefined)
+	const items: (LibraryItemBase | { type: 'skeleton' } | null)[] = isFetching
+		? Array.from({ length: 10 }, () => ({
+				type: 'skeleton',
+		  }))
 		: newReleases ?? []
 
 	return (
@@ -17,9 +19,13 @@ function NewReleases() {
 			<h2 className='text-2xl font-bold mb-2'>New Releases</h2>
 
 			<HorizontalScroller>
-				{items.map((item, index) => (
-					<BrowseCard item={item} key={index} isFetching={isFetching} />
-				))}
+				{items.map((item, index) =>
+					item?.type === 'skeleton' ? (
+						<BrowseCard item={null} key={`skeleton-${index}`} />
+					) : (
+						<BrowseCard item={item} key={item?.id} isFetching={isFetching} />
+					)
+				)}
 			</HorizontalScroller>
 		</div>
 	)

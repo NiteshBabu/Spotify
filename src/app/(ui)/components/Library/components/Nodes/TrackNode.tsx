@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 export default function TrackNode({ node }: { node: LibraryTrackItem }) {
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 	const router = useRouter()
 	const { mode } = useLibraryStore()
 	const { libraryMode } = useLayoutStore()
@@ -34,7 +34,7 @@ export default function TrackNode({ node }: { node: LibraryTrackItem }) {
 						<FileMusicIcon />
 					)}
 					<button
-						onClick={() => setMusicId(node.id)}
+						onClick={() => setMusic(node)}
 						className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
 						<PlayIcon className='fill-white stroke-none' />
 					</button>
@@ -47,7 +47,7 @@ export default function TrackNode({ node }: { node: LibraryTrackItem }) {
 						</span>
 					</Link>
 					<span className='text-md truncate'>
-						{node.subtitles.map((s, index) =>
+						{node.subtitles?.map((s, index) =>
 							s.href ? (
 								<Link
 									className='after:content-[","] last:after:content-[""] hover:underline'
@@ -81,7 +81,7 @@ const TrackNodeGrid = ({
 	node: LibraryTrackItem
 	mode: LibraryMode
 }) => {
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
@@ -97,7 +97,7 @@ const TrackNodeGrid = ({
 						<FileMusicIcon />
 					)}
 					<button
-						onClick={() => setMusicId(node.id)}
+						onClick={() => setMusic(node)}
 						className='bg-spotify rounded-full absolute w-10 aspect-square right-2 bottom-2 z-10 grid place-content-center opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
 						<PlayIcon className='fill-black stroke-none' />
 					</button>
@@ -108,7 +108,7 @@ const TrackNodeGrid = ({
 							{node.title}
 						</span>
 						<span className='text-neutral-400 text-xs truncate'>
-							{node.subtitles[0].text}
+							{node.subtitles?.[0].text}
 						</span>
 					</div>
 				)}
@@ -126,7 +126,7 @@ const TrackNodeCompact = ({ node }: { node: LibraryTrackItem }) => {
 				<div className='flex gap-1 items-center truncate'>
 					<p className='font-medium text-white truncate'>{node.title}</p>-
 					<p className='text-neutral-400 text-xs truncate'>
-						{node.subtitles[0].text}
+						{node.subtitles?.[0].text}
 					</p>
 				</div>
 				{libraryMode === 'expanded' && node.likedAt && (

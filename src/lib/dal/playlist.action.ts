@@ -5,7 +5,6 @@ import {
 	playlists,
 	playlistTracks,
 } from '@/drizzle/schema.sqlite'
-import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
 import { db } from '@/lib/db'
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
@@ -99,12 +98,12 @@ export async function getPlaylist(playlistId: string) {
 		.where(and(eq(playlists.id, playlistId)))
 
 	if (!playlist || playlist.source === 'external') {
-		const externalPlaylist = await spotifyFetch<IPlaylist>(
-			`playlists/${playlistId}`
-		)
+		const externalPlaylist = await spotifyFetch(`playlists/${playlistId}`)
 		return {
 			playlist: parseSpotifyItem(externalPlaylist),
-			tracks: externalPlaylist.tracks?.items.map(({ track }) => track),
+			tracks: externalPlaylist.tracks?.items.map(
+				({ track }: { track: ITrack }) => track
+			),
 			user: null,
 			source: 'external',
 		}

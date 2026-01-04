@@ -1,7 +1,9 @@
 import { DynamicSearch } from '@/components/DynamicSearch'
 import TracklistTable from '@/components/TracklistTable'
+import { ITrack } from '@/interfaces/track'
 import { getPlaylist } from '@/lib/dal/playlist.action'
 import { getLikedSongs } from '@/lib/dal/track.action'
+import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { spotifyFetch } from '@/lib/spotify.server'
 import { redirect } from 'next/navigation'
 import { PlaylistTopSection } from './components/PlaylistTopSection'
@@ -19,19 +21,19 @@ export default async function PlaylistPage({ params }: PageProps) {
 
 	const liked = await getLikedSongs()
 	const likedMap = new Map(liked.map((l) => [l.trackId, l.likedAt]))
-	let tracks = []
+	let tracks: (ITrack & LibraryTrackItem)[] | undefined = []
 
 	if (playlist.source === 'local') {
 		const trackIds = playlist.tracks?.map((t) => t.trackId).join(',')
 		if (trackIds) {
 			const { tracks: _tracks } = await spotifyFetch(`tracks?ids=${trackIds}`)
-			tracks = _tracks.map((t) => ({
+			tracks = _tracks.map((t: ITrack) => ({
 				...t,
 				likedAt: likedMap.get(t.id),
 			}))
 		}
 	} else {
-		tracks = playlist.tracks?.map((t) => ({
+		tracks = playlist.tracks?.map((t: ITrack) => ({
 			...t,
 			likedAt: likedMap.get(t.id),
 		}))

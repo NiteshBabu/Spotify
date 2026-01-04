@@ -1,7 +1,7 @@
 import { LikeUnlikeButton } from '@/components/LikeUnlikeButton'
 import { tracksQuery } from '@/hooks/queries'
 import { ITrack } from '@/interfaces/track'
-import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
+import { LibraryTrackItem, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { useSearchHistory } from '@/store/searchHistory.store'
@@ -12,11 +12,11 @@ function Songs({
 	tracks,
 }: {
 	tracks: {
-		items: ITrack[]
+		items: (ITrack & LibraryTrackItem)[]
 	}
 }) {
 	const { push: pushSearchHistory } = useSearchHistory()
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 
 	const { data: liked } = tracksQuery.useLikedSongs()
 
@@ -36,7 +36,7 @@ function Songs({
 									className='rounded object-cover'
 								/>
 								<button
-									onClick={() => setMusicId(track.id)}
+									onClick={() => setMusic(track)}
 									className='absolute inset-0 z-10 grid place-content-center bg-black/50 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
 									<PlayIcon className='fill-white stroke-none' />
 								</button>
@@ -61,7 +61,7 @@ function Songs({
 								{liked && (
 									<LikeUnlikeButton
 										track={track}
-										isLiked={liked.includes(track.id)}
+										isLiked={Boolean(track.likedAt)}
 									/>
 								)}
 								<p className='opacity-60 px-5'>

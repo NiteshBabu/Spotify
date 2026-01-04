@@ -23,11 +23,11 @@ export type BrowseCardProps = {
 		  }
 		| null
 		| undefined
-	isFetching?: boolean,
+	isFetching?: boolean
 }
 
 export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 	const router = useRouter()
 
 	if (isFetching || !item) return <Skeleton />

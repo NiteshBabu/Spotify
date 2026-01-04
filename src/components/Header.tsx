@@ -11,7 +11,6 @@ import { SpotifyButton } from './ui/SpotifyButtons'
 
 export default function Header() {
 	const { reset, startHistoryNavigation } = useNavigationHistory()
-	const { isSignedIn, isLoaded } = useUser()
 
 	const goHome = () => {
 		reset()
@@ -47,20 +46,24 @@ export default function Header() {
 					<BellIcon />
 					<span className='sr-only'>Unread notifications</span>
 				</SpotifyButton>
-
-				{isLoaded &&
-					(isSignedIn ? (
-						<UserButton />
-					) : (
-						<SignInButton>
-							<SpotifyButton
-								buttonType='premium'
-								className='px-8 py-3 text-base font-bold'>
-								Log in
-							</SpotifyButton>
-						</SignInButton>
-					))}
+				<UserSection />
 			</div>
 		</header>
+	)
+}
+
+const UserSection = () => {
+	const { isSignedIn, isLoaded } = useUser()
+
+	return isLoaded && isSignedIn ? (
+		<UserButton />
+	) : (
+		<SignInButton>
+			<SpotifyButton
+				buttonType='premium'
+				className='px-8 py-3 text-base font-bold'>
+				Log in
+			</SpotifyButton>
+		</SignInButton>
 	)
 }

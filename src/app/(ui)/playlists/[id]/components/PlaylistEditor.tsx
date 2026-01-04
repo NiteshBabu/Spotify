@@ -1,6 +1,7 @@
 'use client'
 
 import { IPlaylist } from '@/interfaces/playlists'
+import { ITrack } from '@/interfaces/track'
 import { getPlaylist, updatePlaylist } from '@/lib/dal/playlist.action'
 import { LibraryRootItem, LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { formatDurationHuman } from '@/lib/utils'
@@ -11,7 +12,7 @@ import { useState } from 'react'
 
 export type PlaylistItem = {
 	playlist: IPlaylist & LibraryRootItem
-	tracks: LibraryTrackItem[]
+	tracks: (ITrack & LibraryTrackItem)[]
 	user: Awaited<ReturnType<typeof getPlaylist>>['user']
 	source: 'local' | 'external'
 }

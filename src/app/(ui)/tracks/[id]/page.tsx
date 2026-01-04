@@ -19,7 +19,7 @@ import { useEffect, useState } from 'react'
 
 export default function TrackPage() {
 	const { id } = useParams()
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 	const [isPlaying, setIsPlaying] = useState(false)
 
 	const { data: liked } = tracksQuery.useLikedSongs()
@@ -40,9 +40,10 @@ export default function TrackPage() {
 	})
 
 	useEffect(() => {
+		if (!track) return
 		let timeoutId: NodeJS.Timeout
 		if (isPlaying) {
-			setMusicId(id as string)
+			setMusic(track)
 			timeoutId = setTimeout(() => setIsPlaying(false), 3000)
 		}
 		return () => clearTimeout(timeoutId)
