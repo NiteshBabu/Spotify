@@ -1,5 +1,6 @@
 'use client'
 
+import TrackNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/TrackNodeContextMenu'
 import { tracksQuery } from '@/hooks/queries'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
@@ -68,12 +69,14 @@ function TracklistTable({
 					isFetching ? (
 						<SkeletonRow key={idx} />
 					) : (
-						<TrackRow
-							key={row.id}
-							track={row}
-							idx={idx}
-							showLikes={showLikes}
-						/>
+						<TrackNodeContextMenu item={row} key={row.id}>
+							<TrackRow
+								key={row.id}
+								track={row}
+								idx={idx}
+								showLikes={showLikes}
+							/>
+						</TrackNodeContextMenu>
 					)
 				)}
 			</div>
@@ -140,7 +143,7 @@ const TrackRow = ({
 				</div>
 			</div>
 			{!pathname.includes('albums') && (
-				<div role='cell' className='text-sm opacity-80 group-hover:opacity-100'>
+				<div role='cell' className='text-sm opacity-80 group-hover:opacity-100 line-clamp-2'>
 					<Link
 						key={t.id}
 						href={`/albums/${t.album.id}`}

@@ -1,9 +1,12 @@
 import { IPlaylist } from '@/interfaces/playlists'
+import { ITrack } from '@/interfaces/track'
 import {
+	addToPlaylist,
 	createPlaylist,
 	deletePlaylist,
 	followPlaylist,
 	pinPlaylist,
+	removeFromPlaylist,
 	unfollowPlaylist,
 	unpinPlaylist,
 } from '@/lib/dal/playlist.action'
@@ -149,6 +152,59 @@ export function usePinUnpinPlaylist(playlistId: string) {
 			queryClient.invalidateQueries({
 				queryKey: key,
 			})
+		},
+	})
+}
+export function useInsertDeleteTrackInPlaylist() {
+	const queryClient = useQueryClient()
+	const key = ['spotify', 'playlists']
+
+	return useMutation({
+		mutationFn: async ({
+			playlistId,
+			track,
+			action,
+		}: {
+			playlistId: string
+			track: ITrack
+			action: 'insert' | 'delete'
+		}) => {
+			return action === 'insert'
+				? addToPlaylist(playlistId, track)
+				: removeFromPlaylist(playlistId, track)
+		},
+
+		onSuccess: (_data, { playlistId, action }) => {
+			queryClient.invalidateQueries({
+				queryKey: key,
+			})
+
+			const playlistEl = document.querySelector(
+				`#library-playlist-${playlistId} img`
+			)
+			if (!playlistEl) return
+			playlistEl.classList.add('scale-115', 'duration-300')
+			setTimeout(
+				() => playlistEl.classList.remove('scale-115', 'duration-300'),
+				300
+			)
+			const playlist = queryClient
+				.getQueryData<LibraryRootItem[]>(key)
+				?.find((p) => p.id === playlistId)
+			toast.custom(() => (
+				<div className='flex playlist gap-3 items-center bg-white p-3 text-black rounded font-semibold'>
+					{playlist && (
+						<img src={playlist.image} className='w-8 aspect-square rounded' />
+					)}
+					{action === 'insert'
+						? 'Nice choice keep going!'
+						: "Didn't like it, we got plenty more!"}
+				</div>
+			))
+		},
+
+		onError: (err) => {
+			toast.error(err.message)
 		},
 	})
 }

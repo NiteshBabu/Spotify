@@ -140,26 +140,38 @@ export async function addToPlaylist(playlistId: string, track: ITrack) {
 		.where(and(eq(playlists.userId, userId), eq(playlists.id, playlistId)))
 
 	if (!playlist) throw new Error('Unauthorized')
-
-	await db
-		.insert(playlistTracks)
-		.values({
-			playlistId,
-			trackId: track.id,
-		})
-		.onConflictDoNothing()
-
-	await db
-		.update(playlists)
-		.set({
-			image: track.album.images[0]?.url,
-		})
-		.where(and(eq(playlists.id, playlistId), isNull(playlists.image)))
+		
+		await db.transaction(async (tx) => {
+			const inserted = await tx
+			.insert(playlistTracks)
+			.values({
+				playlistId: playlist.id,
+				trackId: track.id,
+			})
+			.onConflictDoNothing()
+			.returning({ id: playlistTracks.trackId })
+			
+			console.log(inserted)
+		if (inserted.length > 0) {
+			await tx
+				.update(playlists)
+				.set({
+					trackCount: sql`${playlists.trackCount} + 1`,
+				})
+				.where(eq(playlists.id, playlist.id))
+		}
+		await db
+			.update(playlists)
+			.set({
+				image: track.album.images[0]?.url,
+			})
+			.where(and(eq(playlists.id, playlistId), isNull(playlists.image)))
+	})
 
 	revalidatePath(`/playlist/${playlistId}`)
 }
 
-export async function removeFromPlaylist(playlistId: string, trackId: string) {
+export async function removeFromPlaylist(playlistId: string, track: ITrack) {
 	const userId = await requireUser()
 
 	const [playlist] = await db
@@ -169,14 +181,26 @@ export async function removeFromPlaylist(playlistId: string, trackId: string) {
 
 	if (!playlist) throw new Error('Unauthorized')
 
-	await db
-		.delete(playlistTracks)
-		.where(
-			and(
-				eq(playlistTracks.playlistId, playlistId),
-				eq(playlistTracks.trackId, trackId)
+	await db.transaction(async (tx) => {
+		const deleted = await tx
+			.delete(playlistTracks)
+			.where(
+				and(
+					eq(playlistTracks.playlistId, playlist.id),
+					eq(playlistTracks.trackId, track.id)
+				)
 			)
-		)
+			.returning({ id: playlistTracks.trackId })
+
+		if (deleted.length > 0) {
+			await tx
+				.update(playlists)
+				.set({
+					trackCount: sql`${playlists.trackCount} - 1`,
+				})
+				.where(eq(playlists.id, playlist.id))
+		}
+	})
 
 	revalidatePath(`/playlist/${playlistId}`)
 }

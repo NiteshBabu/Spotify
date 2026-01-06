@@ -4,7 +4,7 @@ import Link from 'next/link'
 import LibraryNodeContextMenu from './NodeContextMenus/PlaylistNodeContextMenu'
 
 export default function LibraryNode({ id, image, title, subtitle, type }: any) {
-	const { setMusicId } = useMusicPlayer()
+	const { setMusic } = useMusicPlayer()
 
   if(type === 'track') return 
 	return (
@@ -23,7 +23,7 @@ export default function LibraryNode({ id, image, title, subtitle, type }: any) {
 							<FileMusicIcon />
 						)}
 						<button
-							onClick={() => setMusicId(id)}
+							onClick={() => setMusic(id)}
 							className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
 							<PlayIcon className='fill-white stroke-none' />
 						</button>

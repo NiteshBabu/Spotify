@@ -27,8 +27,25 @@ export function useLikeUnlikeToggle(item: { id: string; label: string }) {
 
 		onSuccess: (_data, _vars, context) => {
 			context.action === 'unlike'
-				? toast.success(`Unliked Successfully`, { id: item.id })
-				: toast.success(`Liked Successfully`, { id: item.id })
+				? toast.custom(
+						() => (
+							<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
+								<img src='/liked-songs.png' className='w-8 aspect-square rounded' />
+								Didn't like it? We got plenty more!
+							</div>
+						),
+						{ id: item.id }
+				  )
+				: toast.custom(
+						() => (
+							<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
+								<img src='/liked-songs.png' className='w-8 aspect-square rounded' />
+								Nice choice keep going!
+							</div>
+						),
+
+						{ id: item.id }
+				  )
 			queryClient.invalidateQueries({
 				queryKey: key,
 			})
@@ -37,9 +54,9 @@ export function useLikeUnlikeToggle(item: { id: string; label: string }) {
 			})
 			const likedPlaylist = document.querySelector('#liked-playlist img')
 			if (!likedPlaylist) return
-			likedPlaylist.classList.add('scale-110', 'duration-300')
+			likedPlaylist.classList.add('scale-115', 'duration-300')
 			setTimeout(
-				() => likedPlaylist.classList.remove('scale-110', 'duration-300'),
+				() => likedPlaylist.classList.remove('scale-115', 'duration-300'),
 				300
 			)
 		},

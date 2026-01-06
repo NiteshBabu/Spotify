@@ -10,7 +10,6 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 	const { setMusic } = useMusicPlayer()
 	const { mode } = useLibraryStore()
 	const { libraryMode } = useLayoutStore()
-
 	if (['grid', 'grid-compact'].includes(mode))
 		return <PlaylistNodeGrid node={node} mode={mode} />
 	if (mode === 'compact') return <PlaylistNodeCompact node={node} />
@@ -18,15 +17,15 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
 			<div
-				className='flex items-center justify-between gap-3 p-2 rounded-md group hover:bg-neutral-800 cursor-pointer duration-300'
-				id={node.isLiked ? 'liked-playlist' : ''}>
+				className='flex items-center justify-between gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'
+				id={node.isLiked ? 'liked-playlist' : `library-playlist-${node.id}`}>
 				<div className='flex gap-3 items-center'>
-					<div className='relative w-12 aspect-square grid place-content-center bg-subtle rounded-md overflow-hidden shrink-0'>
+					<div className='relative grid place-content-center rounded shrink-0'>
 						{node.image ? (
 							<img
 								src={node.image}
 								alt={node.title}
-								className='rounded-md object-cover w-full h-full'
+								className='rounded object-cover w-12 h-12'
 							/>
 						) : (
 							<FileMusicIcon />
@@ -42,7 +41,12 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 							{node.title}
 						</span>
 						<div className='flex items-center gap-1'>
-							{node.isPinned && <PinIcon className="rotate-45 fill-spotify stroke-spotify" size="15" />}
+							{node.isPinned && (
+								<PinIcon
+									className='rotate-45 fill-spotify stroke-spotify'
+									size='15'
+								/>
+							)}
 							<span className='text-neutral-400 text-sm truncate'>
 								{node.subtitles?.[0].text}
 							</span>
@@ -72,13 +76,13 @@ const PlaylistNodeGrid = ({
 	const { setMusic } = useMusicPlayer()
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='grid items-center gap-2 p-2 rounded-md group hover:bg-neutral-800 cursor-pointer duration-300 '>
-				<div className='relative aspect-square grid place-content-center bg-subtle rounded-md overflow-hidden shrink-0'>
+			<div className='grid items-center gap-2 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300 '>
+				<div className='relative aspect-square grid place-content-center bg-subtle rounded overflow-hidden shrink-0'>
 					{node.image ? (
 						<img
 							src={node.image}
 							alt={node.title}
-							className='rounded-md object-cover w-full h-full'
+							className='rounded object-cover w-full h-full'
 						/>
 					) : (
 						<FileMusicIcon />
@@ -117,15 +121,20 @@ const PlaylistNodeCompact = ({ node }: { node: LibraryRootItem }) => {
 	const { libraryMode } = useLayoutStore()
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='flex items-center justify-between p-2 rounded-md group hover:bg-subtle cursor-pointer duration-300 '>
+			<div className='flex items-center justify-between p-2 rounded group hover:bg-subtle cursor-pointer duration-300 '>
 				<div className='flex gap-1 items-center truncate'>
 					<span className='font-medium text-white truncate'>{node.title}</span>-
-						<div className='flex items-center gap-1'>
-							{node.isPinned && <PinIcon className="rotate-45 fill-spotify stroke-spotify" size="15" />}
-							<span className='text-neutral-400 text-sm truncate'>
-								{node.subtitles?.[0].text}
-							</span>
-						</div>
+					<div className='flex items-center gap-1'>
+						{node.isPinned && (
+							<PinIcon
+								className='rotate-45 fill-spotify stroke-spotify'
+								size='15'
+							/>
+						)}
+						<span className='text-neutral-400 text-sm truncate'>
+							{node.subtitles?.[0].text}
+						</span>
+					</div>
 				</div>
 				{libraryMode === 'expanded' && node.createdAt && (
 					<p className='font-medium text-white truncate px-5'>
