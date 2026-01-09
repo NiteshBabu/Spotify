@@ -1,105 +1,186 @@
+'use client'
+
+import TrackNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/TrackNodeContextMenu'
+import { tracksQuery } from '@/hooks/queries'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
-import { formatDurationHuman } from '@/utils'
+import { LibraryItemBase } from '@/lib/parseSpotifyItems'
+import { formatDurationHuman } from '@/lib/utils'
+import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { ClockIcon, Play } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { useMemo } from 'react'
+import { LikeUnlikeButton } from './LikeUnlikeButton'
+
+const DEFAULT_GRID =
+	'grid grid-cols-[48px_minmax(0,4fr)_minmax(0,2fr)_48px_48px] gap-4'
 
 function TracklistTable({
-	tracks,
+	tracks: _tracks,
 	isFetching,
+	showLikes = true,
 }: {
-	tracks: ITrack[] | undefined
+	tracks: (ITrack & LibraryItemBase & { type: 'track' })[] | undefined
 	isFetching?: boolean
+	showLikes?: boolean
 }) {
-	const router = useRouter()
+	const pathname = usePathname()
+	const { data: liked } = tracksQuery.useLikedSongs()
+	const GRID = !pathname.includes('albums')
+		? DEFAULT_GRID
+		: 'grid grid-cols-[48px_minmax(0,4fr)_48px_48px] gap-4'
+	const likedMap = useMemo(
+		() => new Map(liked?.map((l) => [l.trackId, l.likedAt])),
+		[liked]
+	)
+
+	const tracks = useMemo(
+		() =>
+			_tracks?.map((t) => ({
+				...t,
+				likedAt: likedMap.get(t.id),
+			})),
+		[likedMap, _tracks]
+	)
+
+	if (!isFetching && !_tracks) return null
+	const rows: ((ITrack & (LibraryItemBase & { type: 'track' })) | undefined)[] =
+		isFetching ? Array.from({ length: 5 }) : tracks ?? []
+
 	return (
-		<table className='w-full text-left mx-4'>
-			<thead className='border-b border-b-gray-600'>
-				<tr className='opacity-60'>
-					<th className='py-3 font-medium px-4'>#</th>
-					<th className='py-3 font-medium'>Title</th>
-					<th className='py-3 font-medium px-4'>Singers</th>
-					<th className='py-3 font-medium px-4'>
-						<ClockIcon size={15} />
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				{!isFetching ? (
-					tracks?.map((t: any, idx: number) => (
-						<tr
-							key={t.id}
-							className='group hover:bg-neutral-800/60 transition cursor-pointer'
-							onClick={() => router.push(`/tracks/${t.id}`)}>
-							<td
-								className={`py-1 px-4 text-neutral-400 w-10 ${
-									idx === 0 ? 'pt-6' : ''
-								}`}>
-								<span className='w-10'>
-									<span className='group-hover:hidden'>{idx + 1}</span>
-									<Play className='group-hover:block hidden fill-white stroke-0 w-[15px]' />
-								</span>
-							</td>
+		<div role='table' className='w-full'>
+			<div
+				role='row'
+				className={`${GRID} border-b border-subtle text-sm opacity-80 py-2`}>
+				<div role='columnheader' className='text-center'>
+					#
+				</div>
+				<div role='columnheader'>Title</div>
+				{!pathname.includes('albums') && <div role='columnheader'>Album</div>}
+				<div role='columnheader'></div>
+				<div role='columnheader' className='text-center'>
+					<ClockIcon size={15} className='mx-auto' />
+				</div>
+			</div>
 
-							<td
-								className={`py-1 flex gap-3 items-center ${
-									idx === 0 ? 'pt-6' : ''
-								}`}>
-								{t.album && (
-									<img
-										src={t.album?.images?.[0].url}
-										alt={t.name}
-										className='w-10 h-10 rounded'
-									/>
-								)}
-								<span>
-									<p className='font-medium text-base'>{t.name}</p>
-									<p className='opacity-60 text-base'>
-										{t.artists.map((artist: IArtist) => artist.name).join(', ')}
-									</p>
-								</span>
-							</td>
-
-							<td
-								className={`py-1 px-4 text-neutral-400 ${
-									idx === 0 ? 'pt-6' : ''
-								}`}>
-								{t.artists.map((a: any) => a.name).join(', ')}
-							</td>
-
-							<td
-								className={`py-1 px-4 text-neutral-400 text-sm ${
-									idx === 0 ? 'pt-6' : ''
-								}`}>
-								{formatDurationHuman(t.duration_ms, 'short')}
-							</td>
-						</tr>
-					))
-				) : (
-					<Skeleton />
+			<div role='rowgroup'>
+				{rows.map((row, idx) =>
+					isFetching || !row ? (
+						<SkeletonRow key={idx} />
+					) : (
+						<TrackNodeContextMenu item={row} key={row.id}>
+							<TrackRow
+								key={row.id}
+								track={row}
+								idx={idx}
+								showLikes={showLikes}
+							/>
+						</TrackNodeContextMenu>
+					)
 				)}
-			</tbody>
-		</table>
+			</div>
+		</div>
 	)
 }
 
 export default TracklistTable
 
-const Skeleton = () => {
-	return Array.from({ length: 5 }).map((_, index) => (
-		<tr key={index}>
-			<td className='py-1 px-1 w-10'>
-				<span className='w-full rounded h-10 inline-block bg-spotify/10 animate-pulse'></span>
-			</td>
-			<td className='py-1 px-4 w-5/12'>
-				<span className='w-full rounded h-10 inline-block bg-spotify/10 animate-pulse'></span>
-			</td>
-			<td className='py-1 px-4 w-4/12'>
-				<span className='w-full rounded h-10 inline-block bg-spotify/10 animate-pulse'></span>
-			</td>
-			<td className='py-1 px-4 w-3/12'>
-				<span className='w-full rounded h-10 inline-block bg-spotify/10 animate-pulse'></span>
-			</td>
-		</tr>
-	))
+const TrackRow = ({
+	track: t,
+	idx,
+	showLikes,
+}: {
+	track: ITrack & (LibraryItemBase & { type: 'track' })
+	idx: number
+	showLikes: boolean
+}) => {
+	const { setMusic } = useMusicPlayer()
+	const router = useRouter()
+	const pathname = usePathname()
+	const GRID = !pathname.includes('albums')
+		? DEFAULT_GRID
+		: 'grid grid-cols-[48px_minmax(0,4fr)_48px_48px] gap-4'
+	return (
+		<div
+			role='row'
+			className={`${GRID} group py-2 hover:bg-subtle transition items-center`}
+			onDoubleClick={() => setMusic(t)}>
+			<div role='cell' className='text-white/60 text-center relative'>
+				<span className='group-hover:opacity-0'>{idx + 1}</span>
+				<button
+					className='absolute inset-0 mx-auto opacity-0 group-hover:opacity-100 w-[15px] cursor-pointer'
+					title={`Play ${t.name}`}
+					onClick={() => setMusic(t)}>
+					<Play className=' fill-white stroke-0 w-[15px]' />
+				</button>
+			</div>
+
+			<div role='cell' className='flex gap-3 items-center min-w-0'>
+				{!pathname.includes('albums') && (
+					<img
+						src={t.album.images[0].url}
+						alt={t.name}
+						className='w-10 h-10 rounded'
+					/>
+				)}
+
+				<div className='min-w-0'>
+					<p
+						className='font-medium cursor-pointer hover:underline truncate'
+						onClick={() => router.push(`/tracks/${t.id}`)}>
+						{t.name}
+					</p>
+					<div className='flex flex-wrap gap-1 text-sm opacity-80 group-hover:opacity-100'>
+						{t.artists.map((artist: IArtist, i: number) => (
+							<Link
+								key={artist.id}
+								href={`/artists/${artist.id}`}
+								className='hover:underline'>
+								{artist.name}
+								{i < t.artists.length - 1 && ','}
+							</Link>
+						))}
+					</div>
+				</div>
+			</div>
+			{!pathname.includes('albums') && (
+				<div
+					role='cell'
+					className='text-sm opacity-80 group-hover:opacity-100 line-clamp-2'>
+					<Link
+						key={t.id}
+						href={`/albums/${t.album.id}`}
+						className='hover:underline'>
+						{t.album.name}
+					</Link>
+				</div>
+			)}
+
+			{showLikes && (
+				<div role='cell' className='text-center'>
+					<LikeUnlikeButton track={t} isLiked={Boolean(t.likedAt)} />
+				</div>
+			)}
+
+			<div role='cell' className='text-sm font-semibold text-white/60'>
+				{formatDurationHuman(t.duration_ms, 'short')}
+			</div>
+		</div>
+	)
+}
+
+const SkeletonRow = () => {
+	const pathname = usePathname()
+	const GRID = !pathname.includes('albums')
+		? DEFAULT_GRID
+		: 'grid grid-cols-[48px_minmax(0,4fr)_minmax(0,2fr)_48px_48px] gap-4'
+
+	return (
+		<div className={`${GRID} py-2`}>
+			{Array.from({ length: 5 }).map((_, i) => (
+				<span key={i} className='h-10 rounded bg-spotify/10 animate-pulse' />
+			))}
+		</div>
+	)
 }

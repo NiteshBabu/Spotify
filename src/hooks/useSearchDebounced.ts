@@ -1,6 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useSearch } from './useSpotify'
+import { useSearch } from './queries/others'
 
 export function useSearchDebounced(query: string) {
 	const [debounced, setDebounced] = useState('')
@@ -10,13 +9,5 @@ export function useSearchDebounced(query: string) {
 		return () => clearTimeout(id)
 	}, [query])
 
-	return useQuery({
-		queryKey: ['search', debounced],
-		queryFn: async () => {
-			if (!debounced) return null
-			const res = useSearch(debounced)
-			return res
-		},
-		enabled: !!debounced,
-	})
+	return useSearch(debounced)
 }

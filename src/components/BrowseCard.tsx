@@ -1,83 +1,85 @@
 'use client'
 
-import { PlayIcon } from 'lucide-react'
+import { LibraryItemBase } from '@/lib/parseSpotifyItems'
+import { useMusicPlayer } from '@/store/musicPlayer.store'
+import { MusicIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { SpotifyButton } from './ui/SpotifyButtons'
 
-type BrowseCardProps = {
-	item: {
-		id: string
-		href?: string
-		image: string
-		title: string
-		subtitle: string
-	}
+export type BrowseCardProps = {
+	item: LibraryItemBase | null
+	isFetching?: boolean
 }
 
-export default function BrowseCard({
-	item: { href, id, image, title, subtitle },
-}: BrowseCardProps) {
-	// const { href, image, title, subtitle } = getCardData(item, type)
-	return (
-		<Link href={href ?? '#'} className='group' key={id + title}>
-			<div
-				className={`bg-[#141414] p-3 rounded hover:bg-[#1b1b1b] cursor-pointer transition w-full aspect-square `}>
-				<div className='relative'>
-					<img src={image} alt={title} className='object-cover rounded' />
-					<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
-						<button className='bg-spotify hover:scale-105 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'>
-							<PlayIcon fill='#000' stroke='none' />
-						</button>
-					</div>
-				</div>
+export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
+	const { setMusic } = useMusicPlayer()
+	const router = useRouter()
 
-				<div className='mt-2'>
-					<div className='font-medium text-white line-clamp-2'>{title}</div>
-					{subtitle && (
-						<div className='text-sm font-semibold text-gray-400'>
-							{subtitle}
-						</div>
-					)}
+	if (isFetching || !item) return <Skeleton />
+
+	return (
+		<div
+			className={`p-3 rounded-md hover:bg-elevated cursor-pointer transition group/browseCard`}
+			onClick={(e) => {
+				if (!item.href || (e.target as HTMLElement).closest('a, button')) return
+				router.push(item.href)
+			}}>
+			<div className='relative w-full aspect-square'>
+				{item.image ? (
+					<img
+						src={item.image}
+						alt={item.title}
+						className='object-cover rounded-md'
+					/>
+				) : (
+					<div className='bg-accent h-full grid place-content-center rounded-md'>
+						<MusicIcon size={30} />
+					</div>
+				)}
+				<div className='opacity-0 group-hover/browseCard:opacity-100 transition  translate-y-2 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
+					<SpotifyButton
+						buttonType='play'
+						onClick={() => setMusic(item)}
+						title={`Play ${item.title}`}
+					/>
 				</div>
 			</div>
-		</Link>
+
+			<div className='mt-2'>
+				<Link
+					href={item.href ?? '#'}
+					className='font-medium text-sm text-white line-clamp-1'>
+					{item.title}
+				</Link>
+				<div className='text-md line-clamp-1'>
+					{item.subtitles &&
+						item.subtitles.map((s, index) =>
+							s.href ? (
+								<Link
+									key={index}
+									className="text-sm line-clamp-1 hover:underline inline after:content-[','] last:after:content-['']"
+									href={s.href ?? '#'}>
+									{s.text}
+								</Link>
+							) : (
+								<span className='opacity-60' key={index}>
+									{s.text}
+								</span>
+							)
+						)}
+				</div>
+			</div>
+		</div>
 	)
 }
 
-// function getCardData(item: any, type: string) {
-// 	switch (type) {
-// 		case 'album':
-// 			return {
-// 				href: `/albums/${item.id}`,
-// 				image: item.images?.[0]?.url,
-// 				title: item.name,
-// 				subtitle: item.artists?.map((a: any) => a.name).join(', '),
-// 			}
-
-// 		case 'category':
-// 			return {
-// 				href: `/categories/${item.id}`,
-// 				image: item.icons?.[0]?.url,
-// 				title: item.name,
-// 				subtitle: item.name,
-// 			}
-
-// 		case 'playlist':
-// 			return {
-// 				href: `/playlists/${item.id}`,
-// 				image: item.images?.[0]?.url,
-// 				title: item.name,
-// 				subtitle: item.owner?.display_name || 'Playlist',
-// 			}
-
-// 		case 'artist':
-// 			return {
-// 				href: `/artists/${item.id}`,
-// 				image: item.images?.[0]?.url,
-// 				title: item.name,
-// 				subtitle: 'Artist',
-// 			}
-
-// 		default:
-// 			throw new Error(`Unsupported card type: ${type}`)
-// 	}
-// }
+const Skeleton = () => {
+	return (
+		<div className='animate-pulse w-[200px] rounded p-3'>
+			<div className='aspect-square bg-spotify/10 mb-2 rounded'></div>
+			<div className='h-4 bg-spotify/10 mb-1 rounded w-3/4'></div>
+			<div className='h-4 bg-spotify/10 mb-1 rounded w-2/4'></div>
+		</div>
+	)
+}

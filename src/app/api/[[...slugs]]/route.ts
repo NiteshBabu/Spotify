@@ -1,6 +1,8 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
+import { ensureUser } from '@/lib/auth/ensureUser'
+import { getLikedSong } from '@/lib/dal/track.action'
 import { spotifyFetch } from '@/lib/spotify.server'
 import { Elysia } from 'elysia'
 
@@ -97,11 +99,16 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 	.get('/albums/:id', async ({ params }) => {
 		return await spotifyFetch(`albums/${params.id}?market=US`)
 	})
-
 	// Track detail
 	.get('/tracks/:id', async ({ params }) => {
-		return await spotifyFetch(`tracks/${params.id}?market=US`)
+		const track = await spotifyFetch(`tracks/${params.id}?market=US`)
+		const likedSong = await getLikedSong(track.id)
+		return {
+			...track,
+			likedAt: likedSong?.likedAt,
+		}
 	})
+	// Tracks detail
 	.get('/tracks', async ({ query }) => {
 		const { ids } = query
 		return await spotifyFetch(`tracks?ids=${ids}`)
@@ -147,8 +154,23 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 			return new Error('Server error')
 		}
 	})
+	.get('/search', async ({ query }) => {
+		const { q } = query
+		return await spotifyFetch(
+			`search?${new URLSearchParams({
+				q,
+				type: 'track,artist,album,playlist',
+				limit: '10',
+			}).toString()}`
+		)
+	})
 
-const spotify = new Elysia().use(spotifyRoutes)
+const webhookRoutes = new Elysia({ prefix: 'api/webhooks' }).get(
+	'/clerk',
+	ensureUser
+)
+
+const spotify = new Elysia().use([spotifyRoutes, webhookRoutes])
 
 export const GET = spotify.fetch
 

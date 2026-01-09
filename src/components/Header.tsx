@@ -1,0 +1,69 @@
+'use client'
+
+import { useNavigationHistory } from '@/store/navigtionHistory.store'
+import { SignInButton, UserButton, useUser } from '@clerk/nextjs'
+import { BellIcon, HomeIcon } from 'lucide-react'
+import Link from 'next/link'
+import BackForwardButtons from '../app/(ui)/components/BackForwardButtons'
+import Search from '../app/(ui)/components/Search'
+import { SpotifyLogo } from './icons'
+import { SpotifyButton } from './ui/SpotifyButtons'
+
+export default function Header() {
+	const { reset, startHistoryNavigation } = useNavigationHistory()
+
+	const goHome = () => {
+		reset()
+		startHistoryNavigation()
+	}
+
+	return (
+		<header className='flex items-center justify-between px-4 py-2'>
+			<div className='flex items-center gap-6'>
+				<Link href='/' aria-label='Spotify Home'>
+					<SpotifyLogo className='h-8 w-8 fill-white' />
+				</Link>
+
+				<BackForwardButtons />
+			</div>
+
+			<div className='ml-32 flex max-w-[550px] flex-1 items-center gap-2'>
+				<Link
+					href='/'
+					onClick={goHome}
+					className='flex h-12 w-12 items-center justify-center rounded-full bg-elevated transition hover:scale-105 hover:bg-elevated-secondary'
+					aria-label='Home'>
+					<HomeIcon />
+				</Link>
+
+				<Search />
+			</div>
+
+			<div className='flex items-center gap-4'>
+				<SpotifyButton buttonType='premium'>Explore Premium</SpotifyButton>
+
+				<SpotifyButton buttonType='square' aria-label='Notifications'>
+					<BellIcon />
+					<span className='sr-only'>Unread notifications</span>
+				</SpotifyButton>
+				<UserSection />
+			</div>
+		</header>
+	)
+}
+
+const UserSection = () => {
+	const { isSignedIn, isLoaded } = useUser()
+
+	return isLoaded && isSignedIn ? (
+		<UserButton />
+	) : (
+		<SignInButton>
+			<SpotifyButton
+				buttonType='premium'
+				className='px-8 py-3 text-base font-bold'>
+				Log in
+			</SpotifyButton>
+		</SignInButton>
+	)
+}

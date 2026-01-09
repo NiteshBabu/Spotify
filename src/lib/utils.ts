@@ -1,0 +1,79 @@
+import { IAlbum } from '@/interfaces/albums'
+import { IEntityType } from '@/interfaces/spotify'
+import { ITrack } from '@/interfaces/track'
+import { clsx, type ClassValue } from 'clsx'
+import { formatDuration, intervalToDuration } from 'date-fns'
+import { twMerge } from 'tailwind-merge'
+import { getPlaylist } from './dal/playlist.action'
+import { LibraryItemBase, parseSpotifyItem } from './parseSpotifyItems'
+import { spotifyClientFetch } from './spotify.client'
+
+export function formatDurationHuman(ms: number, type = 'long') {
+	const duration = intervalToDuration({ start: 0, end: ms })
+	return type === 'long'
+		? formatDuration(duration, {
+				format: ['hours', 'minutes', 'seconds'],
+				zero: false,
+				delimiter: ' ',
+		  })
+		: `${duration.minutes ?? '0'}:${
+				duration.seconds?.toString().padStart(2, '0') ?? '00'
+		  }`
+}
+
+export function cn(...inputs: ClassValue[]) {
+	return twMerge(clsx(inputs))
+}
+
+export function spotifyPlays(track: { id: string; popularity: number }) {
+	return Math.floor(
+		Math.pow(track.popularity ?? (Math.random() * 10) / 100, 2) * 100_000_000
+	).toLocaleString()
+}
+
+export const sortTimeByType: Record<
+	Exclude<IEntityType, 'category'>,
+	(i: any) => Date | undefined
+> = {
+	playlist: (i) => i.createdAt,
+	folder: (i) => i.createdAt,
+	track: (i) => i.likedAt,
+	artist: (i) => i.followedAt,
+	album: (i) => i.createdAt,
+}
+
+export async function getFirstTrack(
+	node: LibraryItemBase
+): Promise<(LibraryItemBase & { type: 'track' }) | null> {
+	switch (node.type) {
+		case 'track':
+			return parseSpotifyItem(node) as LibraryItemBase & { type: 'track' }
+
+		case 'playlist': {
+			const playlist = await getPlaylist(node.id)
+
+			const first = playlist.tracks?.[0]
+			const trackId = first?.trackId ?? first?.id
+
+			if (!trackId) return null
+
+			const track = await spotifyClientFetch<ITrack>(`/tracks/${trackId}`)
+			return parseSpotifyItem(track) as LibraryItemBase & { type: 'track' }
+		}
+		case 'album': {
+			const album = await spotifyClientFetch<IAlbum>(`/albums/${node.id}`)
+			const first = album.tracks.items[0]
+			return parseSpotifyItem({
+				...first,
+				images: [
+					{
+						url: album.images[0].url,
+					},
+				],
+			}) as LibraryItemBase & { type: 'track' }
+		}
+
+		default:
+			return null
+	}
+}
