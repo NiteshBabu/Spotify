@@ -145,7 +145,7 @@ export function parseSpotifyItem(
 				image:
 					item.album?.images?.[0]?.url ?? item.images?.[0]?.url ?? undefined,
 				title: item.name,
-				titleHref: item.href,
+				titleHref: `/tracks/${item.id}`,
 				likedAt: item.likedAt ?? undefined,
 				subtitles:
 					item.artists?.map((a: any) => ({

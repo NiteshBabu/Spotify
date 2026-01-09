@@ -1,13 +1,13 @@
-import { likeSong, unlikeSong } from '@/lib/dal/track.action';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { likeSong, unlikeSong } from '@/lib/dal/track.action'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 
-export function useLikeUnlikeToggle(item: { id: string; label: string }) {
+export function useLikeUnlikeToggle(trackId: string) {
 	const queryClient = useQueryClient()
 	const key = ['spotify', 'liked-songs']
 	return useMutation({
 		mutationFn: async (action: 'like' | 'unlike') => {
-			action === 'unlike' ? unlikeSong(item.id) : likeSong(item.id)
+			action === 'unlike' ? unlikeSong(trackId) : likeSong(trackId)
 		},
 		onMutate: async (action) => {
 			await queryClient.cancelQueries({
@@ -18,8 +18,8 @@ export function useLikeUnlikeToggle(item: { id: string; label: string }) {
 
 			queryClient.setQueryData<string[]>(key, (old = []) =>
 				action === 'unlike'
-					? old.filter((id) => id !== item.id)
-					: [item.id, ...old]
+					? old.filter((id) => id !== trackId)
+					: [trackId, ...old]
 			)
 
 			return { previous, action }
@@ -30,21 +30,27 @@ export function useLikeUnlikeToggle(item: { id: string; label: string }) {
 				? toast.custom(
 						() => (
 							<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
-								<img src='/liked-songs.png' className='w-8 aspect-square rounded' />
+								<img
+									src='/liked-songs.png'
+									className='w-8 aspect-square rounded'
+								/>
 								Didn't like it? We got plenty more!
 							</div>
 						),
-						{ id: item.id }
+						{ id: trackId }
 				  )
 				: toast.custom(
 						() => (
 							<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
-								<img src='/liked-songs.png' className='w-8 aspect-square rounded' />
+								<img
+									src='/liked-songs.png'
+									className='w-8 aspect-square rounded'
+								/>
 								Nice choice keep going!
 							</div>
 						),
 
-						{ id: item.id }
+						{ id: trackId }
 				  )
 			queryClient.invalidateQueries({
 				queryKey: key,

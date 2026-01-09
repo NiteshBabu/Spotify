@@ -10,6 +10,7 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 	const { setMusic } = useMusicPlayer()
 	const { mode } = useLibraryStore()
 	const { libraryMode } = useLayoutStore()
+
 	if (['grid', 'grid-compact'].includes(mode))
 		return <PlaylistNodeGrid node={node} mode={mode} />
 	if (mode === 'compact') return <PlaylistNodeCompact node={node} />
@@ -20,20 +21,20 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 				className='flex items-center justify-between gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'
 				id={node.isLiked ? 'liked-playlist' : `library-playlist-${node.id}`}>
 				<div className='flex gap-3 items-center'>
-					<div className='relative grid place-content-center rounded shrink-0'>
+					<div className='relative grid place-content-center shrink-0 w-12 h-12 rounded'>
 						{node.image ? (
 							<img
 								src={node.image}
 								alt={node.title}
-								className='rounded object-cover w-12 h-12'
+								className='rounded object-cover'
 							/>
 						) : (
 							<FileMusicIcon />
 						)}
 						<button
 							onClick={() => setMusic(node)}
-							className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
-							<PlayIcon className='fill-white stroke-none' />
+							className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 group/play cursor-pointer'>
+							<PlayIcon className='fill-white stroke-none group-hover/play:scale-110 duration-300' />
 						</button>
 					</div>
 					<div className='grid'>

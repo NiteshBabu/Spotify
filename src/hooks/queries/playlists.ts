@@ -6,7 +6,7 @@ import {
 	getPinnedPlaylists,
 	getPlaylists,
 } from '@/lib/dal/playlist.action'
-import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
+import { LibraryItemBase, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { useQuery } from '@tanstack/react-query'
 
@@ -23,7 +23,10 @@ export function useMyPlaylists() {
 		queryFn: getPlaylists,
 		select: (d) =>
 			d
-				.map((item) => parseSpotifyItem(item))
+				.map(
+					(item) =>
+						parseSpotifyItem(item) as LibraryItemBase & { type: 'playlist' }
+				)
 				.filter((item): item is NonNullable<typeof item> => item != null),
 	})
 }

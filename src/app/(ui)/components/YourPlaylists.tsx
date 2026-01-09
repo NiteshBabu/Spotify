@@ -10,11 +10,11 @@ import PlaylistNodeContextMenu from './Library/components/NodeContextMenus/Playl
 function YourPlaylists() {
 	const { isSignedIn, isLoaded } = useUser()
 
-	const { data: playlists, isFetching } = useMyPlaylists()
+	const { data: playlists, isPending } = useMyPlaylists()
 
 	if (!isSignedIn || !isLoaded) return null
 
-	const items: (LibraryItemBase | undefined | null)[] = isFetching
+	const items: (LibraryItemBase | undefined | null)[] = isPending
 		? Array.from({ length: 10 }, () => undefined)
 		: playlists ?? []
 
@@ -24,7 +24,7 @@ function YourPlaylists() {
 			<HorizontalScroller>
 				{items.map((item, index) => (
 					<PlaylistNodeContextMenu item={item} key={index}>
-						<BrowseCard item={item} isFetching={isFetching} />
+						<BrowseCard item={item} isFetching={isPending} />
 					</PlaylistNodeContextMenu>
 				))}
 			</HorizontalScroller>

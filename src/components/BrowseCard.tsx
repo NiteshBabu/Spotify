@@ -1,6 +1,6 @@
 'use client'
 
-import { IEntityType } from '@/interfaces/spotify'
+import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { MusicIcon } from 'lucide-react'
 import Link from 'next/link'
@@ -8,21 +8,7 @@ import { useRouter } from 'next/navigation'
 import { SpotifyButton } from './ui/SpotifyButtons'
 
 export type BrowseCardProps = {
-	item:
-		| {
-				id: string
-				type: IEntityType
-				href?: string
-				image?: string
-				title: string
-				titleHref?: string
-				subtitles: {
-					text: string
-					href?: string
-				}[]
-		  }
-		| null
-		| undefined
+	item: LibraryItemBase | null
 	isFetching?: boolean
 }
 
@@ -31,7 +17,7 @@ export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
 	const router = useRouter()
 
 	if (isFetching || !item) return <Skeleton />
-
+	
 	return (
 		<div
 			className={`p-3 rounded-md hover:bg-elevated cursor-pointer transition group/browseCard`}
@@ -52,7 +38,7 @@ export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
 					</div>
 				)}
 				<div className='opacity-0 group-hover/browseCard:opacity-100 transition  translate-y-2 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
-					<SpotifyButton buttonType='play' />
+					<SpotifyButton buttonType='play' onClick={() => setMusic(item)} />
 				</div>
 			</div>
 

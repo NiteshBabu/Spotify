@@ -2,15 +2,16 @@
 
 import { tracksMutation } from '@/hooks/mutations'
 import { ITrack } from '@/interfaces/track'
+import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { useUser } from '@clerk/nextjs'
-import { HeartIcon } from 'lucide-react'
+import { CheckCircle2Icon, HeartIcon, PlusCircleIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
 export function LikeUnlikeButton({
 	track,
 	isLiked,
 }: {
-	track: ITrack
+	track: ITrack | (LibraryItemBase & { type: 'track' })
 	isLiked: boolean
 }) {
 	if (!track || isLiked === undefined)
@@ -20,10 +21,7 @@ export function LikeUnlikeButton({
 	const router = useRouter()
 	const { isSignedIn } = useUser()
 
-	const toggleLike = tracksMutation.useLikeUnlikeToggle({
-		id: track.id,
-		label: track.name,
-	})
+	const toggleLike = tracksMutation.useLikeUnlikeToggle(track.id)
 	return (
 		<button
 			title={isLiked ? 'Unlike' : 'Like'}
@@ -36,9 +34,17 @@ export function LikeUnlikeButton({
 			}}
 			disabled={toggleLike.isPending}
 			className='cursor-pointer opacity-90 hover:scale-110 hover:opacity-100 duration-300'>
-			<HeartIcon
-				className={`${isLiked ? 'fill-red-500 stroke-red-500' : ''}`}
-			/>
+			{isLiked ? (
+				<CheckCircle2Icon
+					className='fill-spotify stroke-subtle brightness-130'
+					size={25}
+				/>
+			) : (
+				<PlusCircleIcon
+					className='opacity-0 group-hover:opacity-100'
+					size={20}
+				/>
+			)}
 		</button>
 	)
 }

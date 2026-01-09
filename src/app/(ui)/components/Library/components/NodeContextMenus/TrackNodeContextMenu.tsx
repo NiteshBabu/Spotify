@@ -1,4 +1,5 @@
-import { Button } from '@/components/ui/button'
+'use client'
+
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -10,19 +11,20 @@ import {
 	ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from '@/components/ui/dialog'
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { playlistsMutation, tracksMutation } from '@/hooks/mutations'
 import { useInsertDeleteTrackInPlaylist } from '@/hooks/mutations/playlists'
 import { playlistsQuery } from '@/hooks/queries'
 import { ITrack } from '@/interfaces/track'
-import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
+import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { cn } from '@/lib/utils'
 
 import {
@@ -35,7 +37,7 @@ import {
 	ThumbsUpIcon,
 } from 'lucide-react'
 import { useParams, usePathname, useRouter } from 'next/navigation'
-import { ReactNode, useState } from 'react'
+import { ReactNode } from 'react'
 import { toast } from 'sonner'
 
 interface ITrackNodeContextMenuItem {
@@ -49,21 +51,18 @@ interface ITrackNodeContextMenuItem {
 export default function TrackNodeContextMenu({
 	children,
 	item,
+	dropdown,
 }: {
 	children: ReactNode
-	item: ITrack & LibraryTrackItem
+	item: ITrack | (LibraryItemBase & { type: 'track' })
+	dropdown?: boolean
 }) {
 	const pathname = usePathname()
 	const params = useParams()
 	const router = useRouter()
 	const createPlaylist = playlistsMutation.useCreatePlaylist()
-	const deletePlaylist = playlistsMutation.useDeletePlaylist()
-	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
-	const toggleLike = tracksMutation.useLikeUnlikeToggle({
-		id: item.id,
-		label: item.name,
-	})
+	const toggleLike = tracksMutation.useLikeUnlikeToggle(item.id)
 
 	const { data: myPlaylists } = playlistsQuery.useMyPlaylists()
 	const insertDeleteTrackInPlaylist = useInsertDeleteTrackInPlaylist()
@@ -112,7 +111,8 @@ export default function TrackNodeContextMenu({
 					disabled: p.id === params.id,
 				})),
 		},
-		{
+
+		item.album && {
 			label: 'Go to album',
 			icon: <CircleDotIcon />,
 			onClick: () => router.push(`/albums/${item.album.id}`),
@@ -129,31 +129,31 @@ export default function TrackNodeContextMenu({
 		},
 	].filter((item) => !!item)
 
-	return (
-		<Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-			<ContextMenu>
-				<ContextMenuTrigger>{children}</ContextMenuTrigger>
-				<ContextMenuContent className='w-52 bg-subtle'>
+	if (dropdown) {
+		return (
+			<DropdownMenu>
+				<DropdownMenuTrigger>{children}</DropdownMenuTrigger>
+				<DropdownMenuContent className='w-52 bg-subtle' align='end'>
 					{menuItems.map((item, index) => {
 						if (item?.type === 'separator')
-							return <ContextMenuSeparator key={index} />
+							return <DropdownMenuSeparator key={index} />
 						return !item?.submenu ? (
-							<ContextMenuItem
+							<DropdownMenuItem
 								key={index}
 								onClick={item?.onClick}
 								className='flex gap-4'>
 								{item?.icon}
 								{item?.label}
-							</ContextMenuItem>
+							</DropdownMenuItem>
 						) : (
-							<ContextMenuSub key={index}>
-								<ContextMenuSubTrigger className='flex gap-4'>
+							<DropdownMenuSub key={index}>
+								<DropdownMenuSubTrigger className='flex gap-4'>
 									{item?.icon}
 									{item?.label}
-								</ContextMenuSubTrigger>
-								<ContextMenuSubContent className={cn('w-52 bg-subtle')}>
+								</DropdownMenuSubTrigger>
+								<DropdownMenuSubContent className={cn('w-52 bg-subtle')}>
 									{item?.submenu?.map((c, index) => (
-										<ContextMenuItem
+										<DropdownMenuItem
 											key={index}
 											onClick={c.onClick}
 											className='flex'
@@ -168,40 +168,61 @@ export default function TrackNodeContextMenu({
 												c.icon
 											)}
 											{c.label}
-										</ContextMenuItem>
+										</DropdownMenuItem>
 									))}
-								</ContextMenuSubContent>
-							</ContextMenuSub>
+								</DropdownMenuSubContent>
+							</DropdownMenuSub>
 						)
 					})}
-				</ContextMenuContent>
-			</ContextMenu>
-			<DialogContent className='bg-elevated'>
-				<DialogHeader>
-					<DialogTitle className='text-2xl '>
-						Delete from Your Library?
-					</DialogTitle>
-					<DialogDescription className=''>
-						This will delete <span className='font-bold'>{item.title}</span>{' '}
-						from <span className='font-bold'>Your Library</span>
-					</DialogDescription>
-				</DialogHeader>
-				<DialogFooter className='flex items-center gap-4'>
-					<DialogClose asChild>
-						<Button variant='ghost' className='hover:scale-105 font-bold'>
-							Cancel
-						</Button>
-					</DialogClose>
-					<DialogClose asChild>
-						<Button
-							onClick={() => deletePlaylist(item.id)}
-							className='rounded-full p-6 px-8 hover:scale-105 font-bold'
-							variant='destructive'>
-							Delete
-						</Button>
-					</DialogClose>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</DropdownMenuContent>
+			</DropdownMenu>
+		)
+	}
+	return (
+		<ContextMenu>
+			<ContextMenuTrigger>{children}</ContextMenuTrigger>
+			<ContextMenuContent className='w-52 bg-subtle'>
+				{menuItems.map((item, index) => {
+					if (item?.type === 'separator')
+						return <ContextMenuSeparator key={index} />
+					return !item?.submenu ? (
+						<ContextMenuItem
+							key={index}
+							onClick={item?.onClick}
+							className='flex gap-4'>
+							{item?.icon}
+							{item?.label}
+						</ContextMenuItem>
+					) : (
+						<ContextMenuSub key={index}>
+							<ContextMenuSubTrigger className='flex gap-4'>
+								{item?.icon}
+								{item?.label}
+							</ContextMenuSubTrigger>
+							<ContextMenuSubContent className={cn('w-52 bg-subtle')}>
+								{item?.submenu?.map((c, index) => (
+									<ContextMenuItem
+										key={index}
+										onClick={c.onClick}
+										className='flex'
+										disabled={c.disabled}>
+										{typeof c.icon === 'string' ? (
+											<img
+												src={c.icon}
+												alt={`${c.label} playlist image`}
+												className='w-5 h-5 rounded'
+											/>
+										) : (
+											c.icon
+										)}
+										{c.label}
+									</ContextMenuItem>
+								))}
+							</ContextMenuSubContent>
+						</ContextMenuSub>
+					)
+				})}
+			</ContextMenuContent>
+		</ContextMenu>
 	)
 }

@@ -1,5 +1,5 @@
 import { ITrack } from '@/interfaces/track'
-import { getLikedSongs } from '@/lib/dal/track.action'
+import { getLikedSongs, getRecentlyPlayed } from '@/lib/dal/track.action'
 import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { useQuery } from '@tanstack/react-query'
@@ -51,5 +51,27 @@ export function useLikedSongs() {
 	return useQuery({
 		queryFn: getLikedSongs,
 		queryKey: ['spotify', 'liked-songs'],
+	})
+}
+
+export function useRecentlyPlayed() {
+	const { data: liked = [] } = useQuery({
+		queryFn: getLikedSongs,
+		queryKey: ['spotify', 'liked-songs'],
+	})
+	return useQuery({
+		queryKey: ['spotify', 'recently-played'],
+		queryFn: getRecentlyPlayed,
+		select: (d) => {
+			// insert liked timestamp if exists in liked songs
+			const likedMap = new Map(liked.map((l) => [l.trackId, l.likedAt]))
+			return d.map((t) => ({
+				...t,
+				trackSnapshot: {
+					...t.trackSnapshot,
+					likedAt: likedMap.get(t.trackId),
+				},
+			}))
+		},
 	})
 }

@@ -6,9 +6,9 @@ import { playlistsQuery } from '@/hooks/queries'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 
 function NewReleases() {
-	const { data: newReleases, isFetching } = playlistsQuery.useNewReleases()
+	const { data: newReleases, isPending } = playlistsQuery.useNewReleases()
 
-	const items: (LibraryItemBase | { type: 'skeleton' } | null)[] = isFetching
+	const items: (LibraryItemBase | { type: 'skeleton' } | null)[] = isPending
 		? Array.from({ length: 10 }, () => ({
 				type: 'skeleton',
 		  }))
@@ -23,7 +23,7 @@ function NewReleases() {
 					item?.type === 'skeleton' ? (
 						<BrowseCard item={null} key={`skeleton-${index}`} />
 					) : (
-						<BrowseCard item={item} key={item?.id} isFetching={isFetching} />
+						<BrowseCard item={item} key={item?.id} isFetching={isPending} />
 					)
 				)}
 			</HorizontalScroller>

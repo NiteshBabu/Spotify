@@ -66,16 +66,22 @@ export const playlistTracks = sqliteTable(
 	})
 )
 
-export const recentlyPlayed = sqliteTable('recently_played', {
-	id: text('id').primaryKey(),
-	userId: text('user_id')
-		.notNull()
-		.references(() => users.id, { onDelete: 'cascade' }),
-	trackId: text('track_id').notNull(),
-	playedAt: integer('played_at', { mode: 'timestamp_ms' })
-		.notNull()
-		.defaultNow(),
-})
+export const recentlyPlayed = sqliteTable(
+	'recently_played',
+	{
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		trackId: text('track_id').notNull(),
+		trackSnapshot: text('track_snapshot', { mode: 'json' }).notNull(),
+		playedAt: integer('played_at', { mode: 'timestamp_ms' })
+			.notNull()
+			.defaultNow(),
+	},
+	(table) => ({
+		pk: primaryKey({ columns: [table.userId, table.trackId] }),
+	})
+)
 
 export const followedArtists = sqliteTable(
 	'followed_artists',

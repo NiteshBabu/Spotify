@@ -5,7 +5,7 @@ import { tracksQuery } from '@/hooks/queries'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
 import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
-import { formatDurationHuman, spotifyPlays } from '@/lib/utils'
+import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { ClockIcon, Play } from 'lucide-react'
 import Link from 'next/link'
@@ -14,7 +14,7 @@ import { useMemo } from 'react'
 import { LikeUnlikeButton } from './LikeUnlikeButton'
 
 const DEFAULT_GRID =
-	'grid grid-cols-[48px_minmax(0,4fr)_minmax(0,2fr)_minmax(0,2fr)_48px_48px] gap-4'
+	'grid grid-cols-[48px_minmax(0,4fr)_minmax(0,2fr)_48px_48px] gap-4'
 
 function TracklistTable({
 	tracks: _tracks,
@@ -29,7 +29,7 @@ function TracklistTable({
 	const { data: liked } = tracksQuery.useLikedSongs()
 	const GRID = !pathname.includes('albums')
 		? DEFAULT_GRID
-		: 'grid grid-cols-[48px_minmax(0,4fr)_minmax(0,2fr)_48px_48px] gap-4'
+		: 'grid grid-cols-[48px_minmax(0,4fr)_48px_48px] gap-4'
 	const likedMap = useMemo(
 		() => new Map(liked?.map((l) => [l.trackId, l.likedAt])),
 		[liked]
@@ -57,7 +57,6 @@ function TracklistTable({
 				</div>
 				<div role='columnheader'>Title</div>
 				{!pathname.includes('albums') && <div role='columnheader'>Album</div>}
-				<div role='columnheader'>Plays</div>
 				<div role='columnheader'></div>
 				<div role='columnheader' className='text-center'>
 					<ClockIcon size={15} className='mx-auto' />
@@ -100,7 +99,7 @@ const TrackRow = ({
 	const pathname = usePathname()
 	const GRID = !pathname.includes('albums')
 		? DEFAULT_GRID
-		: 'grid grid-cols-[48px_minmax(0,4fr)_minmax(0,2fr)_48px_48px] gap-4'
+		: 'grid grid-cols-[48px_minmax(0,4fr)_48px_48px] gap-4'
 	return (
 		<div
 			role='row'
@@ -128,7 +127,6 @@ const TrackRow = ({
 						onClick={() => router.push(`/tracks/${t.id}`)}>
 						{t.name}
 					</p>
-
 					<div className='flex flex-wrap gap-1 text-sm opacity-80 group-hover:opacity-100'>
 						{t.artists.map((artist: IArtist, i: number) => (
 							<Link
@@ -143,7 +141,9 @@ const TrackRow = ({
 				</div>
 			</div>
 			{!pathname.includes('albums') && (
-				<div role='cell' className='text-sm opacity-80 group-hover:opacity-100 line-clamp-2'>
+				<div
+					role='cell'
+					className='text-sm opacity-80 group-hover:opacity-100 line-clamp-2'>
 					<Link
 						key={t.id}
 						href={`/albums/${t.album.id}`}
@@ -152,14 +152,9 @@ const TrackRow = ({
 					</Link>
 				</div>
 			)}
-			<div role='cell' className='text-sm opacity-80 group-hover:opacity-100'>
-				{spotifyPlays({ id: t.id, popularity: 50 })}
-			</div>
 
 			{showLikes && (
-				<div
-					role='cell'
-					className='opacity-0 group-hover:opacity-100 text-center'>
+				<div role='cell' className='text-center'>
 					<LikeUnlikeButton track={t} isLiked={Boolean(t.likedAt)} />
 				</div>
 			)}

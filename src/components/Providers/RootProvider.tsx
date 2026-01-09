@@ -1,19 +1,11 @@
 'use client'
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import React, { useState } from 'react'
+import { queryClient } from '@/lib/queryClient'
+import { QueryClientProvider } from '@tanstack/react-query'
+import React from 'react'
 
 const RootProvider = ({ children }: { children: React.ReactNode }) => {
-	const [queryClient] = useState(
-		() =>
-			new QueryClient({
-				defaultOptions: {
-					queries: {
-						refetchOnWindowFocus: false,
-					},
-				},
-			})
-	)
+
 	return (
 		<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 	)

@@ -15,7 +15,7 @@ import Player from './Player'
 
 export default function HomepagePanels({ children }: { children: ReactNode }) {
 	const isMounted = useIsMounted()
-	const { musicId } = useMusicPlayer()
+	const { music } = useMusicPlayer()
 
 	const {
 		libraryMode,
@@ -40,14 +40,14 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 	}, [libraryMode])
 
 	useEffect(() => {
-		if (musicId || !isPlayerCollapsed) {
+		if (music || !isPlayerCollapsed) {
 			playerRef.current?.expand()
 			expandPlayer()
 		} else {
 			playerRef.current?.collapse()
 			collapsePlayer()
 		}
-	}, [musicId, isPlayerCollapsed])
+	}, [music, isPlayerCollapsed])
 
 	if (!isMounted) return <div className='h-screen w-full' />
 

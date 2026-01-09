@@ -131,7 +131,10 @@ export async function getPlaylists() {
 		.orderBy(desc(playlists.updatedAt))
 }
 
-export async function addToPlaylist(playlistId: string, track: ITrack) {
+export async function addToPlaylist(
+	playlistId: string,
+	track: ITrack & LibraryItemBase & { type: 'track' }
+) {
 	const userId = await requireUser()
 
 	const [playlist] = await db
@@ -140,9 +143,9 @@ export async function addToPlaylist(playlistId: string, track: ITrack) {
 		.where(and(eq(playlists.userId, userId), eq(playlists.id, playlistId)))
 
 	if (!playlist) throw new Error('Unauthorized')
-		
-		await db.transaction(async (tx) => {
-			const inserted = await tx
+
+	await db.transaction(async (tx) => {
+		const inserted = await tx
 			.insert(playlistTracks)
 			.values({
 				playlistId: playlist.id,
@@ -150,8 +153,7 @@ export async function addToPlaylist(playlistId: string, track: ITrack) {
 			})
 			.onConflictDoNothing()
 			.returning({ id: playlistTracks.trackId })
-			
-			console.log(inserted)
+
 		if (inserted.length > 0) {
 			await tx
 				.update(playlists)
@@ -163,7 +165,7 @@ export async function addToPlaylist(playlistId: string, track: ITrack) {
 		await db
 			.update(playlists)
 			.set({
-				image: track.album.images[0]?.url,
+				image: track.album?.images[0]?.url ?? track.image,
 			})
 			.where(and(eq(playlists.id, playlistId), isNull(playlists.image)))
 	})
