@@ -20,10 +20,10 @@ export default function SearchPage() {
 		data && (
 			<div className='flex flex-col gap-20 p-4'>
 				<div className='flex gap-4'>
-					<div className='w-1/4'>
+					<div className='min-w-[400px]'>
 						<TopResult data={data} query={q} />
 					</div>
-					<div className='w-3/4'>
+					<div className='w-full'>
 						<Songs tracks={data?.tracks!} />
 					</div>
 				</div>

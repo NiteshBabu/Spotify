@@ -5,8 +5,10 @@ import { LibraryTrackItem, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { useSearchHistory } from '@/store/searchHistory.store'
-import { PlayIcon } from 'lucide-react'
+import { EllipsisIcon, PlayIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useMemo } from 'react'
+import TrackNodeContextMenu from '../../components/Library/components/NodeContextMenus/TrackNodeContextMenu'
 
 function Songs({
 	tracks,
@@ -18,18 +20,21 @@ function Songs({
 	const { push: pushSearchHistory } = useSearchHistory()
 	const { setMusic } = useMusicPlayer()
 
-	const { data: liked } = tracksQuery.useLikedSongs()
-
+	const { data: likedSongs } = tracksQuery.useLikedSongs()
+	const likedSongsMap = useMemo(
+		() => new Map(likedSongs?.map((l) => [l.trackId, l.likedAt])),
+		[likedSongs]
+	)
 	return (
 		tracks && (
 			<>
 				<h2 className='text-2xl font-bold mb-3'>Songs</h2>
-				<div className='flex flex-col gap-3 justify-center'>
+				<div className='flex flex-col justify-center'>
 					{tracks?.items.slice(0, 4).map((track) => (
 						<div
-							className='flex items-center gap-3 hover:bg-subtle rounded-md group'
+							className='flex items-center gap-3 hover:bg-subtle rounded-md group p-2'
 							key={track.id}>
-							<div className='relative w-13 h-13 shrink-0'>
+							<div className='relative w-10 h-10 shrink-0'>
 								<img
 									src={track.album.images?.[0].url}
 									alt={track.name}
@@ -50,23 +55,26 @@ function Songs({
 								</Link>
 								{track.artists.map((item, index) => (
 									<Link
-										className='text-sm comma hover:underline'
+										className='opacity-80 text-sm comma hover:underline hover:opacity-100'
 										href={`/artist/${item.id}`}
 										key={index}>
 										{item.name}
 									</Link>
 								))}
 							</div>
-							<div className='ml-auto grid grid-cols-2 w-30'>
-								{liked && (
+							<div className='ml-auto grid grid-cols-3'>
+								{likedSongsMap && (
 									<LikeUnlikeButton
 										track={track}
-										isLiked={Boolean(track.likedAt)}
+										isLiked={likedSongsMap.has(track.id)}
 									/>
 								)}
-								<p className='opacity-60 px-5'>
+								<p className='opacity-60 w-10 text-sm'>
 									{formatDurationHuman(track.duration_ms, 'short')}
 								</p>
+								<TrackNodeContextMenu item={track} dropdown>
+									<EllipsisIcon className='cursor-pointer opacity-0 group-hover:opacity-60 hover:opacity-100' />
+								</TrackNodeContextMenu>
 							</div>
 						</div>
 					))}

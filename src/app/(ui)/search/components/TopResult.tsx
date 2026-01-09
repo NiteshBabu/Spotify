@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { useSearchHistory } from '@/store/searchHistory.store'
 import { useQuery } from '@tanstack/react-query'
-import { PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo } from 'react'
@@ -106,17 +105,21 @@ function TopResult({
 							)}
 						</div>
 						<div className='grid'>
-							<p className='text-3xl font-bold text-white'>{top.title}</p>
-							<div className='flex text-gray-400 items-center gap-1 font-semibold'>
-								<p className='capitalize'>
+							<Link
+								href={top.href}
+								className='text-3xl font-bold text-white line-clamp-1 hover:underline'>
+								{top.title}
+							</Link>
+							<div className='flex flex-wrap text-gray-400 items-center gap-1 font-semibold'>
+								<p className='capitalize text-sm'>
 									{top.type === 'track' ? 'song' : top.type}
 								</p>
 								{'•'}
-								<p className='text-white'>
+								<div className=''>
 									{top.subtitles?.map((item, index) =>
 										item.href ? (
 											<Link
-												className='after:content-[","] last:after:content-[""] hover:underline'
+												className='after:content-[","] last:after:content-[""] hover:underline text-white'
 												href={item.href}
 												key={index}>
 												{item.text}
@@ -129,16 +132,16 @@ function TopResult({
 											</span>
 										)
 									)}
-								</p>
+								</div>
 							</div>
 						</div>
 						{top.type === 'track' && (
-							<div className='opacity-0 group-hover:opacity-100 transition  translate-y-1 group-hover:translate-y-0 duration-300 absolute right-5 bottom-5'>
-								<button
-									className='bg-spotify hover:scale-105 cursor-pointer w-12 h-12 rounded-full duration-200 shadow-xl flex items-center justify-center'
-									onClick={() => setMusic(top)}>
-									<PlayIcon fill='#000' stroke='none' />
-								</button>
+							<div className='opacity-0 group-hover:opacity-100 transition translate-y-1 group-hover:translate-y-0 duration-300 absolute right-5 bottom-5'>
+								<SpotifyButton
+									buttonType='play'
+									title={`Play ${top.title}`}
+									onClick={() => setMusic(top)}
+								/>
 							</div>
 						)}
 					</div>

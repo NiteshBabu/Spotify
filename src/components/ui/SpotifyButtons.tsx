@@ -62,6 +62,7 @@ export function SpotifyButton({
 		<Comp
 			className={cn(spotifyButtonStyles({ buttonType, size }), className)}
 			disabled={disabled || isLoading}
+			title={buttonType === 'play' ? 'Play' : props.title}
 			{...props}>
 			{isLoading ? (
 				<Loader2 className='h-4 w-4 animate-spin' />

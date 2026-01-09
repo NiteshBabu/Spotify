@@ -1,6 +1,6 @@
 import { ITrack } from '@/interfaces/track'
 import { getLikedSongs, getRecentlyPlayed } from '@/lib/dal/track.action'
-import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
+import { LibraryItemBase, LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { useQuery } from '@tanstack/react-query'
 
@@ -10,7 +10,7 @@ export function useTrack(id: string) {
 		queryKey: ['spotify', 'liked-songs'],
 	})
 
-	return useQuery<ITrack & LibraryTrackItem>({
+	return useQuery<ITrack & (LibraryItemBase & { type: 'track' })>({
 		queryKey: ['spotify', 'track', id],
 		queryFn: () => spotifyClientFetch(`/tracks/${id}`),
 		enabled: !!id,

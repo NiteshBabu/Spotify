@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react'
 function Search() {
 	const [query, setQuery] = useState('')
 	const [isSearching, setIsSearching] = useState(false)
-	const deboundedQuery = useDebounce(query, 500)
+	const debouncedQuery = useDebounce(query, 500)
 	const [open, setOpen] = useState(false)
 	const pathname = usePathname()
 	const router = useRouter()
@@ -43,15 +43,15 @@ function Search() {
 	}, [pathname])
 
 	useEffect(() => {
-		if (!deboundedQuery && pathname.startsWith('/search')) {
+		if (!debouncedQuery && pathname.startsWith('/search')) {
 			router.push(`/`)
 			return
 		}
-		if (deboundedQuery && isSearching) {
-			router.push(`/search?q=${encodeURIComponent(deboundedQuery)}`)
+		if (debouncedQuery && isSearching) {
+			router.push(`/search?q=${encodeURIComponent(debouncedQuery)}`)
 			setOpen(false)
 		}
-	}, [deboundedQuery])
+	}, [debouncedQuery])
 
 	const handleSearchHistoryModal = () => {
 		if (!pathname.startsWith('/search')) setOpen(true)

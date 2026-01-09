@@ -99,7 +99,6 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 	.get('/albums/:id', async ({ params }) => {
 		return await spotifyFetch(`albums/${params.id}?market=US`)
 	})
-
 	// Track detail
 	.get('/tracks/:id', async ({ params }) => {
 		const track = await spotifyFetch(`tracks/${params.id}?market=US`)
@@ -109,6 +108,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 			likedAt: likedSong?.likedAt,
 		}
 	})
+	// Tracks detail
 	.get('/tracks', async ({ query }) => {
 		const { ids } = query
 		return await spotifyFetch(`tracks?ids=${ids}`)
@@ -153,6 +153,16 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 			console.error('Image Proxy Error:', err)
 			return new Error('Server error')
 		}
+	})
+	.get('/search', async ({ query }) => {
+		const { q } = query
+		return await spotifyFetch(
+			`search?${new URLSearchParams({
+				q,
+				type: 'track,artist,album,playlist',
+				limit: '10',
+			}).toString()}`
+		)
 	})
 
 const webhookRoutes = new Elysia({ prefix: 'api/webhooks' }).get(

@@ -4,7 +4,7 @@ import TrackNodeContextMenu from '@/app/(ui)/components/Library/components/NodeC
 import { tracksQuery } from '@/hooks/queries'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
-import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
+import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { ClockIcon, Play } from 'lucide-react'
@@ -21,7 +21,7 @@ function TracklistTable({
 	isFetching,
 	showLikes = true,
 }: {
-	tracks: (ITrack & LibraryTrackItem)[] | undefined
+	tracks: (ITrack & LibraryItemBase & { type: 'track' })[] | undefined
 	isFetching?: boolean
 	showLikes?: boolean
 }) {
@@ -45,7 +45,8 @@ function TracklistTable({
 	)
 
 	if (!isFetching && !_tracks) return null
-	const rows = isFetching ? Array.from({ length: 5 }) : tracks ?? []
+	const rows: ((ITrack & (LibraryItemBase & { type: 'track' })) | undefined)[] =
+		isFetching ? Array.from({ length: 5 }) : tracks ?? []
 
 	return (
 		<div role='table' className='w-full'>
@@ -65,7 +66,7 @@ function TracklistTable({
 
 			<div role='rowgroup'>
 				{rows.map((row, idx) =>
-					isFetching ? (
+					isFetching || !row ? (
 						<SkeletonRow key={idx} />
 					) : (
 						<TrackNodeContextMenu item={row} key={row.id}>
@@ -90,7 +91,7 @@ const TrackRow = ({
 	idx,
 	showLikes,
 }: {
-	track: ITrack & LibraryTrackItem
+	track: ITrack & (LibraryItemBase & { type: 'track' })
 	idx: number
 	showLikes: boolean
 }) => {
@@ -103,13 +104,16 @@ const TrackRow = ({
 	return (
 		<div
 			role='row'
-			className={`${GRID} group py-2 hover:bg-subtle transition items-center`}>
+			className={`${GRID} group py-2 hover:bg-subtle transition items-center`}
+			onDoubleClick={() => setMusic(t)}>
 			<div role='cell' className='text-white/60 text-center relative'>
 				<span className='group-hover:opacity-0'>{idx + 1}</span>
-				<Play
-					className='absolute inset-0 mx-auto opacity-0 group-hover:opacity-100 fill-white stroke-0 w-[15px]'
-					onClick={() => setMusic(t)}
-				/>
+				<button
+					className='absolute inset-0 mx-auto opacity-0 group-hover:opacity-100 w-[15px] cursor-pointer'
+					title={`Play ${t.name}`}
+					onClick={() => setMusic(t)}>
+					<Play className=' fill-white stroke-0 w-[15px]' />
+				</button>
 			</div>
 
 			<div role='cell' className='flex gap-3 items-center min-w-0'>

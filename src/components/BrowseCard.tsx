@@ -17,7 +17,7 @@ export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
 	const router = useRouter()
 
 	if (isFetching || !item) return <Skeleton />
-	
+
 	return (
 		<div
 			className={`p-3 rounded-md hover:bg-elevated cursor-pointer transition group/browseCard`}
@@ -38,13 +38,17 @@ export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
 					</div>
 				)}
 				<div className='opacity-0 group-hover/browseCard:opacity-100 transition  translate-y-2 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
-					<SpotifyButton buttonType='play' onClick={() => setMusic(item)} />
+					<SpotifyButton
+						buttonType='play'
+						onClick={() => setMusic(item)}
+						title={`Play ${item.title}`}
+					/>
 				</div>
 			</div>
 
 			<div className='mt-2'>
 				<Link
-					href={item.titleHref ?? '#'}
+					href={item.href ?? '#'}
 					className='font-medium text-sm text-white line-clamp-1'>
 					{item.title}
 				</Link>

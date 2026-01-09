@@ -8,14 +8,16 @@ import TracklistTable from '@/components/TracklistTable'
 import { albumsQuery, tracksQuery } from '@/hooks/queries'
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
+import { ITrack } from '@/interfaces/track'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { useQueries } from '@tanstack/react-query'
-import { PauseIcon, PlayIcon } from 'lucide-react'
+import { EllipsisIcon, PauseIcon, PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import TrackNodeContextMenu from '../../components/Library/components/NodeContextMenus/TrackNodeContextMenu'
 
 export default function TrackPage() {
 	const { id } = useParams()
@@ -74,7 +76,7 @@ export default function TrackPage() {
 					loading='lazy'></iframe>
 				<div className='absolute bottom-0 left-0 right-0 h-30 bg-linear-to-b from-transparent to-background'></div>
 
-				<section className='relative z-10 h-full flex items-end px-5 py-10 pointer-events-nne'>
+				<section className='group relative z-10 h-full flex items-end px-5 py-10'>
 					<div className='flex gap-8 items-end'>
 						<SkeletonWrapper isFetching={trackIsFetching}>
 							<img
@@ -123,15 +125,16 @@ export default function TrackPage() {
 								</button>
 
 								{track && (
-									<LikeUnlikeButton
-										track={track}
-										isLiked={Boolean(track.likedAt)}
-									/>
+									<>
+										<LikeUnlikeButton
+											track={track}
+											isLiked={Boolean(track.likedAt)}
+										/>
+										<TrackNodeContextMenu item={track as ITrack} dropdown>
+											<EllipsisIcon className='cursor-pointer opacity-60 hover:opacity-100 duration-300' />
+										</TrackNodeContextMenu>
+									</>
 								)}
-
-								<button className='text-neutral-300 hover:text-white transition text-2xl'>
-									⋯
-								</button>
 							</div>
 						</div>
 					</div>

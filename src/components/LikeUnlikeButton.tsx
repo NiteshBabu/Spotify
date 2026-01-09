@@ -33,7 +33,7 @@ export function LikeUnlikeButton({
 				toggleLike.mutate(isLiked ? 'unlike' : 'like')
 			}}
 			disabled={toggleLike.isPending}
-			className='cursor-pointer opacity-90 hover:scale-110 hover:opacity-100 duration-300'>
+			className='cursor-pointer opacity-90 hover:scale-105 hover:opacity-100 duration-300'>
 			{isLiked ? (
 				<CheckCircle2Icon
 					className='fill-spotify stroke-subtle brightness-130'
@@ -41,7 +41,7 @@ export function LikeUnlikeButton({
 				/>
 			) : (
 				<PlusCircleIcon
-					className='opacity-0 group-hover:opacity-100'
+					className='opacity-0 group-hover:opacity-60 hover:opacity-100'
 					size={20}
 				/>
 			)}

@@ -143,15 +143,19 @@ export function parseSpotifyItem(
 				type: 'track',
 				href: `/tracks/${item.id}`,
 				image:
-					item.album?.images?.[0]?.url ?? item.images?.[0]?.url ?? undefined,
-				title: item.name,
+					item.album?.images?.[0]?.url ??
+					item.images?.[0]?.url ??
+					item.image ??
+					undefined,
+				title: item.name ?? item.title,
 				titleHref: `/tracks/${item.id}`,
 				likedAt: item.likedAt ?? undefined,
 				subtitles:
 					item.artists?.map((a: any) => ({
 						text: a.name,
 						href: `/artists/${a.id}`,
-					})) || [],
+					})) ??
+					(item.subtitles || []),
 			} as LibraryTrackItem
 
 		default:
