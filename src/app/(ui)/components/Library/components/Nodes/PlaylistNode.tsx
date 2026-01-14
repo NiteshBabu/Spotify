@@ -18,7 +18,7 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
 			<div
-				className='flex items-center justify-between gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'
+				className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'
 				id={node.isLiked ? 'liked-playlist' : `library-playlist-${node.id}`}>
 				<div className='flex gap-3 items-center'>
 					<div className='relative grid place-content-center shrink-0 w-12 h-12 rounded'>
@@ -48,15 +48,23 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 									size='15'
 								/>
 							)}
-							<span className='text-neutral-400 text-sm truncate'>
+							<span className='text-white opacity-60 text-sm truncate'>
 								{node.subtitles?.[0].text}
 							</span>
 						</div>
 					</div>
 				</div>
 				{libraryMode === 'expanded' && node.createdAt && (
-					<p className='font-medium opacity-60 truncate px-5 group-hover:opacity-100'>
+					<p className='font-medium opacity-60 truncate group-hover:opacity-100 text-right'>
 						{formatDistanceToNow(node.createdAt, {
+							includeSeconds: true,
+							addSuffix: true,
+						})}
+					</p>
+				)}
+				{libraryMode === 'expanded' && node.updatedAt && (
+					<p className='font-medium opacity-60 truncate group-hover:opacity-100 text-right'>
+						{formatDistanceToNow(node.updatedAt, {
 							includeSeconds: true,
 							addSuffix: true,
 						})}
@@ -107,7 +115,7 @@ const PlaylistNodeGrid = ({
 									size='15'
 								/>
 							)}
-							<span className='text-neutral-400 text-sm truncate'>
+							<span className='text-sm truncate'>
 								{node.subtitles?.[0].text}
 							</span>
 						</div>
@@ -122,7 +130,7 @@ const PlaylistNodeCompact = ({ node }: { node: LibraryRootItem }) => {
 	const { libraryMode } = useLayoutStore()
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='flex items-center justify-between p-2 rounded group hover:bg-subtle cursor-pointer duration-300 '>
+			<div className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'>
 				<div className='flex gap-1 items-center truncate'>
 					<span className='font-medium text-white truncate'>{node.title}</span>-
 					<div className='flex items-center gap-1'>
@@ -132,14 +140,20 @@ const PlaylistNodeCompact = ({ node }: { node: LibraryRootItem }) => {
 								size='15'
 							/>
 						)}
-						<span className='text-neutral-400 text-sm truncate'>
-							{node.subtitles?.[0].text}
-						</span>
+						<span className='text-sm truncate'>{node.subtitles?.[0].text}</span>
 					</div>
 				</div>
 				{libraryMode === 'expanded' && node.createdAt && (
-					<p className='font-medium text-white truncate px-5'>
+					<p className='font-medium truncate opacity-60 group-hover:opacity-100 text-right'>
 						{formatDistanceToNow(node.createdAt, {
+							includeSeconds: true,
+							addSuffix: true,
+						})}
+					</p>
+				)}
+				{libraryMode === 'expanded' && node.updatedAt && (
+					<p className='font-medium truncate opacity-60 group-hover:opacity-100 text-right'>
+						{formatDistanceToNow(node.updatedAt, {
 							includeSeconds: true,
 							addSuffix: true,
 						})}

@@ -124,9 +124,8 @@ export default function Library({
 			</div>
 
 			{isSignedIn && (
-				<div className='overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2'>
 					<LibraryLayout />
-				</div>
+			
 			)}
 			{/* TODO: Spotify Like Folder Items */}
 			{/* <FolderItem name='Party' playlistCount={10} />
