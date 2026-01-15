@@ -34,7 +34,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => {
 			if (get().initialized) return
 
 			const recent = (await getRecentlyPlayed())[0]
-				.trackSnapshot as LibraryItemBase & { type: 'track' }
+				?.trackSnapshot as LibraryItemBase & { type: 'track' }
 			if (!recent) {
 				set({ initialized: true })
 				return

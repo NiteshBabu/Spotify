@@ -7,14 +7,14 @@ import { ITrack } from '@/interfaces/track'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
-import { ClockIcon, Play } from 'lucide-react'
+import { ClockIcon, EllipsisIcon, Play } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMemo } from 'react'
 import { LikeUnlikeButton } from './LikeUnlikeButton'
 
 const DEFAULT_GRID =
-	'grid grid-cols-[48px_minmax(0,4fr)_minmax(0,2fr)_48px_48px] gap-4'
+	'grid grid-cols-[30px_minmax(0,4fr)_minmax(0,2fr)_48px_30px_30px] gap-4'
 
 function TracklistTable({
 	tracks: _tracks,
@@ -29,7 +29,7 @@ function TracklistTable({
 	const { data: liked } = tracksQuery.useLikedSongs()
 	const GRID = !pathname.includes('albums')
 		? DEFAULT_GRID
-		: 'grid grid-cols-[48px_minmax(0,4fr)_48px_48px] gap-4'
+		: 'grid grid-cols-[30px_minmax(0,4fr)_48px_30px_30px] gap-4'
 	const likedMap = useMemo(
 		() => new Map(liked?.map((l) => [l.trackId, l.likedAt])),
 		[liked]
@@ -100,11 +100,11 @@ const TrackRow = ({
 	const pathname = usePathname()
 	const GRID = !pathname.includes('albums')
 		? DEFAULT_GRID
-		: 'grid grid-cols-[48px_minmax(0,4fr)_48px_48px] gap-4'
+		: 'grid grid-cols-[30px_minmax(0,4fr)_48px_30px_30px] gap-4'
 	return (
 		<div
 			role='row'
-			className={`${GRID} group py-2 hover:bg-subtle transition items-center`}
+			className={`${GRID} group py-2 hover:bg-subtle transition items-center rounded`}
 			onDoubleClick={() => setMusic(t)}>
 			<div role='cell' className='text-white/60 text-center relative'>
 				<span className='group-hover:opacity-0'>{idx + 1}</span>
@@ -165,6 +165,13 @@ const TrackRow = ({
 
 			<div role='cell' className='text-sm font-semibold text-white/60'>
 				{formatDurationHuman(t.duration_ms, 'short')}
+			</div>
+			<div
+				role='cell'
+				className='text-sm font-semibold text-white/60 inline opacity-0 group-hover:opacity-100'>
+				<TrackNodeContextMenu item={t} dropdown>
+					<EllipsisIcon className='cursor-pointer' />
+				</TrackNodeContextMenu>
 			</div>
 		</div>
 	)

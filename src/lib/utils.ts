@@ -72,8 +72,29 @@ export async function getFirstTrack(
 				],
 			}) as LibraryItemBase & { type: 'track' }
 		}
+		case 'artist': {
+			const { tracks }: { tracks: ITrack[] } = await spotifyClientFetch(
+				`/artists/${node.id}/top-tracks`
+			)
+			const first = tracks[0]
+			return parseSpotifyItem(first) as LibraryItemBase & { type: 'track' }
+		}
 
 		default:
 			return null
 	}
+}
+
+export async function tryFetch<T>(...fns: Array<() => Promise<T>>): Promise<T> {
+	let lastError: unknown
+
+	for (const fn of fns) {
+		try {
+			return await fn()
+		} catch (err) {
+			lastError = err
+		}
+	}
+
+	throw lastError
 }

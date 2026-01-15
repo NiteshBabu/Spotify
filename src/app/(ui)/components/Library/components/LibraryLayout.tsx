@@ -23,7 +23,7 @@ const ListLayout = ({ items }: { items: LibraryItemBase[] }) => {
 	return (
 		<>
 			{libraryMode === 'expanded' && (
-				<div className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] gap-3 font-bold opacity-60 px-4 pb-2 border-b'>
+				<div className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] gap-3 font-bold opacity-60 px-4 pb-2 border-b mb-4'>
 					<p>Title</p>
 					<p className='text-right'>Created On</p>
 					<p className='text-right'>Updated On</p>
@@ -40,16 +40,18 @@ const ListLayout = ({ items }: { items: LibraryItemBase[] }) => {
 const GridLayout = ({ items }: { items: LibraryItemBase[] }) => {
 	const { libraryMode } = useLayoutStore()
 	return (
-		<div
-			className={cn(
-				'grid',
-				libraryMode === 'expanded'
-					? 'grid-cols-[repeat(auto-fit,minmax(160px,1fr))]'
-					: 'grid-cols-[repeat(auto-fit,minmax(100px,1fr))]'
-			)}>
-			{items.map((item, index) => (
-				<Node key={index} node={item} />
-			))}
+		<div className='overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2'>
+			<div
+				className={cn(
+					'grid',
+					libraryMode === 'expanded'
+						? 'grid-cols-[repeat(auto-fit,minmax(160px,1fr))]'
+						: 'grid-cols-[repeat(auto-fit,minmax(100px,1fr))]'
+				)}>
+				{items.map((item, index) => (
+					<Node key={index} node={item} />
+				))}
+			</div>
 		</div>
 	)
 }

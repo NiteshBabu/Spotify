@@ -47,12 +47,11 @@ import { useMemo } from 'react'
 // 	})
 // }
 
-export function useArtist(
-	id: string
-): UseQueryResult<IArtist & { followedAt?: Date }> {
+export function useArtist(id: string): UseQueryResult<IArtist> {
 	const { data: followedArtists = [] } = useQuery({
 		queryKey: ['spotify', 'followed-artists'],
 		queryFn: getFollowedArtists,
+		enabled: !!id,
 	})
 
 	const followMap = useMemo(
@@ -63,13 +62,24 @@ export function useArtist(
 	return useQuery({
 		queryKey: ['spotify', 'artist', id],
 		enabled: !!id,
-		queryFn: () => spotifyClientFetch(`/artists/${id}`),
-		select: (artist) => ({
-			...artist,
-			followedAt: followMap.get(artist.id),
-		}),
+		queryFn: async () => {
+			const [artist, overview] = await Promise.all([
+				spotifyClientFetch<IArtist>(`/artists/${id}`),
+				spotifyClientFetch<any>(`/artist-overview?id=${id}`, true),
+			])
+
+			return {
+				...artist,
+				profile: overview.data.artist.profile,
+				stats: overview.data.artist.stats,
+				imageContent: overview.data.artist.visuals,
+				relatedContent: overview.data.artist.relatedContent,
+				followedAt: followMap.get(artist.id),
+			}
+		},
 	})
 }
+
 export function useFollowedArtists() {
 	return useQuery({
 		queryFn: getFollowedArtists,
@@ -115,7 +125,7 @@ export function useTopTracksByArtist(id: string) {
 		queryFn: getLikedSongs,
 		queryKey: ['spotify', 'liked-songs'],
 	})
-	
+
 	return useQuery<{ tracks: ITrack[] }>({
 		queryKey: ['spotify', 'artist', 'top-tracks', id],
 		queryFn: () => spotifyClientFetch(`/artists/${id}/top-tracks`),

@@ -76,8 +76,8 @@ function TopResult({
 						className='bg-player p-5 rounded-lg hover:bg-subtle cursor-pointer duration-300 group relative'
 						onClick={(e) => {
 							if ((e.target as HTMLElement).closest('a, button')) return
-							top.href && router.push(top.href)
 							pushSearchHistory(top)
+							top.href && router.push(top.href)
 						}}>
 						<div className='flex justify-between items-start gap-3'>
 							<img

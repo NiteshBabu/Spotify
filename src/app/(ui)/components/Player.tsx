@@ -135,6 +135,7 @@ const NowPlaying = ({
 				</div>
 				<div className='flex gap-4 items-center min-h-full'>
 					<button
+					title='Copy link to Song'
 						onClick={() => {
 							window.navigator.clipboard.writeText(
 								music?.href ?? window.location.toString()

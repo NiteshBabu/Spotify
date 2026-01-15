@@ -91,25 +91,26 @@ export default function Library({
 							libraryMode === 'expanded' && 'flex justify-between'
 						)}>
 						<Filters />
-						<div className='flex flex-wrap-reverse items-center justify-between gap-2 mb-2'>
+						<div className='flex flex-wrap-reverse items-center justify-between gap-10 mb-2'>
 							<div className='relative'>
 								<SearchIcon
 									onClick={() => {
 										setLibrarySearchOpen((old) => !old)
 										libSearchRef.current?.focus()
 									}}
-									className='cursor-pointer z-10 opacity-60 absolute left-1 top-1/2 -translate-y-1/2'
+									className={cn('cursor-pointer z-10 opacity-60 absolute left-1 top-1/2 -translate-y-1/2', librarySearchOpen && "pointer-events-none")}
 									size={20}
 								/>
 								<input
 									placeholder='Search in your library'
 									type='search'
 									className={cn(
-										'bg-accent rounded py-1 outline-none duration-300 max-w-0 text-white',
+										'bg-subtle rounded py-1 outline-none duration-300 max-w-0 text-white',
 										librarySearchOpen && 'max-w-100 px-3 pl-8'
 									)}
 									onChange={(e) => setSearch(e.target.value)}
 									onBlur={() => {
+										if(search) return
 										setLibrarySearchOpen(false)
 									}}
 									ref={libSearchRef}
