@@ -14,8 +14,10 @@ import {
 	Maximize2,
 	Minimize2,
 	PlusIcon,
+	SearchIcon,
 } from 'lucide-react'
 import Link from 'next/link'
+import { useRef, useState } from 'react'
 import { CreatePlaylistPopup } from './components/CreatePlaylistPopup'
 import { Filters } from './components/Filters'
 import LibraryLayout from './components/LibraryLayout'
@@ -34,13 +36,15 @@ export default function Library({
 
 	const { mode, search, setSearch, orderBy } = useLibraryStore()
 	const { libraryMode, collapseLibrary } = useLayoutStore()
+	const [librarySearchOpen, setLibrarySearchOpen] = useState(false)
+	const libSearchRef = useRef<HTMLInputElement>(null)
 
 	return (
-		<div className='h-full flex flex-col text-sm group/library'>
+		<div className='h-full flex flex-col text-sm group/library relative'>
 			<div className='pr-4'>
 				{isSignedIn && (
-					<div className='flex items-center justify-between mb-4 '>
-						<div className='flex items-center font-semibold -translate-x-7 text-base gap-2 group-hover/library:translate-x-0 group-hover/library:gap-1 duration-300 '>
+					<div className='flex flex-wrap gap-2 items-center justify-between mb-4'>
+						<div className='flex items-center font-semibold -translate-x-7 text-base gap-2 group-hover/library:translate-x-0 group-hover/library:gap-1 duration-300'>
 							<button
 								className='pr-1 cursor-pointer opacity-80 hover:opacity-100 hover:brightness-125'
 								onClick={collapseLibrary}>
@@ -52,7 +56,7 @@ export default function Library({
 							Your Library
 						</div>
 
-						<div className='flex items-center gap-2'>
+						<div className='flex items-center gap-2 pr-10'>
 							<CreatePlaylistPopup
 								trigger={
 									<button
@@ -65,7 +69,7 @@ export default function Library({
 							/>
 
 							<button
-								className='p-2 hover:bg-subtle rounded-full cursor-pointer'
+								className='p-2 hover:bg-subtle rounded-full cursor-pointer absolute top-0 right-2'
 								title={
 									libraryMode === 'normal'
 										? 'Expand Your Library'
@@ -87,20 +91,39 @@ export default function Library({
 							libraryMode === 'expanded' && 'flex justify-between'
 						)}>
 						<Filters />
-						<div className='flex items-center justify-between gap-5 mb-2'>
-							<input
-								placeholder='Search in your library'
-								type='search'
-								className='bg-elevated rounded px-3 py-1 outline-none'
-								onChange={(e) => setSearch(e.target.value)}
-								value={search}
-							/>
+						<div className='flex flex-wrap-reverse items-center justify-between gap-2 mb-2'>
+							<div className='relative'>
+								<SearchIcon
+									onClick={() => {
+										setLibrarySearchOpen((old) => !old)
+										libSearchRef.current?.focus()
+									}}
+									className='cursor-pointer z-10 opacity-60 absolute left-1 top-1/2 -translate-y-1/2'
+									size={20}
+								/>
+								<input
+									placeholder='Search in your library'
+									type='search'
+									className={cn(
+										'bg-accent rounded py-1 outline-none duration-300 max-w-0 text-white',
+										librarySearchOpen && 'max-w-100 px-3 pl-8'
+									)}
+									onChange={(e) => setSearch(e.target.value)}
+									onBlur={() => {
+										setLibrarySearchOpen(false)
+									}}
+									ref={libSearchRef}
+									value={search}
+								/>
+							</div>
 
-							<LibraryContextMenu>
-								<div className='flex items-center gap-1 opacity-60 hover:scale-105 hover:opacity-100 cursor-pointer duration-300'>
-									{LibraryOrderBy[orderBy]} {LibraryModeIcons[mode]}
-								</div>
-							</LibraryContextMenu>
+							<div className='ml-auto'>
+								<LibraryContextMenu>
+									<div className='flex items-center gap-1 opacity-60 hover:scale-105 hover:opacity-100 cursor-pointer duration-300'>
+										{LibraryOrderBy[orderBy]} {LibraryModeIcons[mode]}
+									</div>
+								</LibraryContextMenu>
+							</div>
 						</div>
 					</div>
 				)}
@@ -123,10 +146,7 @@ export default function Library({
 				)}
 			</div>
 
-			{isSignedIn && (
-					<LibraryLayout />
-			
-			)}
+			{isSignedIn && <LibraryLayout />}
 			{/* TODO: Spotify Like Folder Items */}
 			{/* <FolderItem name='Party' playlistCount={10} />
 			<FolderItem name='Wedding' playlistCount={3} /> */}
