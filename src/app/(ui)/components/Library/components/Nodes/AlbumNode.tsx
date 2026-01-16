@@ -1,17 +1,21 @@
 import { LibraryAlbumItem } from '@/lib/parseSpotifyItems'
+import { useLayoutStore } from '@/store/layout.store'
 import { useLibraryStore } from '@/store/library.store'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
+import { formatDistanceToNow } from 'date-fns'
 import { PlayIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 export default function AlbumNode({ node }: { node: LibraryAlbumItem }) {
 	const { setMusic } = useMusicPlayer()
+	const { libraryMode } = useLayoutStore()
+
 	const router = useRouter()
 
 	return (
 		<div
-			className='flex items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300 '
+			className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'
 			onClick={() => router.push(`/${node.type}s/${node.id}`)}>
 			<div className='relative w-12 h-12 shrink-0 grid place-content-center'>
 				<img
@@ -47,6 +51,14 @@ export default function AlbumNode({ node }: { node: LibraryAlbumItem }) {
 					)}
 				</span>
 			</div>
+			{libraryMode === 'expanded' && node.createdAt && (
+				<p className='font-medium opacity-60 truncate group-hover:opacity-100 text-right'>
+					{formatDistanceToNow(node.createdAt, {
+						includeSeconds: true,
+						addSuffix: true,
+					})}
+				</p>
+			)}
 		</div>
 	)
 }

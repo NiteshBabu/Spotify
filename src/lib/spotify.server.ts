@@ -2,10 +2,11 @@ import { LRUCache } from 'lru-cache'
 
 const clientId = process.env.SPOTIFY_CLIENT_ID!
 const clientSecret = process.env.SPOTIFY_CLIENT_SECRET!
+const spotifyExternalKey = process.env.SPOTIFY_EXTERNAL_API_KEY!
 
 const globalCache = new LRUCache<string, any>({
-	max: 200,
-	ttl: 3000 * 60, // 3 mins, will update this later
+	max: 1000,
+	ttl: 60000 * 60, // 60 mins, will update this later
 })
 
 // Cache only 1 token
@@ -45,7 +46,7 @@ async function fetchAppToken(): Promise<string> {
 
 	const token = j.access_token
 
-	console.log({token})
+	console.log({ token })
 	const expires = now + (j.expires_in ?? 3600) * 1000
 
 	tokenCache.set('t', { token, expires })
@@ -80,7 +81,39 @@ export async function spotifyFetch<T = any>(
 
 	if (!res.ok) {
 		const text = await res.text()
-		throw new Error(`Spotify fetch failed: ${res.status} → ${text}`)
+		throw new Error(`Spotify fetch failed: ${res.status} →  ${text}`)
+	}
+
+	globalCache.set(key, res.clone().json())
+
+	return res.json()
+}
+
+export async function spotifyExternalFetch<T = any>(
+	path: string,
+	opts?: RequestInit
+): Promise<T> {
+	const key = `spotify-external:${path}`
+	const cached = globalCache.get(key)
+	if (cached) {
+		console.log('XXXXXXXXXXXXXX Cache Hit XXXXXXXXXXXXXXX')
+		return cached
+	}
+
+	const url = `https://spotify81.p.rapidapi.com/${path}`
+	console.log('🚀 ~ spotifyExternalFetch ~ url:', url)
+
+	const res = await fetch(url, {
+		...opts,
+		headers: {
+			...(opts?.headers ?? {}),
+			'X-RapidAPI-Key': spotifyExternalKey,
+		},
+	})
+
+	if (!res.ok) {
+		const text = await res.text()
+		throw new Error(`Spotify external fetch failed: ${res.status} →  ${text}`)
 	}
 
 	globalCache.set(key, res.clone().json())
