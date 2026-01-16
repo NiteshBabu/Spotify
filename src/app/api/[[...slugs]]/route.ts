@@ -1,9 +1,8 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
-import { ensureUser } from '@/lib/auth/ensureUser'
 import { getLikedSong } from '@/lib/dal/track.action'
-import { spotifyFetch } from '@/lib/spotify.server'
+import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import { Elysia } from 'elysia'
 
 const POP_ID = '0JQ5DAqbMKFAEu5QlAkwvU'
@@ -165,11 +164,13 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		)
 	})
 
-const webhookRoutes = new Elysia({ prefix: 'api/webhooks' }).get(
-	'/clerk',
-	ensureUser
-)
+const spotifyExternalRoutes = new Elysia({
+	prefix: 'api/spotify/external',
+}).get('/artist-overview', async ({ query }) => {
+	const { id } = query
+	return await spotifyExternalFetch(`artist_overview?id=${id}`)
+})
 
-const spotify = new Elysia().use([spotifyRoutes, webhookRoutes])
+const spotify = new Elysia().use([spotifyRoutes, spotifyExternalRoutes])
 
 export const GET = spotify.fetch
