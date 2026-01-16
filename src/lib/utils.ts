@@ -35,7 +35,7 @@ export const sortTimeByType: Record<
 	Exclude<IEntityType, 'category'>,
 	(i: any) => Date | undefined
 > = {
-	playlist: (i) => i.createdAt,
+	playlist: (i) => i.updatedAt,
 	folder: (i) => i.createdAt,
 	track: (i) => i.likedAt,
 	artist: (i) => i.followedAt,

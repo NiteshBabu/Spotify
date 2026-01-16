@@ -18,7 +18,7 @@ export default function ArtistNode({ node }: { node: LibraryArtistItem }) {
 	if (mode === 'compact') return <ArtistNodeCompact node={node} />
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='flex items-center justify-between gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300 '>
+			<div className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'>
 				<div className='flex gap-3 items-center'>
 					<div className='relative w-12 h-12 rounded-full overflow-hidden grid place-content-center'>
 						{node.image ? (
@@ -41,7 +41,7 @@ export default function ArtistNode({ node }: { node: LibraryArtistItem }) {
 						<span className='font-medium text-base text-white truncate'>
 							{node.title}
 						</span>
-						<span className='text-neutral-400 text-sm truncate'>
+						<span className='text-white opacity-60 text-sm truncate'>
 							{node.subtitles?.map((s, index) =>
 								s.href ? (
 									<Link
@@ -58,7 +58,7 @@ export default function ArtistNode({ node }: { node: LibraryArtistItem }) {
 					</div>
 				</div>
 				{libraryMode === 'expanded' && node.followedAt && (
-					<p className='font-medium opacity-60 truncate px-5 group-hover:opacity-100'>
+					<p className='font-medium opacity-60 truncate group-hover:opacity-100 text-right'>
 						{formatDistanceToNow(node.followedAt, {
 							includeSeconds: true,
 							addSuffix: true,
@@ -106,7 +106,7 @@ export function ArtistNodeGrid({ node }: { node: LibraryArtistItem }) {
 							</span>
 						</Link>
 					</span>
-					<span className='text-neutral-400 text-xs truncate'>
+					<span className='text-white opacity-60 text-xs truncate'>
 						{node.subtitles?.[0].text}
 					</span>
 				</div>
@@ -116,15 +116,25 @@ export function ArtistNodeGrid({ node }: { node: LibraryArtistItem }) {
 }
 
 export function ArtistNodeCompact({ node }: { node: LibraryArtistItem }) {
+	const { libraryMode } = useLayoutStore()
+
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='grid items-center gap-2 p-2 rounded-md group hover:bg-neutral-800 cursor-pointer duration-300 '>
+			<div className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'>
 				<div className='flex gap-1 items-center truncate'>
 					<span className='font-medium text-white truncate'>{node.title}</span>
-					<span className='text-neutral-400 text-xs truncate'>
+					<span className='text-white opacity-60 text-xs truncate'>
 						- {node.subtitles?.[0].text}
 					</span>
 				</div>
+				{libraryMode === 'expanded' && node.followedAt && (
+					<p className='font-medium truncate opacity-60 group-hover:opacity-100 text-right'>
+						{formatDistanceToNow(node.followedAt, {
+							includeSeconds: true,
+							addSuffix: true,
+						})}
+					</p>
+				)}
 			</div>
 		</Link>
 	)

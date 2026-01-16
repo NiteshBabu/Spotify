@@ -19,7 +19,23 @@ export default function LibraryLayout() {
 }
 
 const ListLayout = ({ items }: { items: LibraryItemBase[] }) => {
-	return items.map((item, index) => <Node key={index} node={item} />)
+	const { libraryMode } = useLayoutStore()
+	return (
+		<>
+			{libraryMode === 'expanded' && (
+				<div className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] gap-3 font-bold opacity-60 px-4 pb-2 border-b'>
+					<p>Title</p>
+					<p className='text-right'>Created On</p>
+					<p className='text-right'>Updated On</p>
+				</div>
+			)}
+			<div className='overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2'>
+				{items.map((item, index) => (
+					<Node key={index} node={item} />
+				))}
+			</div>
+		</>
+	)
 }
 const GridLayout = ({ items }: { items: LibraryItemBase[] }) => {
 	const { libraryMode } = useLayoutStore()
