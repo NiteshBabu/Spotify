@@ -1,10 +1,6 @@
 'use server'
 
-import {
-	pinnedPlaylists,
-	playlists,
-	playlistTracks,
-} from '@/drizzle/schema.sqlite'
+import { pinnedPlaylists, playlists, playlistTracks } from '@/drizzle/schema'
 import { ITrack } from '@/interfaces/track'
 import { db } from '@/lib/db'
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
@@ -25,19 +21,18 @@ export async function getLikedPlaylist() {
 
 	const playlist =
 		likedPlaylist ??
-		(
-			await db
-				.insert(playlists)
-				.values({
-					id: nanoid(),
-					name: 'Liked Songs',
-					userId: userId,
-					image: '/liked-songs.png',
-					isLiked: 1,
-					position: 0,
-				})
-				.returning()
-		)[0]
+		(await db
+			.insert(playlists)
+			.values({
+				id: nanoid(),
+				name: 'Liked Songs',
+				userId: userId,
+				image: '/liked-songs.png',
+				isLiked: 1,
+				position: 0,
+				parentId: 'root',
+			})
+			.returning())
 
 	return playlist
 }

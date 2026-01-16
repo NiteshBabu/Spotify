@@ -162,6 +162,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 				limit: '10',
 			}).toString()}`
 		)
+
 	})
 
 const spotifyExternalRoutes = new Elysia({
@@ -176,4 +177,3 @@ const spotify = new Elysia().use([spotifyRoutes, spotifyExternalRoutes])
 export const GET = spotify.fetch
 
 
-export const runtime = "edge"
