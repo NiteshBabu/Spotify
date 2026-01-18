@@ -1,5 +1,5 @@
 {
-  "id": "a1e72e63-2552-4e39-a0f8-26a6c64fd90a",
+  "id": "1c42faeb-1f1d-4cde-8fcd-80fac8070686",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -249,8 +249,8 @@
           "notNull": true,
           "default": "'playlist'"
         },
-        "is_liked": {
-          "name": "is_liked",
+        "isLiked": {
+          "name": "isLiked",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -263,13 +263,6 @@
           "notNull": true,
           "default": "'local'"
         },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'root'"
-        },
         "position": {
           "name": "position",
           "type": "integer",
@@ -277,8 +270,8 @@
           "notNull": true,
           "default": 0
         },
-        "track_count": {
-          "name": "track_count",
+        "trackCount": {
+          "name": "trackCount",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -311,7 +304,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"playlists\".\"is_liked\" = 1",
+          "where": "\"playlists\".\"isLiked\" = 1",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -324,19 +317,6 @@
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "playlists_parent_id_playlists_id_fk": {
-          "name": "playlists_parent_id_playlists_id_fk",
-          "tableFrom": "playlists",
-          "tableTo": "playlists",
-          "columnsFrom": [
-            "parent_id"
           ],
           "columnsTo": [
             "id"

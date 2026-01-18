@@ -27,11 +27,10 @@ CREATE TABLE "playlists" (
 	"image" text,
 	"description" text,
 	"type" text DEFAULT 'playlist' NOT NULL,
-	"is_liked" integer DEFAULT 0 NOT NULL,
+	"isLiked" integer DEFAULT 0 NOT NULL,
 	"source" text DEFAULT 'local' NOT NULL,
-	"parent_id" text DEFAULT 'root',
 	"position" integer DEFAULT 0 NOT NULL,
-	"track_count" integer DEFAULT 0 NOT NULL,
+	"trackCount" integer DEFAULT 0 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -57,7 +56,6 @@ ALTER TABLE "pinned_playlists" ADD CONSTRAINT "pinned_playlists_user_id_users_id
 ALTER TABLE "pinned_playlists" ADD CONSTRAINT "pinned_playlists_playlist_id_playlists_id_fk" FOREIGN KEY ("playlist_id") REFERENCES "public"."playlists"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "playlist_tracks" ADD CONSTRAINT "playlist_tracks_playlist_id_playlists_id_fk" FOREIGN KEY ("playlist_id") REFERENCES "public"."playlists"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "playlists" ADD CONSTRAINT "playlists_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "playlists" ADD CONSTRAINT "playlists_parent_id_playlists_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."playlists"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "recently_played" ADD CONSTRAINT "recently_played_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "pinned_playlists_user_order_idx" ON "pinned_playlists" USING btree ("user_id","position");--> statement-breakpoint
-CREATE UNIQUE INDEX "unique_liked_playlist_per_user" ON "playlists" USING btree ("user_id") WHERE "playlists"."is_liked" = 1;
+CREATE UNIQUE INDEX "unique_liked_playlist_per_user" ON "playlists" USING btree ("user_id") WHERE "playlists"."isLiked" = 1;
