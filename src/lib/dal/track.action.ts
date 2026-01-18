@@ -1,10 +1,6 @@
 'use server'
 
-import {
-	playlists,
-	playlistTracks,
-	recentlyPlayed,
-} from '@/drizzle/schema.sqlite'
+import { playlists, playlistTracks, recentlyPlayed } from '@/drizzle/schema'
 import { db } from '@/lib/db'
 import { auth } from '@clerk/nextjs/server'
 import { and, desc, eq, sql } from 'drizzle-orm'
@@ -112,7 +108,7 @@ export async function logRecentlyPlayed(
 ) {
 	try {
 		const userId = await requireUser()
-
+		console.log(track)
 		await db
 			.insert(recentlyPlayed)
 			.values({
@@ -127,7 +123,9 @@ export async function logRecentlyPlayed(
 					trackSnapshot: track,
 				},
 			})
-	} catch (e) {}
+	} catch (e) {
+		console.log(e)
+	}
 }
 export async function getRecentlyPlayed() {
 	const userId = await requireUser()

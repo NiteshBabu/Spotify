@@ -1,8 +1,6 @@
 'use server'
 
-import {
-	followedArtists
-} from '@/drizzle/schema.sqlite'
+import { followedArtists } from '@/drizzle/schema'
 import { db } from '@/lib/db'
 import { and, eq } from 'drizzle-orm'
 import { requireUser } from '../auth/requiredUser'

@@ -6,20 +6,24 @@ import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { useUser } from '@clerk/nextjs'
 import { CheckCircle2Icon, HeartIcon, PlusCircleIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 export function LikeUnlikeButton({
 	track,
-	isLiked,
+	isLiked: _isLiked,
 }: {
 	track: ITrack | (LibraryItemBase & { type: 'track' })
 	isLiked: boolean
 }) {
-	if (!track || isLiked === undefined)
+	if (!track || _isLiked === undefined)
 		// return <HeartIcon className='fill-zinc-600 stroke-zinc-600 animate-pulse' />
 		return <HeartIcon />
 
 	const router = useRouter()
 	const { isSignedIn } = useUser()
+	const [isLiked, setIsLiked] = useState(_isLiked)
+
+	useEffect(() => setIsLiked(_isLiked), [_isLiked])
 
 	const toggleLike = tracksMutation.useLikeUnlikeToggle(track.id)
 	return (
@@ -30,7 +34,11 @@ export function LikeUnlikeButton({
 					router.push('/sign-in')
 					return
 				}
-				toggleLike.mutate(isLiked ? 'unlike' : 'like')
+				setIsLiked((old) => !old)
+				toggleLike.mutate({
+					action: isLiked ? 'unlike' : 'like',
+					cb: () => setIsLiked(_isLiked),
+				})
 			}}
 			disabled={toggleLike.isPending}
 			className='cursor-pointer opacity-90 hover:scale-105 hover:opacity-100 duration-300'>

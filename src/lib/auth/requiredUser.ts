@@ -1,4 +1,4 @@
-import { users } from '@/drizzle/schema.sqlite'
+import { users } from '@/drizzle/schema'
 import { db } from '@/lib/db'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { eq } from 'drizzle-orm'
@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 export async function requireUser(optional = false) {
 	const { userId } = await auth()
 
-	if (!userId && !optional) return
+	if (!userId && !optional) throw new Error('Unauthorized')
 
 	const existing = await db
 		.select({ id: users.id })
@@ -19,7 +19,7 @@ export async function requireUser(optional = false) {
 	}
 
 	const user = await currentUser()
-	if (!user) return
+	if (!user) throw new Error('Unauthorized')
 
 	await db.insert(users).values({
 		id: user.id,

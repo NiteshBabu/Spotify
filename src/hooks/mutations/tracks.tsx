@@ -7,32 +7,41 @@ import { toast } from 'sonner'
 
 export function useLikeUnlikeToggle(trackId: string) {
 	const queryClient = useQueryClient()
-	const key = ['spotify', 'liked-songs']
+	const likedSongKey = ['spotify', 'liked-songs']
+	const likedPlaylistKey = ['spotify', 'liked-playlist']
 	const router = useRouter()
 	const { isSignedIn, isLoaded } = useUser()
 
 	return useMutation({
-		mutationFn: async (action: 'like' | 'unlike') => {
+		mutationFn: async ({
+			action,
+		}: {
+			action: 'like' | 'unlike'
+			cb: () => void
+		}) => {
 			if (!isLoaded || !isSignedIn) {
 				router.push('/sign-in')
 				throw new Error('Please log in first!')
 			}
 			action === 'unlike' ? unlikeSong(trackId) : likeSong(trackId)
 		},
-		onMutate: async (action) => {
+		onMutate: async ({ action }) => {
 			await queryClient.cancelQueries({
-				queryKey: key,
+				queryKey: likedSongKey,
 			})
 
-			const previous = queryClient.getQueryData<string[]>(key) ?? []
+			const previousLikedSongs =
+				queryClient.getQueryData<string[]>(likedSongKey) ?? []
+			const previousLikedPlaylist =
+				queryClient.getQueryData<string[]>(likedPlaylistKey) ?? []
 
-			queryClient.setQueryData<string[]>(key, (old = []) =>
+			queryClient.setQueryData<string[]>(likedSongKey, (old = []) =>
 				action === 'unlike'
 					? old.filter((id) => id !== trackId)
 					: [trackId, ...old]
 			)
 			queryClient.setQueryData<Awaited<ReturnType<typeof getLikedPlaylist>>>(
-				['spotify', 'liked-playlist'],
+				likedPlaylistKey,
 				(old) => {
 					return action === 'unlike'
 						? old && { ...old, trackCount: old.trackCount - 1 }
@@ -40,7 +49,7 @@ export function useLikeUnlikeToggle(trackId: string) {
 				}
 			)
 
-			return { previous, action }
+			return { previousLikedSongs, previousLikedPlaylist, action }
 		},
 
 		onSuccess: (_data, _vars, context) => {
@@ -71,10 +80,10 @@ export function useLikeUnlikeToggle(trackId: string) {
 						{ id: trackId }
 				  )
 			queryClient.invalidateQueries({
-				queryKey: key,
+				queryKey: likedSongKey,
 			})
 			queryClient.invalidateQueries({
-				queryKey: ['spotify', 'liked-playlist'],
+				queryKey: likedPlaylistKey,
 			})
 			const likedPlaylist = document.querySelector('#liked-playlist img')
 			if (!likedPlaylist) return
@@ -85,16 +94,25 @@ export function useLikeUnlikeToggle(trackId: string) {
 			)
 		},
 
-		onError: (err, _vars, context) => {
-			if (context?.previous) {
-				queryClient.setQueryData(key, context.previous)
+		onError: (err, { cb, action }, context) => {
+			if (context?.previousLikedSongs) {
+				queryClient.setQueryData(likedSongKey, context.previousLikedSongs)
 			}
-
+			if (context?.previousLikedPlaylist) {
+				queryClient.setQueryData(
+					likedPlaylistKey,
+					context.previousLikedPlaylist
+				)
+			}
+			cb()
 			toast.error(err.message)
 		},
 		onSettled: () => {
 			queryClient.invalidateQueries({
-				queryKey: key,
+				queryKey: likedSongKey,
+			})
+			queryClient.invalidateQueries({
+				queryKey: likedPlaylistKey,
 			})
 		},
 	})

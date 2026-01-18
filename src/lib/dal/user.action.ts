@@ -1,8 +1,6 @@
 'use server'
 
-import {
-	users
-} from '@/drizzle/schema.sqlite'
+import { users } from '@/drizzle/schema'
 import { db } from '@/lib/db'
 import { eq } from 'drizzle-orm'
 
