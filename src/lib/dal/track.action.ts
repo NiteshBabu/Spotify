@@ -70,6 +70,8 @@ export async function unlikeSong(trackId: string) {
 export async function getLikedSong(trackId: string) {
 	const { userId } = await auth()
 
+	if (!userId) return null
+
 	const [row] = await db
 		.select({
 			trackId: playlistTracks.trackId,
@@ -108,22 +110,24 @@ export async function getLikedSongs() {
 export async function logRecentlyPlayed(
 	track: LibraryItemBase & { type: 'track' }
 ) {
-	const userId = await requireUser()
+	try {
+		const userId = await requireUser()
 
-	await db
-		.insert(recentlyPlayed)
-		.values({
-			userId,
-			trackId: track.id,
-			trackSnapshot: track,
-		})
-		.onConflictDoUpdate({
-			target: [recentlyPlayed.userId, recentlyPlayed.trackId],
-			set: {
-				playedAt: new Date(),
+		await db
+			.insert(recentlyPlayed)
+			.values({
+				userId,
+				trackId: track.id,
 				trackSnapshot: track,
-			},
-		})
+			})
+			.onConflictDoUpdate({
+				target: [recentlyPlayed.userId, recentlyPlayed.trackId],
+				set: {
+					playedAt: new Date(),
+					trackSnapshot: track,
+				},
+			})
+	} catch (e) {}
 }
 export async function getRecentlyPlayed() {
 	const userId = await requireUser()

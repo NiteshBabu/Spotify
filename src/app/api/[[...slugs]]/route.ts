@@ -1,7 +1,6 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
-import { getLikedSong } from '@/lib/dal/track.action'
 import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import { Elysia } from 'elysia'
 
@@ -101,10 +100,8 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 	// Track detail
 	.get('/tracks/:id', async ({ params }) => {
 		const track = await spotifyFetch(`tracks/${params.id}?market=US`)
-		const likedSong = await getLikedSong(track.id)
 		return {
 			...track,
-			likedAt: likedSong?.likedAt,
 		}
 	})
 	// Tracks detail

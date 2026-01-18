@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 export async function requireUser(optional = false) {
 	const { userId } = await auth()
 
-	if (!userId && !optional) throw new Error('UNAUTHORIZED')
+	if (!userId && !optional) return
 
 	const existing = await db
 		.select({ id: users.id })
@@ -19,7 +19,7 @@ export async function requireUser(optional = false) {
 	}
 
 	const user = await currentUser()
-	if (!user) throw new Error('UNAUTHORIZED')
+	if (!user) return
 
 	await db.insert(users).values({
 		id: user.id,

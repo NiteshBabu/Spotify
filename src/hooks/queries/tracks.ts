@@ -2,13 +2,11 @@ import { ITrack } from '@/interfaces/track'
 import { getLikedSongs, getRecentlyPlayed } from '@/lib/dal/track.action'
 import { LibraryItemBase, LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
+import { useUser } from '@clerk/nextjs'
 import { useQuery } from '@tanstack/react-query'
 
 export function useTrack(id: string) {
-	const { data: liked = [] } = useQuery({
-		queryFn: getLikedSongs,
-		queryKey: ['spotify', 'liked-songs'],
-	})
+	const { data: liked = [] } = useLikedSongs()
 
 	return useQuery<ITrack & (LibraryItemBase & { type: 'track' })>({
 		queryKey: ['spotify', 'track', id],
@@ -25,10 +23,7 @@ export function useTrack(id: string) {
 	})
 }
 export function useTracks(ids: string[]) {
-	const { data: liked = [] } = useQuery({
-		queryFn: getLikedSongs,
-		queryKey: ['spotify', 'liked-songs'],
-	})
+	const { data: liked = [] } = useLikedSongs()
 	return useQuery<{ tracks: (ITrack & LibraryTrackItem)[] }>({
 		queryKey: ['spotify', 'tracks', ids],
 		queryFn: () =>
@@ -48,17 +43,20 @@ export function useTracks(ids: string[]) {
 }
 
 export function useLikedSongs() {
+	const { isSignedIn, isLoaded } = useUser()
+
 	return useQuery({
 		queryFn: getLikedSongs,
 		queryKey: ['spotify', 'liked-songs'],
+		enabled: isLoaded && isSignedIn,
 	})
 }
 
 export function useRecentlyPlayed() {
-	const { data: liked = [] } = useQuery({
-		queryFn: getLikedSongs,
-		queryKey: ['spotify', 'liked-songs'],
-	})
+	const { data: liked = [] } = useLikedSongs()
+
+	const { isSignedIn, isLoaded } = useUser()
+
 	return useQuery({
 		queryKey: ['spotify', 'recently-played'],
 		queryFn: getRecentlyPlayed,
@@ -73,5 +71,6 @@ export function useRecentlyPlayed() {
 				},
 			}))
 		},
+		enabled: isLoaded && isSignedIn,
 	})
 }

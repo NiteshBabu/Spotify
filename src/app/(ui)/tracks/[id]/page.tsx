@@ -60,21 +60,6 @@ export default function TrackPage() {
 						backgroundImage: `url(${track?.album.images[0].url})`,
 					}}
 				/>
-				<iframe
-					className='absolute  z-10'
-					data-testid='embed-iframe'
-					src={`https://open.spotify.com/embed/track/${id}`}
-					height='100'
-					width='100%'
-					frameBorder='0'
-					allowFullScreen={true}
-					style={{
-						bottom: '0',
-						right: '0',
-					}}
-					allow='autoplay;'
-					loading='lazy'></iframe>
-				<div className='absolute bottom-0 left-0 right-0 h-30 bg-linear-to-b from-transparent to-background'></div>
 
 				<section className='group relative z-10 h-full flex items-end px-5 py-10'>
 					<div className='flex gap-8 items-end'>
@@ -203,4 +188,3 @@ export default function TrackPage() {
 	)
 }
 
-// export const runtime = 'edge'

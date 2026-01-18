@@ -1,12 +1,21 @@
 import { likeSong, unlikeSong } from '@/lib/dal/track.action'
+import { useUser } from '@clerk/nextjs'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 export function useLikeUnlikeToggle(trackId: string) {
 	const queryClient = useQueryClient()
 	const key = ['spotify', 'liked-songs']
+	const router = useRouter()
+	const { isSignedIn, isLoaded } = useUser()
+
 	return useMutation({
 		mutationFn: async (action: 'like' | 'unlike') => {
+			if (!isLoaded || !isSignedIn) {
+				router.push('/sign-in')
+				throw new Error('Please log in first!')
+			}
 			action === 'unlike' ? unlikeSong(trackId) : likeSong(trackId)
 		},
 		onMutate: async (action) => {
@@ -67,10 +76,12 @@ export function useLikeUnlikeToggle(trackId: string) {
 			)
 		},
 
-		onError: (_err, _vars, context) => {
+		onError: (err, _vars, context) => {
 			if (context?.previous) {
 				queryClient.setQueryData(key, context.previous)
 			}
+
+			toast.error(err.message)
 		},
 		onSettled: () => {
 			queryClient.invalidateQueries({

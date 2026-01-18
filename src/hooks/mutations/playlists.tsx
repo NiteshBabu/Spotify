@@ -11,15 +11,24 @@ import {
 	unpinPlaylist,
 } from '@/lib/dal/playlist.action'
 import { LibraryRootItem } from '@/lib/parseSpotifyItems'
+import { useUser } from '@clerk/nextjs'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { usePathname, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 // trying sonner promises
 export function useCreatePlaylist() {
+	const { isSignedIn, isLoaded } = useUser()
 	const queryClient = useQueryClient()
 	const router = useRouter()
+
 	return () => {
+		if (!isSignedIn || !isLoaded) {
+			toast.info('Please log in first!')
+			router.push('/sign-in')
+			return
+		}
+
 		toast.promise(createPlaylist, {
 			loading: 'Creating playlist...',
 			success: (res) => {
@@ -84,7 +93,14 @@ export function useFollowUnfollowPlaylist(
 	isFollowing: boolean | undefined
 ) {
 	const queryClient = useQueryClient()
+	const { isSignedIn, isLoaded } = useUser()
+	const router = useRouter()
+
 	return () => {
+		if (!isSignedIn || !isLoaded) {
+			router.push('/sign-in')
+			return
+		}
 		toast.promise(
 			() =>
 				isFollowing ? unfollowPlaylist(playlist) : followPlaylist(playlist),
@@ -158,6 +174,8 @@ export function usePinUnpinPlaylist(playlistId: string) {
 export function useInsertDeleteTrackInPlaylist() {
 	const queryClient = useQueryClient()
 	const key = ['spotify', 'playlists']
+	const { isSignedIn, isLoaded } = useUser()
+	const router = useRouter()
 
 	return useMutation({
 		mutationFn: async ({
@@ -169,6 +187,12 @@ export function useInsertDeleteTrackInPlaylist() {
 			track: ITrack
 			action: 'insert' | 'delete'
 		}) => {
+			if (!isSignedIn || !isLoaded) {
+				toast.info('Please log in first!')
+				router.push('/sign-in')
+				return
+			}
+
 			return action === 'insert'
 				? addToPlaylist(playlistId, track)
 				: removeFromPlaylist(playlistId, track)
@@ -177,6 +201,9 @@ export function useInsertDeleteTrackInPlaylist() {
 		onSuccess: (_data, { playlistId, action }) => {
 			queryClient.invalidateQueries({
 				queryKey: key,
+			})
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'liked-playlist'],
 			})
 
 			const playlistEl = document.querySelector(
