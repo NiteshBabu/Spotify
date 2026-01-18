@@ -1,3 +1,4 @@
+import { getLikedPlaylist } from '@/lib/dal/playlist.action'
 import { likeSong, unlikeSong } from '@/lib/dal/track.action'
 import { useUser } from '@clerk/nextjs'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -29,6 +30,14 @@ export function useLikeUnlikeToggle(trackId: string) {
 				action === 'unlike'
 					? old.filter((id) => id !== trackId)
 					: [trackId, ...old]
+			)
+			queryClient.setQueryData<Awaited<ReturnType<typeof getLikedPlaylist>>>(
+				['spotify', 'liked-playlist'],
+				(old) => {
+					return action === 'unlike'
+						? old && { ...old, trackCount: old.trackCount - 1 }
+						: old && { ...old, trackCount: old.trackCount + 1 }
+				}
 			)
 
 			return { previous, action }
