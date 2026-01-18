@@ -8,6 +8,7 @@ import {
 } from '@/lib/dal/playlist.action'
 import { LibraryItemBase, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
+import { useUser } from '@clerk/nextjs'
 import { useQuery } from '@tanstack/react-query'
 
 export function usePlaylist(id: string) {
@@ -18,29 +19,37 @@ export function usePlaylist(id: string) {
 	})
 }
 export function useMyPlaylists() {
+	const { isSignedIn, isLoaded } = useUser()
+
 	return useQuery({
 		queryKey: ['spotify', 'playlists'],
 		queryFn: getPlaylists,
 		select: (d) =>
 			d
-				.map(
-					(item) =>
-						parseSpotifyItem(item) as LibraryItemBase & { type: 'playlist' }
-				)
+				.map((item) => {
+					return parseSpotifyItem(item) as LibraryItemBase & {
+						type: 'playlist'
+					}
+				})
 				.filter((item): item is NonNullable<typeof item> => item != null),
+		enabled: isLoaded && isSignedIn,
 	})
 }
 
 export function useLikedPlaylist() {
+	const { isSignedIn, isLoaded } = useUser()
 	return useQuery({
 		queryFn: getLikedPlaylist,
 		queryKey: ['spotify', 'liked-playlist'],
+		enabled: isSignedIn && isLoaded,
 	})
 }
 export function usePinnedPlaylists() {
+	const { isSignedIn, isLoaded } = useUser()
 	return useQuery({
 		queryFn: getPinnedPlaylists,
 		queryKey: ['spotify', 'pinned-playlists'],
+		enabled: isSignedIn && isLoaded,
 	})
 }
 export function usePlaylistTracks(ids: string) {

@@ -136,4 +136,3 @@ export default function AlbumPage() {
 	)
 }
 
-// export const runtime = "edge"

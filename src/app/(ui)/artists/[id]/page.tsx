@@ -8,11 +8,10 @@ import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import HorizontalScroller from '@/components/HorizontalScroller'
 import { artistsMutation } from '@/hooks/mutations'
 import { artistsQuery } from '@/hooks/queries'
+import { useFollowedArtists } from '@/hooks/queries/artists'
 import { IAlbum } from '@/interfaces/albums'
-import { getFollowedArtists } from '@/lib/dal/artist.action'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { cn } from '@/lib/utils'
-import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
@@ -29,12 +28,8 @@ export default function ArtistPage() {
 	const { data: albums, isPending: albumsIsFetching } =
 		artistsQuery.useAlbumsByArtist(id)
 
-	const { data: followedArtists, isPending: followedArtistsIsPending } =
-		useQuery({
-			queryFn: getFollowedArtists,
-			queryKey: ['spotify', 'followed-artists'],
-			select: (d) => d.map((item) => item.artistId),
-		})
+	const { data: followedArtists, isFetching: followedArtistsIsFetching } =
+		useFollowedArtists()
 	const isFollowing = !!(artist?.id && followedArtists?.includes(artist.id))
 
 	const artistId = artist?.id
@@ -84,7 +79,7 @@ export default function ArtistPage() {
 							</p>
 						</SkeletonWrapper>
 						<SkeletonWrapper
-							isFetching={followedArtistsIsPending}
+							isFetching={followedArtistsIsFetching}
 							className='rounded-full w-[10ch]'>
 							<SpotifyButton
 								className={cn(isFollowing && 'bg-spotify')}

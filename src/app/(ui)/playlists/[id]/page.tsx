@@ -3,7 +3,7 @@ import TracklistTable from '@/components/TracklistTable'
 import { ITrack } from '@/interfaces/track'
 import { getPlaylist } from '@/lib/dal/playlist.action'
 import { getLikedSongs } from '@/lib/dal/track.action'
-import { LibraryTrackItem } from '@/lib/parseSpotifyItems'
+import { LibraryRootItem, LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { spotifyFetch } from '@/lib/spotify.server'
 import { redirect } from 'next/navigation'
 import { PlaylistTopSection } from './components/PlaylistTopSection'
@@ -24,7 +24,7 @@ export default async function PlaylistPage({ params }: PageProps) {
 	let tracks: (ITrack & LibraryTrackItem)[] | undefined = []
 
 	if (playlist.source === 'local') {
-		const trackIds = playlist.tracks?.map((t) => t.trackId).join(',')
+		const trackIds = playlist.tracks.slice(0,100)?.map((t) => t.trackId).join(',')
 		if (trackIds) {
 			const { tracks: _tracks } = await spotifyFetch(`tracks?ids=${trackIds}`)
 			tracks = _tracks.map((t: ITrack) => ({
@@ -44,7 +44,9 @@ export default async function PlaylistPage({ params }: PageProps) {
 			{!(playlist.source === 'external') && (
 				<div className='grid gap-3'>
 					<h2 className='text-xl'>Let's find something for your playlist</h2>
-					<DynamicSearch playlistId={id} />
+					{playlist && playlist.playlist && (
+						<DynamicSearch playlist={playlist.playlist as LibraryRootItem} />
+					)}
 				</div>
 			)}
 			<TracklistTable tracks={tracks} />

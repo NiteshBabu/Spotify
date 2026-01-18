@@ -21,6 +21,7 @@ import { playlistsMutation } from '@/hooks/mutations'
 import { usePinUnpinPlaylist } from '@/hooks/mutations/playlists'
 import { playlistsQuery } from '@/hooks/queries'
 import { LibraryRootItem } from '@/lib/parseSpotifyItems'
+import { useUser } from '@clerk/nextjs'
 import {
 	FileMusicIcon,
 	MinusCircleIcon,
@@ -43,10 +44,12 @@ export default function PlaylistNodeContextMenu({
 	const { data: pinnedPlaylists } = playlistsQuery.usePinnedPlaylists()
 	const { mutate: togglePin } = usePinUnpinPlaylist(item?.id)
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+	const { isSignedIn, isLoaded } = useUser()
 
-	if (!item) return children
+	if (!item || !isLoaded || !isSignedIn) return children
 
-	const isPinned = pinnedPlaylists?.some((p) => p.playlistId === item?.id) ?? false
+	const isPinned =
+		pinnedPlaylists?.some((p) => p.playlistId === item?.id) ?? false
 
 	const menuItems = [
 		...(!item.isLiked

@@ -17,7 +17,6 @@ export default function RootLayout({
 			<html lang='en' className='dark'>
 				<body className={`${inter.className} bg-black`}>
 					<RootProvider>
-						{children}
 						<Toaster
 							icons={{
 								success: '👍',
@@ -25,9 +24,10 @@ export default function RootLayout({
 							position='bottom-center'
 							offset={{ bottom: 150 }}
 							toastOptions={{
-								className: 'text-base! w-fit!',
+								className: 'text-base! w-fit! ml-20',
 							}}
 						/>
+						{children}
 					</RootProvider>
 				</body>
 			</html>

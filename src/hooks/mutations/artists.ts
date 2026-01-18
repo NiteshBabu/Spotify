@@ -1,13 +1,22 @@
 import { followArtist, unfollowArtist } from '@/lib/dal/artist.action'
+import { useUser } from '@clerk/nextjs'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 export function useFollowUnfollowToggle(id: string) {
 	const queryClient = useQueryClient()
 	const key = ['spotify', 'followed-artists']
+	const { isSignedIn, isLoaded } = useUser()
+	const router = useRouter()
 
 	return useMutation({
 		mutationFn: async (action: 'follow' | 'unfollow') => {
+			if (!isSignedIn || !isLoaded) {
+				router.push('/sign-in')
+				toast.info('Please log in first!')
+				return
+			}
 			return action === 'follow' ? followArtist(id) : unfollowArtist(id)
 		},
 

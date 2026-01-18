@@ -3,10 +3,11 @@ import { IArtist } from '@/interfaces/artist'
 import { IPagination } from '@/interfaces/pagination'
 import { ITrack } from '@/interfaces/track'
 import { getFollowedArtists } from '@/lib/dal/artist.action'
-import { getLikedSongs } from '@/lib/dal/track.action'
 import { spotifyClientFetch } from '@/lib/spotify.client'
+import { useUser } from '@clerk/nextjs'
 import { useQuery, UseQueryResult } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { useLikedSongs } from './tracks'
 
 // export function useArtist(id: string, multiple?: false): UseQueryResult<IArtist>
 // export function useArtist(
@@ -50,10 +51,7 @@ import { useMemo } from 'react'
 export function useArtist(
 	id: string
 ): UseQueryResult<IArtist & { followedAt?: Date }> {
-	const { data: followedArtists = [] } = useQuery({
-		queryKey: ['spotify', 'followed-artists'],
-		queryFn: getFollowedArtists,
-	})
+	const { data: followedArtists = [] } = useFollowedArtists()
 
 	const followMap = useMemo(
 		() => new Map(followedArtists.map((a) => [a.artistId, a.followedAt])),
@@ -71,19 +69,19 @@ export function useArtist(
 	})
 }
 export function useFollowedArtists() {
+	const { isSignedIn, isLoaded } = useUser()
+
 	return useQuery({
 		queryFn: getFollowedArtists,
 		queryKey: ['spotify', 'followed-artists'],
+		enabled: isLoaded && isSignedIn,
 	})
 }
 
 export function useArtists(
 	ids: string[]
 ): UseQueryResult<(IArtist & { followedAt?: Date })[]> {
-	const { data: followedArtists = [] } = useQuery({
-		queryKey: ['spotify', 'followed-artists'],
-		queryFn: getFollowedArtists,
-	})
+	const { data: followedArtists = [] } = useFollowedArtists()
 
 	const followMap = useMemo(
 		() => new Map(followedArtists.map((a) => [a.artistId, a.followedAt])),
@@ -111,11 +109,8 @@ export function useAlbumsByArtist(id: string) {
 	})
 }
 export function useTopTracksByArtist(id: string) {
-	const { data: liked = [] } = useQuery({
-		queryFn: getLikedSongs,
-		queryKey: ['spotify', 'liked-songs'],
-	})
-	
+	const { data: liked = [] } = useLikedSongs()
+
 	return useQuery<{ tracks: ITrack[] }>({
 		queryKey: ['spotify', 'artist', 'top-tracks', id],
 		queryFn: () => spotifyClientFetch(`/artists/${id}/top-tracks`),

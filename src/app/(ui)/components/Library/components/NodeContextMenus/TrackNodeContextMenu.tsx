@@ -67,6 +67,9 @@ export default function TrackNodeContextMenu({
 	const { data: myPlaylists } = playlistsQuery.useMyPlaylists()
 	const insertDeleteTrackInPlaylist = useInsertDeleteTrackInPlaylist()
 
+
+	if (!item) return children
+
 	const menuItems: ITrackNodeContextMenuItem[] = [
 		{
 			label: Boolean(item.likedAt) ? 'Unlike' : 'Like',

@@ -6,13 +6,14 @@ import { IArtist } from '@/interfaces/artist'
 import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
 import { addToPlaylist } from '@/lib/dal/playlist.action'
+import { LibraryItemBase, LibraryRootItem } from '@/lib/parseSpotifyItems'
 import { useQueryClient } from '@tanstack/react-query'
 import { PlusCircleIcon, SearchIcon } from 'lucide-react'
 import Link from 'next/link'
 import { ChangeEvent, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
-export function DynamicSearch({ playlistId }) {
+export function DynamicSearch({ playlist }: { playlist: LibraryRootItem }) {
 	const [query, setQuery] = useState('')
 	const [open, setOpen] = useState(false)
 	const { data, isLoading } = useSearchDebounced(query)
@@ -34,15 +35,20 @@ export function DynamicSearch({ playlistId }) {
 	}
 
 	const handlePlaylistTrackUpdate = (track: ITrack) => {
-		toast.promise(() => addToPlaylist(playlistId, track), {
-			success: (res) => {
-				queryClient.invalidateQueries({
-					queryKey: ['spotify', 'playlists'],
-				})
-				return 'Nice choice, keep going!'
-			},
-			error: 'Something went wrong!',
-		})
+		toast.promise(
+			() => addToPlaylist(playlist.id, track as ITrack & LibraryItemBase),
+			{
+				success: (res) => {
+					if (playlist?.isLiked) {
+						queryClient.invalidateQueries({
+							queryKey: ['spotify', 'liked-playlist'],
+						})
+					}
+					return 'Nice choice, keep going!'
+				},
+				error: 'Something went wrong!',
+			}
+		)
 	}
 
 	return (

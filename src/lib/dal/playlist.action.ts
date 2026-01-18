@@ -113,6 +113,7 @@ export async function getPlaylist(playlistId: string) {
 		.select()
 		.from(playlistTracks)
 		.where(eq(playlistTracks.playlistId, playlistId))
+		.orderBy(desc(playlistTracks.createdAt))
 
 	return {
 		playlist: playlist,
@@ -136,7 +137,7 @@ export async function addToPlaylist(
 	track: ITrack & LibraryItemBase & { type: 'track' }
 ) {
 	const userId = await requireUser()
-
+	
 	const [playlist] = await db
 		.select()
 		.from(playlists)

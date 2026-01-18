@@ -4,6 +4,7 @@ import BrowseCard from '@/components/BrowseCard'
 import HorizontalScroller from '@/components/HorizontalScroller'
 import { tracksQuery } from '@/hooks/queries'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
+import { useUser } from '@clerk/nextjs'
 import TrackNodeContextMenu from './Library/components/NodeContextMenus/TrackNodeContextMenu'
 
 export interface RecentlyPlayed {
@@ -16,6 +17,10 @@ export interface RecentlyPlayed {
 
 function RecentlyPlayed() {
 	const { data: tracks, isPending } = tracksQuery.useRecentlyPlayed()
+	const { isLoaded, isSignedIn } = useUser()
+
+	if (!isLoaded || !isSignedIn) return null
+
 	const items: (RecentlyPlayed | { type: 'skeleton' })[] = isPending
 		? Array.from({ length: 10 }, () => ({ type: 'skeleton' } as const))
 		: tracks
