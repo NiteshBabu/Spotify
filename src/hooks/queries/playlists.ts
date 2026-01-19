@@ -66,7 +66,6 @@ export function useFeatured() {
 		queryFn: () => spotifyClientFetch<IAlbum[]>('/new-releases'),
 		select: (d: IAlbum[]) =>
 			d
-				.slice(0, 8)
 				.map((item) => parseSpotifyItem(item))
 				.filter((item): item is NonNullable<typeof item> => item != null),
 	})

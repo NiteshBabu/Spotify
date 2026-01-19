@@ -21,7 +21,10 @@ function YourPlaylists() {
 			)}
 			<HorizontalScroller>
 				{items.map(
-					(item) => item && <BrowseCard item={item} isFetching={isPending} />
+					(item) =>
+						item && (
+							<BrowseCard item={item} isFetching={isPending} key={item.id} />
+						)
 				)}
 			</HorizontalScroller>
 		</div>

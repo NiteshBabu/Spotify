@@ -21,7 +21,7 @@ export type PlaylistItem = {
 }
 
 export function PlaylistEditor({
-	playlistItem: { playlist, tracks, user, source },
+	playlistItem: { playlist, color, tracks, user },
 }: {
 	playlistItem: PlaylistItem
 }) {
@@ -148,7 +148,11 @@ export function PlaylistEditor({
 					</PlaylistNodeContextMenu>
 				</div>
 			</div>
-			<div className='bg-linear-180 from-[#5c4124] to-transparent inset top-0 left-0 absolute w-full h-130'></div>
+			<div
+				className='bg-linear-180 to-transparent inset top-0 left-0 absolute w-full h-130'
+				style={{
+					'--tw-gradient-from': color.hex,
+				}}></div>
 		</>
 	)
 }

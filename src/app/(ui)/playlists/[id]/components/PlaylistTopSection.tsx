@@ -14,7 +14,7 @@ export type PlaylistItem = {
 }
 
 export function PlaylistTopSection({
-	playlistItem: { playlist, tracks, user, source },
+	playlistItem: { playlist, tracks, user, source, color },
 }: {
 	playlistItem: PlaylistItem
 }) {
@@ -24,12 +24,15 @@ export function PlaylistTopSection({
 		)
 	if (source === 'external')
 		return (
-			<ExternalPlaylistTop playlistItem={{ playlist, tracks, user, source }} />
+			<ExternalPlaylistTop
+				playlistItem={{ playlist, color, tracks, user, source }}
+			/>
 		)
 	return (
 		<PlaylistEditor
 			playlistItem={{
 				playlist,
+				color,
 				tracks,
 				user,
 				source,

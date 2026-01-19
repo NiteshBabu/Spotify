@@ -9,7 +9,7 @@ import { FollowUnfollow } from './FollowUnfollowToggle'
 import { PlaylistItem } from './PlaylistEditor'
 
 export const ExternalPlaylistTop = ({
-	playlistItem: { playlist, tracks, user },
+	playlistItem: { playlist, color, tracks, user },
 }: {
 	playlistItem: PlaylistItem
 }) => {
@@ -47,7 +47,7 @@ export const ExternalPlaylistTop = ({
 					</div>
 				</div>
 
-				<div className='flex gap-5 items-center px-5 pt-5'>
+				<div className='flex gap-5 items-center px-5 pt-5 sticky top-40 z-10'>
 					<SpotifyButton buttonType='play' onClick={() => setMusic(playlist)} />
 					<button>
 						<ShuffleIcon size={30} />
@@ -59,8 +59,11 @@ export const ExternalPlaylistTop = ({
 					</PlaylistNodeContextMenu>
 				</div>
 			</div>
-
-			<div className='bg-linear-180 from-[#5c4124] to-transparent inset top-0 left-0 absolute w-full h-130'></div>
+			<div
+				className='bg-linear-180 to-transparent inset top-0 left-0 absolute w-full h-130'
+				style={{
+					'--tw-gradient-from': color.hex,
+				}}></div>
 		</>
 	)
 }

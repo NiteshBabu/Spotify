@@ -11,8 +11,8 @@ function NewReleases() {
 	const items: (LibraryItemBase | { type: 'skeleton' } | null)[] = isPending
 		? Array.from({ length: 10 }, () => ({
 				type: 'skeleton',
-		  }))
-		: newReleases ?? []
+			}))
+		: (newReleases ?? [])
 
 	return (
 		<div className='relative group'>
@@ -24,7 +24,7 @@ function NewReleases() {
 						<BrowseCard item={null} key={`skeleton-${index}`} />
 					) : (
 						<BrowseCard item={item} key={item?.id} isFetching={isPending} />
-					)
+					),
 				)}
 			</HorizontalScroller>
 		</div>

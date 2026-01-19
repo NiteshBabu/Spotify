@@ -6,6 +6,7 @@ import { getPlaylist } from '@/lib/dal/playlist.action'
 import { getLikedSongs } from '@/lib/dal/track.action'
 import { LibraryRootItem, LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { spotifyFetch } from '@/lib/spotify.server'
+import { extractColorFromImageUrl } from '@/lib/utils.server'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { PlaylistTopSection } from './components/PlaylistTopSection'
@@ -34,9 +35,13 @@ async function PlaylistPage({ id }: { id: string }) {
 	const liked = await getLikedSongs()
 	const likedMap = new Map(liked.map((l) => [l.trackId, l.likedAt]))
 	let tracks: (ITrack & LibraryTrackItem)[] | undefined = []
+	const color = await extractColorFromImageUrl(playlist.playlist?.image)
 
 	if (playlist.source === 'local') {
-		const trackIds = playlist.tracks.slice(0,100)?.map((t) => t.trackId).join(',')
+		const trackIds = playlist.tracks
+			.slice(0, 100)
+			?.map((t) => t.trackId)
+			.join(',')
 		if (trackIds) {
 			const { tracks: _tracks } = await spotifyFetch(`tracks?ids=${trackIds}`)
 			tracks = _tracks
@@ -53,8 +58,8 @@ async function PlaylistPage({ id }: { id: string }) {
 		}))
 	}
 	return (
-		<div className='space-y-10 relative'>
-			<PlaylistTopSection playlistItem={{ ...playlist, tracks }} />
+		<div className='relative space-y-10'>
+			<PlaylistTopSection playlistItem={{ ...playlist, color, tracks }} />
 			{!(playlist.source === 'external') && (
 				<div className='grid gap-3 px-5'>
 					<h2 className='text-xl'>Let's find something for your playlist</h2>

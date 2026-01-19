@@ -2,6 +2,7 @@ import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
 import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
+import { extractColorFromImageUrl } from '@/lib/utils.server'
 import { Elysia } from 'elysia'
 
 const POP_ID = '0JQ5DAqbMKFAEu5QlAkwvU'
@@ -18,16 +19,16 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		const categories = await spotifyFetch('browse/categories?market=US')
 
 		const pop = await spotifyFetch(
-			`browse/categories/${POP_ID}/playlists?market=US`
+			`browse/categories/${POP_ID}/playlists?market=US`,
 		)
 		const chill = await spotifyFetch(
-			`browse/categories/${CHILL_ID}/playlists?market=US`
+			`browse/categories/${CHILL_ID}/playlists?market=US`,
 		)
 		const workout = await spotifyFetch(
-			`browse/categories/${WORKOUT_ID}/playlists?market=US`
+			`browse/categories/${WORKOUT_ID}/playlists?market=US`,
 		)
 		const focus = await spotifyFetch(
-			`browse/categories/${FOCUS_ID}/playlists?market=US`
+			`browse/categories/${FOCUS_ID}/playlists?market=US`,
 		)
 
 		const topHits = await spotifyFetch('playlists/37i9dQZF1DXcBWIGoYBM5M')
@@ -37,7 +38,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 				topHits.tracks.items
 					.map((x: { track: ITrack }) => x.track?.album)
 					.filter(Boolean)
-					.map((album: IAlbum) => [album.id, album])
+					.map((album: IAlbum) => [album.id, album]),
 			).values(),
 		]
 
@@ -45,7 +46,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 			...new Map(
 				topHits.tracks.items
 					.flatMap((x: { track: ITrack }) => x.track?.artists ?? [])
-					.map((a: IArtist) => [a.id, a])
+					.map((a: IArtist) => [a.id, a]),
 			).values(),
 		]
 
@@ -64,8 +65,16 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 
 	// New Releases
 	.get('/new-releases', async () => {
-		const data = await spotifyFetch('browse/new-releases?market=US')
-		return data.albums.items
+		const data = await spotifyFetch('browse/new-releases?market=GB&limit=8')
+		const imageColors = await Promise.all(
+			data.albums.items.map((item) =>
+				extractColorFromImageUrl(item.images?.[0].url),
+			),
+		)
+		return data.albums.items.map((item, index) => ({
+			...item,
+			color: imageColors[index],
+		}))
 	})
 
 	// Featured playlists
@@ -83,7 +92,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 	// Category playlists
 	.get('/category/:id/playlists', async ({ params }) => {
 		const data = await spotifyFetch(
-			`browse/categories/${params.id}/playlists?market=US`
+			`browse/categories/${params.id}/playlists?market=US`,
 		)
 		return data.playlists.items
 	})
@@ -114,7 +123,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 	})
 	.get('/artists/:id/albums', async ({ params }) => {
 		return await spotifyFetch(
-			`artists/${params.id}/albums?include_groups=album,single&limit=50&market=US`
+			`artists/${params.id}/albums?include_groups=album,single&limit=50&market=US`,
 		)
 	})
 	.get('/artists/:id/top-tracks', async ({ params }) => {
@@ -157,7 +166,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 				q,
 				type: 'track,artist,album,playlist',
 				limit: '10',
-			}).toString()}`
+			}).toString()}`,
 		)
 	})
 
