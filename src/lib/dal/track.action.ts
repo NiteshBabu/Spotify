@@ -33,6 +33,7 @@ export async function likeSong(trackId: string) {
 				.update(playlists)
 				.set({
 					trackCount: sql`${playlists.trackCount} + 1`,
+					updatedAt: new Date(),
 				})
 				.where(eq(playlists.id, likedPlaylist.id))
 		}
@@ -61,6 +62,7 @@ export async function unlikeSong(trackId: string) {
 				.update(playlists)
 				.set({
 					trackCount: sql`${playlists.trackCount} - 1`,
+					updatedAt: new Date(),
 				})
 				.where(eq(playlists.id, likedPlaylist.id))
 		}

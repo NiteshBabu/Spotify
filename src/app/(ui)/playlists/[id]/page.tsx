@@ -1,4 +1,5 @@
 import { DynamicSearch } from '@/components/DynamicSearch'
+import { SpotifyLoader } from '@/components/SpotifyLoader'
 import TracklistTable from '@/components/TracklistTable'
 import { ITrack } from '@/interfaces/track'
 import { getPlaylist } from '@/lib/dal/playlist.action'
@@ -6,17 +7,28 @@ import { getLikedSongs } from '@/lib/dal/track.action'
 import { LibraryRootItem, LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { spotifyFetch } from '@/lib/spotify.server'
 import { redirect } from 'next/navigation'
+import { Suspense } from 'react'
 import { PlaylistTopSection } from './components/PlaylistTopSection'
 
 interface PageProps {
 	params: { id: string }
-	searchParams: { liked: string }
+}
+export default async function Page({ params }: PageProps) {
+	const { id } = await params
+	return (
+		<Suspense
+			fallback={
+				<div className='grid place-content-center h-full'>
+					<SpotifyLoader />
+				</div>
+			}>
+			<PlaylistPage id={id} />
+		</Suspense>
+	)
 }
 
-export default async function PlaylistPage({ params }: PageProps) {
-	const { id } = await params
-	const playlist = await getPlaylist(id)
-
+async function PlaylistPage({ id }: { id: string }) {
+	let playlist = await getPlaylist(id)
 	if (!playlist) redirect('/')
 
 	const liked = await getLikedSongs()
@@ -27,10 +39,12 @@ export default async function PlaylistPage({ params }: PageProps) {
 		const trackIds = playlist.tracks.slice(0,100)?.map((t) => t.trackId).join(',')
 		if (trackIds) {
 			const { tracks: _tracks } = await spotifyFetch(`tracks?ids=${trackIds}`)
-			tracks = _tracks.map((t: ITrack) => ({
-				...t,
-				likedAt: likedMap.get(t.id),
-			}))
+			tracks = _tracks
+				.map((t: ITrack) => ({
+					...t,
+					likedAt: likedMap.get(t.id),
+				}))
+				.sort((x, y) => y.likedAt - x.likedAt)
 		}
 	} else {
 		tracks = playlist.tracks?.map((t: ITrack) => ({
@@ -39,17 +53,19 @@ export default async function PlaylistPage({ params }: PageProps) {
 		}))
 	}
 	return (
-		<div className='p-5 space-y-10'>
+		<div className='space-y-10 relative'>
 			<PlaylistTopSection playlistItem={{ ...playlist, tracks }} />
 			{!(playlist.source === 'external') && (
-				<div className='grid gap-3'>
+				<div className='grid gap-3 px-5'>
 					<h2 className='text-xl'>Let's find something for your playlist</h2>
 					{playlist && playlist.playlist && (
 						<DynamicSearch playlist={playlist.playlist as LibraryRootItem} />
 					)}
 				</div>
 			)}
-			<TracklistTable tracks={tracks} />
+			<div className='px-8'>
+				<TracklistTable tracks={tracks} />
+			</div>
 		</div>
 	)
 }

@@ -105,18 +105,17 @@ export function useFollowUnfollowPlaylist(
 			() =>
 				isFollowing ? unfollowPlaylist(playlist) : followPlaylist(playlist),
 			{
-				loading: 'Following playlist...',
+				loading: isFollowing
+					? 'Unfollowing Playlist...'
+					: 'Following playlist...',
 				success: (res) => {
 					if (!res || !res.ok) {
-						throw new Error('something went wrong')
+						throw new Error('Something went wrong')
 					}
-					queryClient.setQueryData<LibraryRootItem & { type: 'playlist' }[]>(
-						['spotify', 'playlists'],
-						(old = []) =>
-							isFollowing
-								? old.filter((item) => item.id !== playlist.id)
-								: [playlist, ...(old ?? [])]
-					)
+				
+					queryClient.invalidateQueries({
+						queryKey: ["spotify", "playlists"]
+					})
 					return isFollowing ? 'Playlist unfollowed.' : 'Playlist followed'
 				},
 				error: 'Something went wrong.',

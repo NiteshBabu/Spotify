@@ -1,3 +1,4 @@
+import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { LibraryArtistItem } from '@/lib/parseSpotifyItems'
 import { useLayoutStore } from '@/store/layout.store'
 import { useLibraryStore } from '@/store/library.store'
@@ -18,9 +19,9 @@ export default function ArtistNode({ node }: { node: LibraryArtistItem }) {
 	if (mode === 'compact') return <ArtistNodeCompact node={node} />
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'>
+			<div className='grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300'>
 				<div className='flex gap-3 items-center'>
-					<div className='relative w-12 h-12 rounded-full overflow-hidden grid place-content-center'>
+					<div className='relative w-12 h-12 rounded-full overflow-hidden grid place-content-center shrink-0'>
 						{node.image ? (
 							<img
 								src={node.image}
@@ -76,23 +77,23 @@ export function ArtistNodeGrid({ node }: { node: LibraryArtistItem }) {
 	const { mode } = useLibraryStore()
 	return (
 		<div
-			className='grid gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300 '
+			className='grid gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300 '
 			onClick={() => router.push(`/${node.type}s/${node.id}`)}>
-			<div className='relative rounded-full overflow-hidden grid place-content-center aspect-square'>
+			<div className='relative'>
 				{node.image ? (
 					<img
 						src={node.image}
 						alt={node.title}
-						className='rounded-full object-cover'
+						className='rounded-full aspect-square object-cover'
 					/>
 				) : (
 					<FileMusicIcon />
 				)}
-				<button
+				<SpotifyButton
+					buttonType='play'
 					onClick={() => setMusic(node)}
-					className='absolute inset-0 z-10 grid place-content-center bg-black/60 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
-					<PlayIcon className='fill-white stroke-none' />
-				</button>
+					className='absolute z-10 opacity-0 group-hover:opacity-100 right-1 bottom-1 translate-y-5 group-hover:translate-y-0 duration-300 scale-85 hover:scale-90'
+				/>
 			</div>
 
 			{mode === 'grid' && (
@@ -120,10 +121,12 @@ export function ArtistNodeCompact({ node }: { node: LibraryArtistItem }) {
 
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'>
+			<div className='grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-1.5 rounded group hover:bg-subtle cursor-pointer duration-300'>
 				<div className='flex gap-1 items-center truncate'>
-					<span className='font-medium text-white truncate'>{node.title}</span>
-					<span className='text-white opacity-60 text-xs truncate'>
+					<span className='font-medium text-white text-base leading-5 truncate'>
+						{node.title}
+					</span>
+					<span className='text-white opacity-60 text-sm truncate'>
 						- {node.subtitles?.[0].text}
 					</span>
 				</div>

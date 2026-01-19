@@ -51,12 +51,12 @@ export default function HorizontalScroller({
 				{children}
 
 				<div
-					className={`pointer-events-none absolute left-0 top-0 bottom-0 z-10 w-16 bg-linear-to-r from-black/50 to-transparent ${
+					className={`pointer-events-none absolute left-0 top-0 bottom-0 z-10 w-16 bg-linear-to-r from-background to-transparent ${
 						scrollStart ? 'hidden!' : ''
 					}`}
 				/>
 				<div
-					className={`pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-16 bg-linear-to-l from-black/50 to-transparent ${
+					className={`pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-16 bg-linear-to-l from-background to-transparent ${
 						scrollEnd ? 'hidden!' : ''
 					}`}
 				/>

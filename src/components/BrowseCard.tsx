@@ -1,7 +1,11 @@
 'use client'
 
-import { LibraryItemBase } from '@/lib/parseSpotifyItems'
+import PlaylistNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/PlaylistNodeContextMenu'
+import TrackNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/TrackNodeContextMenu'
+import { LibraryItemBase, LibraryRootItem } from '@/lib/parseSpotifyItems'
+import { cn } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
+import { useSearchHistory } from '@/store/searchHistory.store'
 import { MusicIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -10,60 +14,76 @@ import { SpotifyButton } from './ui/SpotifyButtons'
 export type BrowseCardProps = {
 	item: LibraryItemBase | null
 	isFetching?: boolean
+	updateSearchHistory?: boolean
 }
 
-export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
+export default function BrowseCard({
+	item,
+	isFetching,
+	updateSearchHistory,
+}: BrowseCardProps) {
 	const { setMusic } = useMusicPlayer()
+	const { push: pushSearchHistory } = useSearchHistory()
 	const router = useRouter()
 
 	if (isFetching || !item) return <Skeleton />
 
-	return (
+	const children = (
 		<div
 			className={`p-3 rounded-md hover:bg-elevated cursor-pointer transition group/browseCard`}
 			onClick={(e) => {
 				if (!item.href || (e.target as HTMLElement).closest('a, button')) return
+				updateSearchHistory && pushSearchHistory(item)
 				router.push(item.href)
 			}}>
-			<div className='relative w-full aspect-square'>
+			<div className='relative w-full aspect-square overflow-hidden rounded-md'>
 				{item.image ? (
 					<img
 						src={item.image}
 						alt={item.title}
-						className='object-cover rounded-md'
+						className={cn(
+							'object-cover',
+							item.type === 'artist' && 'rounded-full'
+						)}
 					/>
 				) : (
 					<div className='bg-accent h-full grid place-content-center rounded-md'>
 						<MusicIcon size={30} />
 					</div>
 				)}
-				<div className='opacity-0 group-hover/browseCard:opacity-100 transition  translate-y-2 group-hover:translate-y-0 duration-300 absolute right-1 bottom-1'>
-					<SpotifyButton
-						buttonType='play'
-						onClick={() => setMusic(item)}
-						title={`Play ${item.title}`}
-					/>
-				</div>
+				<SpotifyButton
+					buttonType='play'
+					onClick={() => setMusic(item)}
+					title={`Play ${item.title}`}
+					className='opacity-0 group-hover/browseCard:opacity-100 transition translate-y-5 group-hover:translate-y-0 duration-300 absolute right-2 bottom-2'
+				/>
 			</div>
 
 			<div className='mt-2'>
 				<Link
 					href={item.href ?? '#'}
-					className='font-medium text-sm text-white line-clamp-1'>
+					className={cn(
+						'text-md text-white line-clamp-2',
+						item.type === 'track' && 'line-clamp-1'
+					)}>
 					{item.title}
 				</Link>
-				<div className='text-md line-clamp-1'>
+				<div
+					className={cn(
+						'text-md line-clamp-2',
+						item.type === 'track' && 'line-clamp-1'
+					)}>
 					{item.subtitles &&
 						item.subtitles.map((s, index) =>
 							s.href ? (
 								<Link
 									key={index}
-									className="text-sm line-clamp-1 hover:underline inline after:content-[','] last:after:content-['']"
+									className="text-sm hover:underline inline after:content-[','] last:after:content-['']"
 									href={s.href ?? '#'}>
 									{s.text}
 								</Link>
 							) : (
-								<span className='opacity-60' key={index}>
+								<span className='opacity-60 text-sm' key={index}>
 									{s.text}
 								</span>
 							)
@@ -72,6 +92,22 @@ export default function BrowseCard({ item, isFetching }: BrowseCardProps) {
 			</div>
 		</div>
 	)
+
+	if (item.type === 'playlist')
+		return (
+			<PlaylistNodeContextMenu
+				item={item as LibraryRootItem & { type: 'playlist' }}>
+				{children}
+			</PlaylistNodeContextMenu>
+		)
+	if (item.type === 'track')
+		return (
+			<TrackNodeContextMenu item={item as LibraryRootItem & { type: 'track' }}>
+				{children}
+			</TrackNodeContextMenu>
+		)
+
+	return children
 }
 
 const Skeleton = () => {

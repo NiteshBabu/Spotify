@@ -61,13 +61,24 @@ export function useArtist(
 	return useQuery({
 		queryKey: ['spotify', 'artist', id],
 		enabled: !!id,
-		queryFn: () => spotifyClientFetch(`/artists/${id}`),
-		select: (artist) => ({
-			...artist,
-			followedAt: followMap.get(artist.id),
-		}),
+		queryFn: async () => {
+			const [artist, overview] = await Promise.all([
+				spotifyClientFetch<IArtist>(`/artists/${id}`),
+				spotifyClientFetch<any>(`/artist-overview?id=${id}`, true),
+			])
+
+			return {
+				...artist,
+				profile: overview.data.artist.profile,
+				stats: overview.data.artist.stats,
+				imageContent: overview.data.artist.visuals,
+				relatedContent: overview.data.artist.relatedContent,
+				followedAt: followMap.get(artist.id),
+			}
+		},
 	})
 }
+
 export function useFollowedArtists() {
 	const { isSignedIn, isLoaded } = useUser()
 

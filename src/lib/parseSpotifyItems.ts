@@ -37,6 +37,7 @@ export interface LibraryRootItem extends LibraryBase {
 	trackCount: number
 	source: string
 	createdAt?: Date
+	updatedAt?: Date
 }
 
 export type LibraryItemBase =
@@ -85,6 +86,7 @@ export function parseSpotifyItem(
 				source: item.source ?? 'external',
 				isPinned: item.isPinned ?? false,
 				createdAt: item.createdAt,
+				updatedAt: item.updatedAt,
 				subtitles: [
 					{
 						text: `Playlist • ${
