@@ -33,14 +33,16 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 		if (libraryMode === 'expanded') {
 			libraryRef.current?.resize(100)
 			contentRef.current?.collapse()
+			playerRef.current?.collapse()
 		} else {
 			libraryRef.current?.resize(25)
-			contentRef.current?.resize(75)
+			contentRef.current?.resize(65)
+			playerRef.current?.resize(25)
 		}
 	}, [libraryMode])
 
 	useEffect(() => {
-		if (music || !isPlayerCollapsed) {
+		if (!isPlayerCollapsed) {
 			playerRef.current?.expand()
 			expandPlayer()
 		} else {
@@ -80,8 +82,10 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 					<Panel
 						ref={playerRef}
 						collapsible
-						maxSize={20}
 						collapsedSize={3}
+						defaultSize={20}
+						maxSize={20}
+						minSize={3}
 						onCollapse={collapsePlayer}
 						onExpand={expandPlayer}
 						className={`${
