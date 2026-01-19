@@ -22,6 +22,12 @@ export interface LibraryCategoryItem extends LibraryBase {
 export interface LibraryAlbumItem extends LibraryBase {
 	type: 'album'
 	titleHref: string
+	color: {
+		r: string
+		g: string
+		b: string
+		hex: string
+	}
 }
 export interface LibraryArtistItem extends LibraryBase {
 	type: 'artist'
@@ -37,6 +43,7 @@ export interface LibraryRootItem extends LibraryBase {
 	trackCount: number
 	source: string
 	createdAt?: Date
+	updatedAt?: Date
 }
 
 export type LibraryItemBase =
@@ -48,7 +55,7 @@ export type LibraryItemBase =
 
 export function parseSpotifyItem(
 	item: any,
-	type?: string
+	type?: string,
 ): LibraryItemBase | null {
 	if (!item || Object.keys(item).length === 0) return null
 	const detectedType =
@@ -61,6 +68,7 @@ export function parseSpotifyItem(
 				type: 'album',
 				href: `/albums/${item.id}`,
 				image: item.images?.[0]?.url ?? undefined,
+				color: item.color,
 				title: item.name,
 				titleHref: `/albums/${item.id}`,
 				subtitles:
@@ -85,10 +93,11 @@ export function parseSpotifyItem(
 				source: item.source ?? 'external',
 				isPinned: item.isPinned ?? false,
 				createdAt: item.createdAt,
+				updatedAt: item.updatedAt,
 				subtitles: [
 					{
 						text: `Playlist • ${
-							item.trackCount ?? item.tracks.total > 1
+							(item.trackCount ?? item.tracks.total > 1)
 								? `${item.trackCount ?? item.tracks.total} songs`
 								: `${item.trackCount ?? item.tracks.total} song`
 						}`,

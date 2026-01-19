@@ -1,39 +1,38 @@
-'use client'
-
 import BrowseCard from '@/components/BrowseCard'
-import SkeletonWrapper from '@/components/SkeletonWrapper'
+import HorizontalScroller from '@/components/HorizontalScroller'
 import TracklistTable from '@/components/TracklistTable'
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
-
-import HorizontalScroller from '@/components/HorizontalScroller'
-import { artistsMutation } from '@/hooks/mutations'
-import { artistsQuery } from '@/hooks/queries'
-import { useFollowedArtists } from '@/hooks/queries/artists'
 import { IAlbum } from '@/interfaces/albums'
+import { IArtist } from '@/interfaces/artist'
+import { IPagination } from '@/interfaces/pagination'
+import { ITrack } from '@/interfaces/track'
+import { getFollowedArtists } from '@/lib/dal/artist.action'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
+import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import { cn } from '@/lib/utils'
-import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
-import { useParams } from 'next/navigation'
-import { useMemo, useState } from 'react'
-import ArtistOverviewPanel from './components/ArtistOverviewPanel'
+import Link from 'next/link'
 
-export default function ArtistPage() {
-	const params = useParams()
-	const id = params.id as string
+export default async function ArtistPage({ params }) {
+	const { id } = await params
+	const [artist, topTracks, albums, extras, followedArtists] =
+		await Promise.all([
+			spotifyFetch<IArtist>(`/artists/${id}`),
+			spotifyFetch<{ tracks: ITrack[] }>(`/artists/${id}/top-tracks`),
+			spotifyFetch<IPagination<IAlbum>>(`/artists/${id}/albums`),
+			spotifyExternalFetch(`artist_overview?id=${id}`),
+			getFollowedArtists(),
+		])
 
-	const { data: artist, isPending: artistIsPending } =
-		artistsQuery.useArtist(id)
-	const { data: topTracks, isPending: topTracksIsPending } =
-		artistsQuery.useTopTracksByArtist(id)
-	const { data: albums, isPending: albumsIsFetching } =
-		artistsQuery.useAlbumsByArtist(id)
+	const followedArtistsSet = new Set(
+		followedArtists?.map((item) => item.artistId),
+	)
+	const isFollowing = !!(artist?.id && followedArtistsSet.has(artist.id))
 
-	const { data: followedArtists, isFetching: followedArtistsIsFetching } =
-		useFollowedArtists()
-	const isFollowing = !!(artist?.id && followedArtists?.includes(artist.id))
-
-	const artistId = artist?.id
-	const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(artistId)
+	console.log(extras.data.artist.relatedContent)
+	// const artistId = artist?.id
+	// const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(
+	// 	artistId!,
+	// )
 
 	return (
 		<>
@@ -46,53 +45,31 @@ export default function ArtistPage() {
 				<div className='absolute bottom-0 left-0 right-0 h-50 bg-linear-to-b from-transparent to-background'></div>
 
 				<section className='relative z-10 h-full flex px-5 py-10 gap-5 items-end'>
-					<SkeletonWrapper
-						isFetching={artistIsPending}
-						className='rounded-full'>
-						<img
-							src={artist?.images?.[0]?.url}
-							alt={artist?.name}
-							className='w-60 h-60 object-cover rounded-full shadow-2xl'
-						/>
-					</SkeletonWrapper>
+					<img
+						src={artist?.images?.[0]?.url}
+						alt={artist?.name}
+						className='w-60 h-60 object-cover rounded-full shadow-2xl'
+					/>
 
 					<div className='flex flex-col gap-4'>
-						<SkeletonWrapper
-							isFetching={artistIsPending}
-							className='w-[60ch] h-20'>
-							<h1 className='text-8xl font-bold tracking-tight font-secondary'>
-								{artist?.name}
-							</h1>
-						</SkeletonWrapper>
+						<h1 className='text-8xl font-bold tracking-tight font-secondary'>
+							{artist?.name}
+						</h1>
 
-						<SkeletonWrapper
-							isFetching={artistIsPending}
-							className='w-[30ch] h-5 mt-4'>
-							<p className='text-neutral-300 mt-4'>
-								<span className='font-bold'>
-									{artist?.followers.total.toLocaleString()}
-								</span>{' '}
-								followers{' '}
-								{artist?.genres?.length! > 0 && (
-									<> • {artist?.genres?.join(', ')}</>
-								)}
-							</p>
-						</SkeletonWrapper>
-						<SkeletonWrapper
-							isFetching={followedArtistsIsFetching}
-							className='rounded-full w-[10ch]'>
-							<SpotifyButton
-								className={cn(isFollowing && 'bg-spotify')}
-								buttonType='outline'
-								onClick={() =>
-									followUnfollowToggle.mutate(
-										isFollowing ? 'unfollow' : 'follow'
-									)
-								}
-								disabled={followUnfollowToggle.isPending}>
-								{isFollowing ? 'Following' : 'Follow'}
-							</SpotifyButton>
-						</SkeletonWrapper>
+						<p className='text-neutral-300 mt-4'>
+							<span className='font-bold'>
+								{artist?.followers.total.toLocaleString()}
+							</span>{' '}
+							followers{' '}
+							{artist?.genres?.length! > 0 && (
+								<> • {artist?.genres?.join(', ')}</>
+							)}
+						</p>
+						<SpotifyButton
+							className={cn(isFollowing && 'bg-spotify')}
+							buttonType='outline'>
+							{isFollowing ? 'Following' : 'Follow'}
+						</SpotifyButton>
 					</div>
 				</section>
 			</div>
@@ -106,10 +83,7 @@ export default function ArtistPage() {
 				<div className='z-10 relative'>
 					<h2 className='text-2xl font-bold mb-4'>Popular</h2>
 
-					<TracklistTable
-						tracks={topTracks?.tracks}
-						isFetching={topTracksIsPending}
-					/>
+					<TracklistTable tracks={topTracks?.tracks} />
 				</div>
 			</section>
 
@@ -128,81 +102,161 @@ export default function ArtistPage() {
 				</HorizontalScroller>
 			</section>
 
-			<section className='px-8 mt-12 mb-16'>
-				<h2 className='text-2xl font-bold mb-4'>Gallery</h2>
-				<ArtistGallery
-					images={albums?.items.map((item) => item.images[0] as any) || []}
-				/>
-			</section>
-			<section className='px-8 mt-12 mb-16'>
-				<ArtistOverviewPanel artist={artist} />
-			</section>
-		</>
-	)
-}
+			{/* {artist && (
+				<section className='px-8 mt-12 mb-16'>
+					<Dialog>
+						<DialogTrigger>
+							<ArtistOverviewPanel artist={artist} />
+						</DialogTrigger>
+						<ArtistAboutModalContent artist={artist} />
+					</Dialog>
+				</section>
+			)} */}
 
-export function ArtistGallery({ images }: { images: any[] }) {
-	const [open, setOpen] = useState(false)
-	const [active, setActive] = useState(0)
+			{extras && (
+				<>
+					<section className='px-8 mt-12'>
+						<h2 className='text-2xl font-bold mb-4'>
+							Featuring {artist?.name}
+						</h2>
+						<HorizontalScroller>
+							{extras.data.artist.relatedContent.featuring?.items.map(
+								(playlist) => (
+									<BrowseCard
+										key={playlist.id}
+										item={{
+											...parseSpotifyItem({
+												...playlist,
+												type: 'playlist',
+												trackCount: 0,
+												image: playlist.images.items?.[0].sources[0].url,
+											})!,
+											subtitles: [{ text: playlist.description }],
+										}}
+									/>
+								),
+							)}
+						</HorizontalScroller>
+					</section>
 
-	function openModal(i: number) {
-		setActive(i)
-		setOpen(true)
-	}
-	const shuffledImage = useMemo(
-		() => [...images].sort(() => Math.random() - 0.5),
-		[images]
-	)
-	return (
-		<>
-			<HorizontalScroller>
-				{shuffledImage.map((img, indx) => (
-					<div
-						key={indx}
-						className='relative w-full aspect-square cursor-pointer group px-2'
-						onClick={() => openModal(indx)}>
-						<img
-							src={img.url}
-							alt="Singer's Image"
-							className='object-cover rounded-lg group-hover:opacity-80 transition fill'
+					<section className='px-8 mt-12'>
+						<h2 className='text-2xl font-bold mb-4'>Discovered on</h2>
+						<HorizontalScroller>
+							{extras.data.artist.relatedContent.discoveredOn?.items.map(
+								(playlist) => (
+									<BrowseCard
+										key={playlist.id}
+										item={{
+											...parseSpotifyItem({
+												...playlist,
+												type: 'playlist',
+												trackCount: 0,
+												image: playlist.images.items?.[0].sources[0].url,
+											})!,
+											subtitles: [{ text: playlist.description }],
+										}}
+									/>
+								),
+							)}
+						</HorizontalScroller>
+					</section>
+
+					<section className='px-8 mt-12'>
+						<h2 className='text-2xl font-bold mb-4'>Fans also like</h2>
+						<HorizontalScroller>
+							{extras.data.artist.relatedContent.relatedArtists.items.map(
+								(artist) => (
+									<Link
+										href={`/artists/${artist.id}`}
+										className='cursor-pointer'
+										key={artist.id}>
+										<div className='grid gap-1 hover:bg-elevated rounded p-2 place-content-center'>
+											<img
+												src={artist.visuals?.avatarImage.sources?.[0]?.url}
+												className='w-44 h-44 rounded-full'
+											/>
+											<p className='font-semibold'>{artist.profile.name}</p>
+											<p className='text-sm font-semibold opacity-60'>Artist</p>
+										</div>
+									</Link>
+								),
+							)}
+						</HorizontalScroller>
+					</section>
+
+					{/* <section className='px-8 mt-12 mb-16'>
+						<h2 className='text-2xl font-bold mb-4'>Gallery</h2>
+						<ArtistGallery
+							images={
+								extras.data.artist.visuals.gallery.items.map(
+									(item) => item.sources?.[0] as any,
+								) || []
+							}
 						/>
-					</div>
-				))}
-			</HorizontalScroller>
-
-			{open && (
-				<div
-					className='fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center'
-					onClick={() => setOpen(false)}>
-					<div className='relative w-[70vw] h-[70vh] '>
-						<img
-							src={images[active].url}
-							alt='Singer'
-							className='object-contain rounded-lg m-auto'
-						/>
-					</div>
-
-					<button
-						onClick={(e) => {
-							e.stopPropagation()
-							setActive((active - 1 + images.length) % images.length)
-						}}
-						className='group absolute left-10 text-4xl text-white hover:scale-110 duration-300 bg-elevated rounded-full p-2 cursor-pointer'>
-						<ArrowLeftIcon className='group-hover:stroke-spotify' />
-					</button>
-
-					<button
-						onClick={(e) => {
-							e.stopPropagation()
-							setActive((active + 1) % images.length)
-						}}
-						className='group absolute right-10 text-4xl text-white hover:scale-110 duration-300 bg-elevated rounded-full p-2 cursor-pointer'>
-						<ArrowRightIcon className='group-hover:stroke-spotify' />
-					</button>
-				</div>
+					</section> */}
+				</>
 			)}
 		</>
 	)
 }
 
-// export const runtime = 'edge'
+// export function ArtistGallery({ images }: { images: any[] }) {
+// 	const [open, setOpen] = useState(false)
+// 	const [active, setActive] = useState(0)
+
+// 	function openModal(i: number) {
+// 		setActive(i)
+// 		setOpen(true)
+// 	}
+
+// 	return (
+// 		<>
+// 			<HorizontalScroller>
+// 				{images.map((img, indx) => (
+// 					<div
+// 						key={indx}
+// 						className='relative w-full aspect-square cursor-pointer group px-2'
+// 						onClick={() => openModal(indx)}>
+// 						<img
+// 							src={img.url}
+// 							alt="Singer's Image"
+// 							className='object-cover group-hover:opacity-80 transition fill w-full aspect-square rounded'
+// 						/>
+// 					</div>
+// 				))}
+// 			</HorizontalScroller>
+
+// 			{open && (
+// 				<div
+// 					className='fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center'
+// 					onClick={() => setOpen(false)}>
+// 					<div className='relative'>
+// 						<img
+// 							src={images[active].url}
+// 							alt='Singer'
+// 							className='object-contain m-auto'
+// 						/>
+// 					</div>
+
+// 					<button
+// 						onClick={(e) => {
+// 							e.stopPropagation()
+// 							setActive((active - 1 + images.length) % images.length)
+// 						}}
+// 						className='group absolute left-10 text-4xl text-white hover:scale-110 duration-300 bg-elevated rounded-full p-2 cursor-pointer'>
+// 						<ArrowLeftIcon className='group-hover:stroke-spotify' />
+// 					</button>
+
+// 					<button
+// 						onClick={(e) => {
+// 							e.stopPropagation()
+// 							setActive((active + 1) % images.length)
+// 						}}
+// 						className='group absolute right-10 text-4xl text-white hover:scale-110 duration-300 bg-elevated rounded-full p-2 cursor-pointer'>
+// 						<ArrowRightIcon className='group-hover:stroke-spotify' />
+// 					</button>
+// 				</div>
+// 			)}
+// 		</>
+// 	)
+// }

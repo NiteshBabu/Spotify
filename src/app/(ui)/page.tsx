@@ -6,7 +6,7 @@ import YourPlaylists from './components/YourPlaylists'
 
 export default async function Home() {
 	return (
-		<div className='space-y-10 p-5'>
+		<div className='space-y-10 p-5 pt-8'>
 			<Featured />
 			<RecentlyPlayed />
 			<YourPlaylists />

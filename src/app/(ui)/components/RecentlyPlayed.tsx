@@ -5,7 +5,6 @@ import HorizontalScroller from '@/components/HorizontalScroller'
 import { tracksQuery } from '@/hooks/queries'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { useUser } from '@clerk/nextjs'
-import TrackNodeContextMenu from './Library/components/NodeContextMenus/TrackNodeContextMenu'
 
 export interface RecentlyPlayed {
 	trackSnapshot: LibraryItemBase & { type: 'track' }
@@ -27,19 +26,20 @@ function RecentlyPlayed() {
 		? tracks.map((t) => ({ ...t, type: 'node' } as const))
 		: []
 
+	if (!isPending && items.length === 0) return null
+
 	return (
 		<div>
-			<h2 className='text-2xl font-bold mb-2'>Recently Played</h2>
+			{!isPending && (
+				<h2 className='text-2xl font-bold mb-2'>Recently Played</h2>
+			)}
+
 			<HorizontalScroller>
 				{items.map((item, index) =>
-					item?.type === 'skeleton' ? (
-						<BrowseCard item={null} key={`skeleton-${index}`} />
+					item.type === 'skeleton' ? (
+						<BrowseCard key={`skeleton-${index}`} item={null} />
 					) : (
-						<TrackNodeContextMenu
-							item={item.trackSnapshot}
-							key={item?.trackSnapshot.id}>
-							<BrowseCard item={item?.trackSnapshot} isFetching={isPending} />
-						</TrackNodeContextMenu>
+						<BrowseCard item={item.trackSnapshot} isFetching={isPending} />
 					)
 				)}
 			</HorizontalScroller>

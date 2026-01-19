@@ -6,9 +6,11 @@ import { db } from '@/lib/db'
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { requireUser } from '../auth/requiredUser'
 import { LibraryItemBase, parseSpotifyItem } from '../parseSpotifyItems'
-import { spotifyFetch } from '../spotify.server'
+import { spotifyExternalFetch, spotifyFetch } from '../spotify.server'
+import { tryFetch } from '../utils'
 import { getUser } from './user.action'
 
 export async function getLikedPlaylist() {
@@ -93,7 +95,17 @@ export async function getPlaylist(playlistId: string) {
 		.where(and(eq(playlists.id, playlistId)))
 
 	if (!playlist || playlist.source === 'external') {
-		const externalPlaylist = await spotifyFetch(`playlists/${playlistId}`)
+		let externalPlaylist
+		try {
+			externalPlaylist = await tryFetch(
+				() => spotifyFetch(`playlists/${playlistId}`),
+				() => spotifyExternalFetch(`playlist?id=${playlistId}`)
+			)
+		} catch (e) {
+			console.warn(e)
+			return redirect('/errors?msg="external-api-rate-limit-exceeded"')
+		}
+
 		return {
 			playlist: parseSpotifyItem(externalPlaylist),
 			tracks: externalPlaylist.tracks?.items.map(
@@ -155,6 +167,7 @@ export async function addToPlaylist(
 				.update(playlists)
 				.set({
 					trackCount: sql`${playlists.trackCount} + 1`,
+					updatedAt: new Date(),
 				})
 				.where(eq(playlists.id, playlist.id))
 		}
@@ -195,6 +208,7 @@ export async function removeFromPlaylist(playlistId: string, track: ITrack) {
 				.update(playlists)
 				.set({
 					trackCount: sql`${playlists.trackCount} - 1`,
+					updatedAt: new Date(),
 				})
 				.where(eq(playlists.id, playlist.id))
 		}
@@ -248,9 +262,10 @@ export async function unfollowPlaylist<
 	if (!userId) return
 
 	try {
-		const res = await db
+		await db
 			.delete(playlists)
 			.where(and(eq(playlists.userId, userId), eq(playlists.id, playlist.id)))
+		unpinPlaylist(playlist.id)
 		return {
 			ok: true,
 		}

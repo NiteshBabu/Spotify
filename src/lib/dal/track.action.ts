@@ -29,6 +29,7 @@ export async function likeSong(trackId: string) {
 				.update(playlists)
 				.set({
 					trackCount: sql`${playlists.trackCount} + 1`,
+					updatedAt: new Date(),
 				})
 				.where(eq(playlists.id, likedPlaylist.id))
 		}
@@ -47,8 +48,8 @@ export async function unlikeSong(trackId: string) {
 			.where(
 				and(
 					eq(playlistTracks.playlistId, likedPlaylist.id),
-					eq(playlistTracks.trackId, trackId)
-				)
+					eq(playlistTracks.trackId, trackId),
+				),
 			)
 			.returning({ id: playlistTracks.trackId })
 
@@ -57,6 +58,7 @@ export async function unlikeSong(trackId: string) {
 				.update(playlists)
 				.set({
 					trackCount: sql`${playlists.trackCount} - 1`,
+					updatedAt: new Date(),
 				})
 				.where(eq(playlists.id, likedPlaylist.id))
 		}
@@ -80,8 +82,8 @@ export async function getLikedSong(trackId: string) {
 				eq(playlists.userId, userId),
 				eq(playlists.isLiked, 1),
 				eq(playlistTracks.playlistId, playlists.id),
-				eq(playlistTracks.trackId, trackId)
-			)
+				eq(playlistTracks.trackId, trackId),
+			),
 		)
 		.limit(1)
 
@@ -104,7 +106,7 @@ export async function getLikedSongs() {
 }
 
 export async function logRecentlyPlayed(
-	track: LibraryItemBase & { type: 'track' }
+	track: LibraryItemBase & { type: 'track' },
 ) {
 	try {
 		const userId = await requireUser()
@@ -135,4 +137,5 @@ export async function getRecentlyPlayed() {
 		.from(recentlyPlayed)
 		.where(eq(recentlyPlayed.userId, userId))
 		.orderBy(desc(recentlyPlayed.playedAt))
+		.limit(50)
 }

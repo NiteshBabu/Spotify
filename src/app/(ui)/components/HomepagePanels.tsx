@@ -33,14 +33,16 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 		if (libraryMode === 'expanded') {
 			libraryRef.current?.resize(100)
 			contentRef.current?.collapse()
+			playerRef.current?.collapse()
 		} else {
 			libraryRef.current?.resize(25)
-			contentRef.current?.resize(75)
+			contentRef.current?.resize(65)
+			playerRef.current?.resize(25)
 		}
 	}, [libraryMode])
 
 	useEffect(() => {
-		if (music || !isPlayerCollapsed) {
+		if (!isPlayerCollapsed) {
 			playerRef.current?.expand()
 			expandPlayer()
 		} else {
@@ -70,7 +72,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 					{libraryMode === 'normal' && <PanelResizeHandle />}
 
 					<Panel ref={contentRef} defaultSize={75} minSize={0}>
-						<div className='overflow-y-auto pb-52 bg-background mx-2 h-screen rounded-md'>
+						<div className='overflow-y-auto pb-52 bg-background mx-2 h-screen rounded-md relative'>
 							{children}
 						</div>
 					</Panel>
@@ -80,20 +82,32 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 					<Panel
 						ref={playerRef}
 						collapsible
-						maxSize={20}
 						collapsedSize={3}
+						defaultSize={20}
+						maxSize={20}
+						minSize={3}
 						onCollapse={collapsePlayer}
 						onExpand={expandPlayer}
 						className={`${
 							isPlayerCollapsed ? 'hover:-translate-x-1 translate-x-1' : ''
-						} bg-background rounded-xl relative duration-300 group overflow-hidden`}>
+						} bg-background rounded-md relative duration-300 group overflow-hidden`}>
 						<Player />
 					</Panel>
 				</PanelGroup>
 			</Panel>
 
-			<Panel defaultSize={15}>
-				<Player />
+			<Panel defaultSize={16}>
+				<iframe
+					className='w-full h-[80px] rounded-none'
+					data-testid='embed-iframe'
+					src={`https://open.spotify.com/embed/track/${music?.id}?theme=0`}
+					frameBorder='0'
+					allowFullScreen={true}
+					style={{
+						borderRadius: 0,
+					}}
+					allow='autoplay;clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+					loading='lazy'></iframe>
 			</Panel>
 		</PanelGroup>
 	)

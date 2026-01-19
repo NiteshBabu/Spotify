@@ -54,7 +54,7 @@ export default function TrackNodeContextMenu({
 	dropdown,
 }: {
 	children: ReactNode
-	item: ITrack | (LibraryItemBase & { type: 'track' })
+	item: ITrack & (LibraryItemBase & { type: 'track' })
 	dropdown?: boolean
 }) {
 	const pathname = usePathname()
@@ -135,7 +135,9 @@ export default function TrackNodeContextMenu({
 	if (dropdown) {
 		return (
 			<DropdownMenu>
-				<DropdownMenuTrigger>{children}</DropdownMenuTrigger>
+				<DropdownMenuTrigger title={`More options for ${item.name ?? item.title ?? 'song'}`}>
+					{children}
+				</DropdownMenuTrigger>
 				<DropdownMenuContent className='w-52 bg-subtle' align='end'>
 					{menuItems.map((item, index) => {
 						if (item?.type === 'separator')

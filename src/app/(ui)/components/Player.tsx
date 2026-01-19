@@ -36,15 +36,13 @@ export default function Player() {
 			</button>
 			<div
 				className={`h-full flex flex-col min-h-full justify-between duration-300 bg-cover bg-center bg-no-repeat relative isolate  ${
-					isPlayerCollapsed ? 'opacity-0 group-hover:opacity-50' : 'opacity-100'
+					isPlayerCollapsed ? 'opacity-0 group-hover:opacity-60' : 'opacity-100'
 				}`}>
-				{music && (
-					<img
-						src={music.image}
-						alt=''
-						className='absolute -z-10 w-full h-full  duration-300 object-cover'
-					/>
-				)}
+				<img
+					src={music?.image}
+					alt=''
+					className='absolute -z-10 w-full h-full duration-300 object-cover'
+				/>
 				<div className='absolute inset-0 bg-linear-to-b from-black/60 to-transparent transition-opacity duration-300 group-hover:opacity-60 z-0' />
 
 				<div className='flex items-center px-3 py-4 -translate-x-5 group-hover:translate-x-0 duration-300 group-hover:gap-2 z-10 relative'>
@@ -109,7 +107,7 @@ const NowPlaying = ({
 	const isLiked = likedSongs?.some((l) => l.trackId === music?.id)
 
 	return (
-		<div className='px-3 relative z-10 overflow-scroll'>
+		<div className='px-3 relative z-10 min-w-[350px]'>
 			<div className='flex justify-between items-center mb-4 leading-tight'>
 				<div className='grid'>
 					<SpotifyMarquee>
@@ -137,6 +135,7 @@ const NowPlaying = ({
 				</div>
 				<div className='flex gap-4 items-center min-h-full'>
 					<button
+					title='Copy link to Song'
 						onClick={() => {
 							window.navigator.clipboard.writeText(
 								music?.href ?? window.location.toString()
@@ -157,7 +156,7 @@ const NowPlaying = ({
 const SpotifyPlayer = ({ id }: { id: string }) => {
 	return (
 		<iframe
-			className='h-90 w-[99%]'
+			className='h-90 w-[99%] overflow-clip'
 			data-testid='embed-iframe'
 			src={`https://open.spotify.com/embed/track/${id}`}
 			frameBorder='0'
