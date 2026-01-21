@@ -1,42 +1,40 @@
 import BrowseCard from '@/components/BrowseCard'
 import HorizontalScroller from '@/components/HorizontalScroller'
+import { SpotifyLoader } from '@/components/SpotifyLoader'
 import TracklistTable from '@/components/TracklistTable'
-import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { IPagination } from '@/interfaces/pagination'
 import { ITrack } from '@/interfaces/track'
-import { getFollowedArtists } from '@/lib/dal/artist.action'
+import {
+	getFollowedArtists
+} from '@/lib/dal/artist.action'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
-import { cn } from '@/lib/utils'
 import Link from 'next/link'
+import { Suspense } from 'react'
+import { ArtistFollowUnfollow } from './components/ArtistFollowUnfollow'
 
-export default async function ArtistPage({ params }) {
+export default async function Page({ params }) {
 	const { id } = await params
-	const [artist, topTracks, albums, extras, followedArtists] =
-		await Promise.all([
-			spotifyFetch<IArtist>(`/artists/${id}`),
-			spotifyFetch<{ tracks: ITrack[] }>(`/artists/${id}/top-tracks`),
-			spotifyFetch<IPagination<IAlbum>>(`/artists/${id}/albums`),
-			spotifyExternalFetch(`artist_overview?id=${id}`),
-			getFollowedArtists(),
-		])
 
+	const [artist, followedArtists, topTracks] = await Promise.all([
+		spotifyFetch<IArtist>(`/artists/${id}`),
+		getFollowedArtists(),
+		spotifyFetch<{ tracks: ITrack[] }>(`/artists/${id}/top-tracks`),
+	])
 	const followedArtistsSet = new Set(
 		followedArtists?.map((item) => item.artistId),
 	)
 	const isFollowing = !!(artist?.id && followedArtistsSet.has(artist.id))
 
-	console.log(extras.data.artist.relatedContent)
 	// const artistId = artist?.id
 	// const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(
 	// 	artistId!,
 	// )
-
 	return (
 		<>
-			<div className='relative w-full overflow-hidden h-[30rem]'>
+			<div className='relative w-full overflow-hidden h-[28rem]'>
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-60'
 					style={{
@@ -55,7 +53,6 @@ export default async function ArtistPage({ params }) {
 						<h1 className='text-8xl font-bold tracking-tight font-secondary'>
 							{artist?.name}
 						</h1>
-
 						<p className='text-neutral-300 mt-4'>
 							<span className='font-bold'>
 								{artist?.followers.total.toLocaleString()}
@@ -65,15 +62,10 @@ export default async function ArtistPage({ params }) {
 								<> • {artist?.genres?.join(', ')}</>
 							)}
 						</p>
-						<SpotifyButton
-							className={cn(isFollowing && 'bg-spotify')}
-							buttonType='outline'>
-							{isFollowing ? 'Following' : 'Follow'}
-						</SpotifyButton>
+						<ArtistFollowUnfollow artist={artist} />
 					</div>
 				</section>
 			</div>
-
 			<section className='relative p-8'>
 				<div
 					className='absolute inset-0 bg-cover bg-top brightness-[.4] blur-[159px] z-0 h-[10rem]'
@@ -86,7 +78,27 @@ export default async function ArtistPage({ params }) {
 					<TracklistTable tracks={topTracks?.tracks} />
 				</div>
 			</section>
+			<Suspense
+				fallback={
+					<div className='grid place-content-center h-full'>
+						<SpotifyLoader />
+					</div>
+				}>
+				<ArtistPage id={id} />
+			</Suspense>
+		</>
+	)
+}
 
+export async function ArtistPage({ id }) {
+	const [artist, albums, extras] = await Promise.all([
+		spotifyFetch<IArtist>(`/artists/${id}`),
+		spotifyFetch<IPagination<IAlbum>>(`/artists/${id}/albums`),
+		spotifyExternalFetch(`artist_overview?id=${id}`),
+	])
+
+	return (
+		<>
 			<section className='px-8 mt-12'>
 				<h2 className='text-2xl font-bold mb-4'>Discography</h2>
 				<HorizontalScroller>

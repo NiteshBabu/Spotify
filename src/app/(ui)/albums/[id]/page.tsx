@@ -33,7 +33,7 @@ export default function AlbumPage() {
 
 	return (
 		<>
-			<div className='relative w-full overflow-hidden h-[30rem]'>
+			<div className='relative w-full overflow-hidden h-[20rem]'>
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-50'
 					style={{

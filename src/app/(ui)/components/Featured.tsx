@@ -67,7 +67,7 @@ function Featured() {
 						))
 					: Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} />)}
 			</div>
-			<div className='pointer-events-none absolute inset-0 h-52 bg-linear-to-b from-(--bg-color)/60 to-transparent transition-colors duration-700' />
+			<div className='pointer-events-none absolute inset-0 h-1/3 bg-linear-to-b from-(--bg-color)/60 to-transparent transition-colors duration-700' />
 		</section>
 	)
 }

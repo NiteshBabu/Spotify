@@ -45,6 +45,14 @@ export async function extractPrimaryColor(
 }
 
 export async function extractColorFromImageUrl(url: string) {
+	if (!url)
+		return {
+			r: 0,
+			g: 0,
+			b: 0,
+			hex: '#00000000',
+		}
+		
 	const res = await fetch(url)
 
 	if (!res.ok) {

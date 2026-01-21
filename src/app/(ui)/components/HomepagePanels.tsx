@@ -49,7 +49,14 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 			playerRef.current?.collapse()
 			collapsePlayer()
 		}
-	}, [music, isPlayerCollapsed])
+	}, [isPlayerCollapsed])
+
+	useEffect(() => {
+		if (music) {
+			playerRef.current?.expand()
+			expandPlayer()
+		}
+	}, [music])
 
 	if (!isMounted) return <div className='h-screen w-full' />
 
