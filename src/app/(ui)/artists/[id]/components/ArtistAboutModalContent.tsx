@@ -1,9 +1,14 @@
 import { DialogContent } from '@/components/ui/dialog'
 import { DialogTitle } from '@radix-ui/react-dialog'
+import { IArtistExternal } from '../page'
 import { ArtistBio } from './ArtistBio'
 import { ArtistStats } from './ArtistStats'
 
-export function ArtistAboutModalContent({ artist }) {
+export function ArtistAboutModalContent({
+	artist,
+}: {
+	artist: IArtistExternal
+}) {
 	return (
 		<DialogContent className='min-w-3xl p-0 border-none overflow-hidden rounded'>
 			<DialogTitle className='sr-only'>{artist.name}</DialogTitle>
@@ -11,7 +16,7 @@ export function ArtistAboutModalContent({ artist }) {
 				<ArtistMediaCarousel
 					images={
 						artist.imageContent.gallery.items.map(
-							(item) => item.sources?.[0] as any
+							(item) => item.sources?.[0] as any,
 						) || []
 					}
 				/>
@@ -25,7 +30,7 @@ export function ArtistAboutModalContent({ artist }) {
 	)
 }
 
-function ArtistMediaCarousel({ images }) {
+function ArtistMediaCarousel({ images }: { images: { url: string }[] }) {
 	return (
 		<div className='relative bg-black'>
 			<div className='flex overflow-x-auto snap-x snap-mandatory'>

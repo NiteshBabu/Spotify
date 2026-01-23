@@ -5,6 +5,7 @@ import { useLikedSongs } from '@/hooks/queries/tracks'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { useLayoutStore } from '@/store/layout.store'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
+import { useUser } from '@clerk/nextjs'
 import {
 	ChevronLeftIcon,
 	EllipsisIcon,
@@ -19,25 +20,24 @@ import TrackNodeContextMenu from './Library/components/NodeContextMenus/TrackNod
 export default function Player() {
 	const { isPlayerCollapsed, collapsePlayer, expandPlayer } = useLayoutStore()
 	const { music, init } = useMusicPlayer()
+	const { isSignedIn, isLoaded } = useUser()
 
 	useEffect(() => {
-		init()
+		isLoaded && isSignedIn && init()
 	}, [init])
 
 	return (
 		<div className='relative h-full'>
 			<button
 				title='Expand Player'
-				className={`${
-					isPlayerCollapsed ? '' : 'hidden'
-				} my-auto cursor-pointer opacity-60 hover:opacity-80 hover:scale-110 duration-300 absolute inset-0 z-10`}
+				className={`${isPlayerCollapsed ? '' : 'hidden'
+					} my-auto cursor-pointer opacity-60 hover:opacity-80 hover:scale-110 duration-300 absolute inset-0 z-10`}
 				onClick={() => expandPlayer()}>
 				<ChevronLeftIcon size={30} />
 			</button>
 			<div
-				className={`h-full flex flex-col min-h-full justify-between duration-300 bg-cover bg-center bg-no-repeat relative isolate  ${
-					isPlayerCollapsed ? 'opacity-0 group-hover:opacity-60' : 'opacity-100'
-				}`}>
+				className={`h-full flex flex-col min-h-full justify-between duration-300 bg-cover bg-center bg-no-repeat relative isolate  ${isPlayerCollapsed ? 'opacity-0 group-hover:opacity-60' : 'opacity-100'
+					}`}>
 				<img
 					src={music?.image}
 					alt=''
@@ -48,9 +48,8 @@ export default function Player() {
 				<div className='flex items-center px-3 py-4 -translate-x-5 group-hover:translate-x-0 duration-300 group-hover:gap-2 z-10 relative'>
 					<button
 						title='Minimise Player'
-						className={`opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer ${
-							isPlayerCollapsed && 'opacity-0!'
-						}`}
+						className={`opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer ${isPlayerCollapsed && 'opacity-0!'
+							}`}
 						onClick={() => collapsePlayer()}>
 						<PanelRightCloseIcon />
 					</button>
@@ -65,9 +64,8 @@ export default function Player() {
 					{music && (
 						<TrackNodeContextMenu item={music} dropdown>
 							<EllipsisIcon
-								className={`opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer ${
-									isPlayerCollapsed && 'opacity-0!'
-								}`}
+								className={`opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer ${isPlayerCollapsed && 'opacity-0!'
+									}`}
 							/>
 						</TrackNodeContextMenu>
 					)}
@@ -76,16 +74,15 @@ export default function Player() {
 					<NowPlaying music={music} />
 				) : (
 					<div
-						className={`my-auto p-2 text-center grid gap-4 w-full  ${
-							isPlayerCollapsed ? 'opacity-0' : 'opacity-100 duration-500'
-						}`}>
+						className={`my-auto p-2 text-center grid gap-4 w-full  ${isPlayerCollapsed ? 'opacity-0' : 'opacity-100 duration-500'
+							}`}>
 						<p>Nothing to show here, wanna search something?</p>
 
 						<SpotifyButton
 							buttonType='premium'
 							className='w-fit mx-auto'
 							onClick={() => {
-								;(
+								; (
 									document.querySelector('#spotify-search') as HTMLElement
 								)?.focus()
 							}}>
@@ -135,7 +132,7 @@ const NowPlaying = ({
 				</div>
 				<div className='flex gap-4 items-center min-h-full'>
 					<button
-					title='Copy link to Song'
+						title='Copy link to Song'
 						onClick={() => {
 							window.navigator.clipboard.writeText(
 								music?.href ?? window.location.toString()

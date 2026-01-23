@@ -65,7 +65,6 @@ export default function PlaylistNodeContextMenu({
 		playlistsMutation.useFollowUnfollowPlaylist(item, Boolean(isFollowing))
 	if (!item) return children
 
-	if (!item || !isLoaded || !isSignedIn) return children
 
 	const isPinned =
 		pinnedPlaylists?.some((p) => p.playlistId === item?.id) ?? false
@@ -73,15 +72,15 @@ export default function PlaylistNodeContextMenu({
 	const menuItems = [
 		...(!item.isLiked && item.userId
 			? [
-					{
-						label: 'Delete',
-						icon: <MinusCircleIcon />,
-						onClick: () => setDeleteDialogOpen(true),
-					},
-					{
-						type: 'separator',
-					},
-			  ]
+				{
+					label: 'Delete',
+					icon: <MinusCircleIcon />,
+					onClick: () => setDeleteDialogOpen(true),
+				},
+				{
+					type: 'separator',
+				},
+			]
 			: []),
 		{
 			label: 'Create playlist',
@@ -91,7 +90,7 @@ export default function PlaylistNodeContextMenu({
 		{
 			label: 'Create folder',
 			icon: <PlusIcon />,
-			onClick: () => console.log('TODO: FOLDER'),
+			onClick: () => toast.info("Coming soon!"),
 		},
 		(isFollowing || item.isLiked) && {
 			label: isPinned ? 'Unpin playlist' : 'Pin Playlist',

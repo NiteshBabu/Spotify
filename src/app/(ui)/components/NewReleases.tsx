@@ -11,8 +11,8 @@ function NewReleases() {
 
 	const items: (LibraryItemBase | { type: 'skeleton' } | null)[] = isPending
 		? Array.from({ length: 10 }, () => ({
-				type: 'skeleton',
-			}))
+			type: 'skeleton',
+		}))
 		: (newReleases ?? [])
 
 	return (

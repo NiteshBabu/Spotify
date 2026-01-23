@@ -63,7 +63,7 @@ export function useRecentlyPlayed() {
 		select: (d) => {
 			// insert liked timestamp if exists in liked songs
 			const likedMap = new Map(liked.map((l) => [l.trackId, l.likedAt]))
-			return d.map((t) => ({
+			return d?.map((t) => ({
 				...t,
 				trackSnapshot: {
 					...t.trackSnapshot,

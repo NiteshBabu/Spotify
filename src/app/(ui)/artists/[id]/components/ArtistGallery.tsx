@@ -3,7 +3,7 @@
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react'
 import { useState } from 'react'
 
-export function ArtistGallery({ images }: { images: any[] }) {
+export function ArtistGallery({ images }: { images: { url: string }[] }) {
 	const [open, setOpen] = useState(false)
 	const [active, setActive] = useState(0)
 

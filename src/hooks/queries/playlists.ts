@@ -18,6 +18,13 @@ export function usePlaylist(id: string) {
 		enabled: !!id,
 	})
 }
+export function usePlaylists(ids: string) {
+	return useQuery({
+		queryKey: ['spotify', 'playlist', ids],
+		queryFn: () => spotifyClientFetch(`/playlists?ids=${encodeURIComponent(ids)}`),
+		enabled: !!ids,
+	})
+}
 export function useMyPlaylists() {
 	const { isSignedIn, isLoaded } = useUser()
 

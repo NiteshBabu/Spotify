@@ -5,21 +5,38 @@ import TracklistTable from '@/components/TracklistTable'
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { IPagination } from '@/interfaces/pagination'
+import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
-import {
-	getFollowedArtists
-} from '@/lib/dal/artist.action'
-import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
+import { getFollowedArtists } from '@/lib/dal/artist.action'
+import { LibraryTrackItem, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { ArtistFollowUnfollow } from './components/ArtistFollowUnfollow'
 
-export default async function Page({ params }) {
+export interface IArtistExternal extends IArtist {
+	imageContent: { gallery: { items: { sources: { url: string }[] }[] } }
+	profile: {
+		biography: { text: string }
+		externalLinks: { items: { url: string; name: string }[] }
+	}
+	stats: {
+		monthlyListeners: string
+		topCities: {
+			items: {
+				city: string
+				numberOfListeners: string
+			}[]
+		}
+		worldRank: string
+	}
+}
+
+export default async function Page({ params }: { params: { id: string } }) {
 	const { id } = await params
 
 	const [artist, followedArtists, topTracks] = await Promise.all([
-		spotifyFetch<IArtist>(`/artists/${id}`),
+		spotifyFetch<IArtist & IArtistExternal>(`/artists/${id}`),
 		getFollowedArtists(),
 		spotifyFetch<{ tracks: ITrack[] }>(`/artists/${id}/top-tracks`),
 	])
@@ -75,7 +92,12 @@ export default async function Page({ params }) {
 				<div className='z-10 relative'>
 					<h2 className='text-2xl font-bold mb-4'>Popular</h2>
 
-					<TracklistTable tracks={topTracks?.tracks} />
+					<TracklistTable
+						tracks={
+							topTracks?.tracks as (ITrack &
+								LibraryTrackItem & { type: 'track' })[]
+						}
+					/>
 				</div>
 			</section>
 			<Suspense
@@ -90,7 +112,7 @@ export default async function Page({ params }) {
 	)
 }
 
-export async function ArtistPage({ id }) {
+export async function ArtistPage({ id }: { id: string }) {
 	const [artist, albums, extras] = await Promise.all([
 		spotifyFetch<IArtist>(`/artists/${id}`),
 		spotifyFetch<IPagination<IAlbum>>(`/artists/${id}/albums`),
@@ -133,7 +155,11 @@ export async function ArtistPage({ id }) {
 						</h2>
 						<HorizontalScroller>
 							{extras.data.artist.relatedContent.featuring?.items.map(
-								(playlist) => (
+								(
+									playlist: IPlaylist & {
+										images: { items: { sources: { url: string }[] }[] }
+									},
+								) => (
 									<BrowseCard
 										key={playlist.id}
 										item={{
@@ -143,7 +169,9 @@ export async function ArtistPage({ id }) {
 												trackCount: 0,
 												image: playlist.images.items?.[0].sources[0].url,
 											})!,
-											subtitles: [{ text: playlist.description }],
+											subtitles: [
+												{ text: playlist.description || 'By Spotify' },
+											],
 										}}
 									/>
 								),
@@ -155,7 +183,11 @@ export async function ArtistPage({ id }) {
 						<h2 className='text-2xl font-bold mb-4'>Discovered on</h2>
 						<HorizontalScroller>
 							{extras.data.artist.relatedContent.discoveredOn?.items.map(
-								(playlist) => (
+								(
+									playlist: IPlaylist & {
+										images: { items: { sources: { url: string }[] }[] }
+									},
+								) => (
 									<BrowseCard
 										key={playlist.id}
 										item={{
@@ -163,9 +195,11 @@ export async function ArtistPage({ id }) {
 												...playlist,
 												type: 'playlist',
 												trackCount: 0,
-												image: playlist.images.items?.[0].sources[0].url,
+												image: playlist.images.items?.[0]?.sources?.[0].url,
 											})!,
-											subtitles: [{ text: playlist.description }],
+											subtitles: [
+												{ text: playlist.description || 'By Spotify' },
+											],
 										}}
 									/>
 								),
@@ -177,7 +211,7 @@ export async function ArtistPage({ id }) {
 						<h2 className='text-2xl font-bold mb-4'>Fans also like</h2>
 						<HorizontalScroller>
 							{extras.data.artist.relatedContent.relatedArtists.items.map(
-								(artist) => (
+								(artist: any) => (
 									<Link
 										href={`/artists/${artist.id}`}
 										className='cursor-pointer'

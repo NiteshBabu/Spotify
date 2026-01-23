@@ -62,22 +62,6 @@ export function parseSpotifyItem(
 		type ?? item.type ?? (item.icons ? 'category' : undefined)
 
 	switch (detectedType) {
-		case 'album':
-			return {
-				id: item.id,
-				type: 'album',
-				href: `/albums/${item.id}`,
-				image: item.images?.[0]?.url ?? undefined,
-				color: item.color,
-				title: item.name,
-				titleHref: `/albums/${item.id}`,
-				subtitles:
-					item.artists?.map((a: any) => ({
-						text: a.name,
-						href: `/artists/${a.id}`,
-					})) || [],
-			}
-
 		case 'playlist':
 			return {
 				id: item.id,
@@ -96,13 +80,27 @@ export function parseSpotifyItem(
 				updatedAt: item.updatedAt,
 				subtitles: [
 					{
-						text: `Playlist • ${
-							(item.trackCount ?? item.tracks.total > 1)
-								? `${item.trackCount ?? item.tracks.total} songs`
-								: `${item.trackCount ?? item.tracks.total} song`
-						}`,
+						text: `Playlist • ${(item.trackCount ?? item.tracks.total > 1)
+							? `${item.trackCount ?? item.tracks.total} songs`
+							: `${item.trackCount ?? item.tracks.total} song`
+							}`,
 					},
 				],
+			}
+		case 'album':
+			return {
+				id: item.id,
+				type: 'album',
+				href: `/albums/${item.id}`,
+				image: item.images?.[0]?.url ?? undefined,
+				color: item.color,
+				title: item.name,
+				titleHref: `/albums/${item.id}`,
+				subtitles:
+					item.artists?.map((a: any) => ({
+						text: a.name,
+						href: `/artists/${a.id}`,
+					})) || [],
 			}
 		case 'folder':
 			return {
@@ -116,11 +114,10 @@ export function parseSpotifyItem(
 				createdAt: item.createdAt,
 				subtitles: [
 					{
-						text: `Playlist • ${
-							item.totalTracks > 1
+						text: `Playlist • ${item.totalTracks > 1
 								? `${item.totalTracks} songs`
 								: `${item.totalTracks} song`
-						}`,
+							}`,
 					},
 				],
 			}

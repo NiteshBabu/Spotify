@@ -65,13 +65,13 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 
 	// New Releases
 	.get('/new-releases', async () => {
-		const data = await spotifyFetch('browse/new-releases?market=GB&limit=8')
+		const data = await spotifyFetch('browse/new-releases?market=US&limit=8')
 		const imageColors = await Promise.all(
-			data.albums.items.map((item) =>
+			data.albums.items.map((item: IAlbum) =>
 				extractColorFromImageUrl(item.images?.[0].url),
 			),
 		)
-		return data.albums.items.map((item, index) => ({
+		return data.albums.items.map((item: IAlbum, index: number) => ({
 			...item,
 			color: imageColors[index],
 		}))
@@ -100,6 +100,9 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 	// Playlist detail
 	.get('/playlist/:id', async ({ params }) => {
 		return await spotifyFetch(`playlists/${params.id}`)
+	})
+	.get('/playlists', async ({ query }) => {
+		return await spotifyFetch(`playlists?id=${query.ids}`)
 	})
 
 	// Album detail
@@ -165,7 +168,8 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 			`search?${new URLSearchParams({
 				q,
 				type: 'track,artist,album,playlist',
-				limit: '10',
+				limit: '30',
+				market: 'US'
 			}).toString()}`,
 		)
 	})
@@ -175,6 +179,9 @@ const spotifyExternalRoutes = new Elysia({
 }).get('/artist-overview', async ({ query }) => {
 	const { id } = query
 	return await spotifyExternalFetch(`artist_overview?id=${id}`)
+}).get('/seed-to-playlist', async ({ query }) => {
+	const { uri } = query
+	return await spotifyExternalFetch(`seed_to_playlist?uri=spotify:${uri}`)
 })
 
 const spotify = new Elysia().use([spotifyRoutes, spotifyExternalRoutes])

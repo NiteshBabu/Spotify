@@ -41,7 +41,7 @@ export default function Page() {
 			})
 
 			if (result && result.status === 'complete') {
-				await setActive({
+				await setActive!({
 					session: result.createdSessionId,
 				})
 				toast.success('Logged in successfully!')
@@ -93,7 +93,7 @@ export default function Page() {
 					onChange={(e) => setPassword(e.target.value)}
 					className={cn(
 						'w-full border border-subtle rounded px-4 py-3 pr-12 focus:outline-none focus:border-white',
-						error && 'border-red-500'
+						error && 'border-red-500',
 					)}
 					autoFocus
 				/>
