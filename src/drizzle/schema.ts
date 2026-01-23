@@ -143,3 +143,13 @@ export const pinnedPlaylists = pgTable(
 		index('pinned_playlists_user_order_idx').on(table.userId, table.position),
 	]
 )
+
+
+export const curatedItems = pgTable(
+	'curated_items',
+	{
+		id: text('id').notNull(),
+		snapshot: jsonb('snapshot').notNull(),
+		last_synced: timestamp('last_synced', { withTimezone: true }).notNull().defaultNow()
+	}
+)
