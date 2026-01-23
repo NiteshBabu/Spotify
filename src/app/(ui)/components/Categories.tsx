@@ -12,19 +12,21 @@ function Categories() {
 		? Array.from({ length: 10 }, () => ({ type: 'skeleton' }))
 		: categories ?? []
 
-	return (
-		<div className=''>
-			<h2 className='text-2xl font-bold mb-2'>Categories</h2>
-			<HorizontalScroller>
-				{items.map((item, index) =>
-					item?.type === 'skeleton' ? (
-						<BrowseCard item={null} key={`skeleton-${index}`} />
-					) : (
+	return (<>
+		<h2 className='text-2xl font-bold mb-2'>Categories (Coming Soon)</h2>
+		<HorizontalScroller>
+			{items.map((item, index) =>
+				item?.type === 'skeleton' ? (
+					<BrowseCard item={null} key={`skeleton-${index}`} />
+				) : (
+					<div className="opacity-50 pointer-events-none">
+
 						<BrowseCard item={item} key={item?.id} isFetching={isFetching} />
-					)
-				)}
-			</HorizontalScroller>
-		</div>
+					</div>
+				)
+			)}
+		</HorizontalScroller>
+	</>
 	)
 }
 

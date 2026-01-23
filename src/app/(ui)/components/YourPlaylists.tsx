@@ -5,9 +5,12 @@ import HorizontalScroller from '@/components/HorizontalScroller'
 import SkeletonWrapper from '@/components/SkeletonWrapper'
 import { useMyPlaylists } from '@/hooks/queries/playlists'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
+import { useUser } from '@clerk/nextjs'
 
 function YourPlaylists() {
 	const { data: playlists, isPending } = useMyPlaylists()
+	const { isLoaded, isSignedIn } = useUser()
+	if (!isLoaded || !isSignedIn) return null
 
 	const items: (LibraryItemBase | undefined | null)[] = isPending
 		? Array.from({ length: 10 }, () => undefined)

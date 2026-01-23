@@ -25,7 +25,7 @@ export function OTPStep() {
 			})
 
 			if (result?.status === 'complete') {
-				await setActive({ session: result.createdSessionId })
+				await setActive!({ session: result.createdSessionId })
 				router.push('/')
 				reset()
 				toast.success(`Welcome, ${name ?? 'User'}!`)

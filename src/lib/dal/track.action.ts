@@ -17,6 +17,7 @@ export async function likeSong(trackId: string) {
 	await requireUser()
 
 	let likedPlaylist = await getLikedPlaylist()
+	if (!likedPlaylist) return
 
 	await db.transaction(async (tx) => {
 		const inserted = await tx
@@ -42,9 +43,10 @@ export async function likeSong(trackId: string) {
 
 export async function unlikeSong(trackId: string) {
 	const userId = await requireUser()
-	if (!userId) return
+
 
 	const likedPlaylist = await getLikedPlaylist()
+	if (!likedPlaylist) return
 
 	await db.transaction(async (tx) => {
 		const deleted = await tx
@@ -72,7 +74,7 @@ export async function unlikeSong(trackId: string) {
 export async function getLikedSong(trackId: string) {
 	const { userId } = await auth()
 
-	if (!userId) return null
+	null
 
 	const [row] = await db
 		.select({
@@ -83,7 +85,7 @@ export async function getLikedSong(trackId: string) {
 		.innerJoin(playlists, eq(playlists.id, playlistTracks.playlistId))
 		.where(
 			and(
-				eq(playlists.userId, userId),
+				eq(playlists.userId, userId!),
 				eq(playlists.isLiked, 1),
 				eq(playlistTracks.playlistId, playlists.id),
 				eq(playlistTracks.trackId, trackId),
@@ -105,7 +107,7 @@ export async function getLikedSongs() {
 		})
 		.from(playlistTracks)
 		.innerJoin(playlists, eq(playlists.id, playlistTracks.playlistId))
-		.where(and(eq(playlists.userId, userId), eq(playlists.isLiked, 1)))
+		.where(and(eq(playlists.userId, userId!), eq(playlists.isLiked, 1)))
 		.orderBy(desc(playlistTracks.createdAt))
 }
 
@@ -114,11 +116,10 @@ export async function logRecentlyPlayed(
 ) {
 	try {
 		const userId = await requireUser()
-
 		await db
 			.insert(recentlyPlayed)
 			.values({
-				userId,
+				userId: userId!,
 				trackId: track.id,
 				trackSnapshot: track,
 			})
@@ -129,15 +130,32 @@ export async function logRecentlyPlayed(
 					trackSnapshot: track,
 				},
 			})
-	} catch (e) {}
+	} catch (e) { }
 }
 export async function getRecentlyPlayed() {
 	const userId = await requireUser()
 
-	return await db
+
+	const rows = await db
 		.select()
 		.from(recentlyPlayed)
-		.where(eq(recentlyPlayed.userId, userId))
+		.where(eq(recentlyPlayed.userId, userId!))
 		.orderBy(desc(recentlyPlayed.playedAt))
-		.limit(50)
+		.limit(30)
+
+	// Maybe put recently played in featured section & then dominant color is required
+	// const colors = await Promise.all(
+	// 	rows.map(
+	// 		async (r) => await extractColorFromImageUrl(r.trackSnapshot.image),
+	// 	),
+	// )
+	// return rows.map((r, index) => ({ ...r, color: colors[index] }))
+	return rows as RecentlyPlayed[]
+}
+
+type RecentlyPlayed = {
+	userId: string
+	trackId: string
+	trackSnapshot: LibraryItemBase & { type: 'track' }
+	playedAt: Date
 }

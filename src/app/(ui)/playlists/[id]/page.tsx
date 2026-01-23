@@ -38,7 +38,13 @@ async function PlaylistPage({ id }: { id: string }) {
 	const color = await extractColorFromImageUrl(playlist.playlist?.image)
 
 	if (playlist.source === 'local') {
-		const trackIds = playlist.tracks
+		const trackIds = (
+			playlist.tracks as {
+				playlistId: string
+				trackId: string
+				createdAt: Date
+			}[]
+		)
 			.slice(0, 100)
 			?.map((t) => t.trackId)
 			.join(',')
@@ -49,7 +55,10 @@ async function PlaylistPage({ id }: { id: string }) {
 					...t,
 					likedAt: likedMap.get(t.id),
 				}))
-				.sort((x, y) => y.likedAt - x.likedAt)
+				.sort(
+					(x: LibraryTrackItem, y: LibraryTrackItem) =>
+						y.likedAt.getTime() - x.likedAt.getTime(),
+				)
 		}
 	} else {
 		tracks = playlist.tracks?.map((t: ITrack) => ({
@@ -59,7 +68,9 @@ async function PlaylistPage({ id }: { id: string }) {
 	}
 	return (
 		<div className='relative space-y-10'>
-			<PlaylistTopSection playlistItem={{ ...playlist, color, tracks }} />
+			{playlist && tracks && (
+				<PlaylistTopSection playlistItem={{ ...playlist, color, tracks }} />
+			)}
 			{!(playlist.source === 'external') && (
 				<div className='grid gap-3 px-5'>
 					<h2 className='text-xl'>Let's find something for your playlist</h2>

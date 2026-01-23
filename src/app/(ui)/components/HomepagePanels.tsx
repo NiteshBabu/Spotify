@@ -90,7 +90,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 						ref={playerRef}
 						collapsible
 						collapsedSize={3}
-						defaultSize={20}
+						defaultSize={isPlayerCollapsed ? 3 : 20}
 						maxSize={20}
 						minSize={3}
 						onCollapse={collapsePlayer}
