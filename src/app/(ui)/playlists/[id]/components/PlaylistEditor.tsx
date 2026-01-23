@@ -11,7 +11,7 @@ import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { useQueryClient } from '@tanstack/react-query'
 import { EllipsisIcon, MusicIcon, PenIcon, ShuffleIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import React, { useState } from 'react'
 
 export type PlaylistItem = {
 	playlist: IPlaylist & LibraryRootItem
@@ -23,7 +23,7 @@ export type PlaylistItem = {
 export function PlaylistEditor({
 	playlistItem: { playlist, color, tracks, user },
 }: {
-	playlistItem: PlaylistItem
+	playlistItem: PlaylistItem & { color: { hex: string } }
 }) {
 	const [name, setName] = useState(playlist.name ?? playlist.title)
 	const [description, setDescription] = useState(playlist.description ?? '')
@@ -130,8 +130,8 @@ export function PlaylistEditor({
 								{formatDurationHuman(
 									tracks.reduce(
 										(totalDuration, track) => totalDuration + track.duration_ms,
-										0
-									) ?? 0
+										0,
+									) ?? 0,
 								)}
 							</p>
 						</div>
@@ -150,9 +150,11 @@ export function PlaylistEditor({
 			</div>
 			<div
 				className='bg-linear-180 to-transparent inset top-0 left-0 absolute w-full h-130'
-				style={{
-					'--tw-gradient-from': color.hex,
-				}}></div>
+				style={
+					{
+						'--tw-gradient-from': color.hex,
+					} as React.CSSProperties
+				}></div>
 		</>
 	)
 }

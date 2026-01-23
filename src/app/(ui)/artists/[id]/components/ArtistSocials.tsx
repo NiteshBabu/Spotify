@@ -5,8 +5,9 @@ import {
 	TwitterIcon,
 } from 'lucide-react'
 import Link from 'next/link'
+import { IArtistExternal } from '../page'
 
-export function ArtistSocials({ artist }) {
+export function ArtistSocials({ artist }: { artist: IArtistExternal }) {
 	const links = artist?.profile.externalLinks.items ?? []
 
 	if (links.length === 0) return null

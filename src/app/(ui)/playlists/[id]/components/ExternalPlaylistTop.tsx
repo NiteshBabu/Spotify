@@ -11,7 +11,7 @@ import { PlaylistItem } from './PlaylistEditor'
 export const ExternalPlaylistTop = ({
 	playlistItem: { playlist, color, tracks, user },
 }: {
-	playlistItem: PlaylistItem
+	playlistItem: PlaylistItem & { color: { hex: string } }
 }) => {
 	const { setMusic } = useMusicPlayer()
 	return (
@@ -39,8 +39,8 @@ export const ExternalPlaylistTop = ({
 								{formatDurationHuman(
 									tracks.reduce(
 										(totalDuration, track) => totalDuration + track.duration_ms,
-										0
-									) ?? 0
+										0,
+									) ?? 0,
 								)}
 							</p>
 						</div>
@@ -61,9 +61,11 @@ export const ExternalPlaylistTop = ({
 			</div>
 			<div
 				className='bg-linear-180 to-transparent inset top-0 left-0 absolute w-full h-130'
-				style={{
-					'--tw-gradient-from': color.hex,
-				}}></div>
+				style={
+					{
+						'--tw-gradient-from': color.hex,
+					} as React.CSSProperties
+				}></div>
 		</>
 	)
 }

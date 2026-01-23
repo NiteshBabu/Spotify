@@ -1,6 +1,12 @@
 'use client'
 
-export default function ArtistOverviewPanel({ artist }: { artist: any }) {
+import { IArtistExternal } from '../page'
+
+export default function ArtistOverviewPanel({
+	artist,
+}: {
+	artist: IArtistExternal
+}) {
 	return (
 		<div className='grid h-[500px] rounded overflow-hidden hover:scale-[1.01] duration-300 w-3/4 relative'>
 			<img

@@ -1,6 +1,11 @@
 'use server'
 
-import { pinnedPlaylists, playlists, playlistTracks } from '@/drizzle/schema'
+import {
+	curatedItems,
+	pinnedPlaylists,
+	playlists,
+	playlistTracks,
+} from '@/drizzle/schema'
 import { ITrack } from '@/interfaces/track'
 import { db } from '@/lib/db'
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
@@ -19,35 +24,39 @@ export async function getLikedPlaylist() {
 	const [likedPlaylist] = await db
 		.select()
 		.from(playlists)
-		.where(and(eq(playlists.userId, userId), eq(playlists.isLiked, 1)))
+		.where(and(eq(playlists.userId, userId!), eq(playlists.isLiked, 1)))
 
 	const playlist =
 		likedPlaylist ??
-		(await db
-			.insert(playlists)
-			.values({
-				id: nanoid(),
-				name: 'Liked Songs',
-				userId: userId,
-				image: '/liked-songs.png',
-				isLiked: 1,
-				position: 0,
-				parentId: 'root',
-			})
-			.returning())
+		(
+			await db
+				.insert(playlists)
+				.values({
+					id: nanoid(),
+					name: 'Liked Songs',
+					userId: userId!,
+					image: '/liked-songs.png',
+					isLiked: 1,
+					position: 0,
+
+				})
+				.returning()
+		)[0]
 
 	return playlist
+
 }
 
 export async function createPlaylist() {
 	const userId = await requireUser()
+
 
 	const [existingPlaylists] = await db
 		.select({
 			count: sql<number>`count(*)`,
 		})
 		.from(playlists)
-		.where(eq(playlists.userId, userId))
+		.where(eq(playlists.userId, userId!))
 
 	const id = nanoid()
 	const name = `MyPlaylist#${existingPlaylists.count + 1}`
@@ -57,7 +66,7 @@ export async function createPlaylist() {
 		.values({
 			id,
 			name,
-			userId,
+			userId: userId!
 		})
 		.returning()
 
@@ -66,22 +75,24 @@ export async function createPlaylist() {
 
 export async function updatePlaylist(
 	playlistId: string,
-	data: { name?: string; description?: string; image?: string }
+	data: { name?: string; description?: string; image?: string },
 ) {
 	const userId = await requireUser()
+
 
 	await db
 		.update(playlists)
 		.set(data)
-		.where(and(eq(playlists.userId, userId), eq(playlists.id, playlistId)))
+		.where(and(eq(playlists.userId, userId!), eq(playlists.id, playlistId)))
 }
 
 export async function deletePlaylist(playlistId: string) {
 	const userId = await requireUser()
 
+
 	await db
 		.delete(playlists)
-		.where(and(eq(playlists.userId, userId), eq(playlists.id, playlistId)))
+		.where(and(eq(playlists.userId, userId!), eq(playlists.id, playlistId)))
 
 	await db
 		.delete(playlistTracks)
@@ -99,7 +110,7 @@ export async function getPlaylist(playlistId: string) {
 		try {
 			externalPlaylist = await tryFetch(
 				() => spotifyFetch(`playlists/${playlistId}`),
-				() => spotifyExternalFetch(`playlist?id=${playlistId}`)
+				() => spotifyExternalFetch(`playlist?id=${playlistId}`),
 			)
 		} catch (e) {
 			console.warn(e)
@@ -109,7 +120,7 @@ export async function getPlaylist(playlistId: string) {
 		return {
 			playlist: parseSpotifyItem(externalPlaylist),
 			tracks: externalPlaylist.tracks?.items.map(
-				({ track }: { track: ITrack }) => track
+				({ track }: { track: ITrack }) => track,
 			),
 			user: null,
 			source: 'external',
@@ -135,20 +146,21 @@ export async function getPlaylists() {
 	return await db
 		.select()
 		.from(playlists)
-		.where(and(eq(playlists.userId, userId), eq(playlists.isLiked, 0)))
+		.where(and(eq(playlists.userId, userId!), eq(playlists.isLiked, 0)))
 		.orderBy(desc(playlists.updatedAt))
 }
 
 export async function addToPlaylist(
 	playlistId: string,
-	track: ITrack & LibraryItemBase & { type: 'track' }
+	track: ITrack & LibraryItemBase & { type: 'track' },
 ) {
 	const userId = await requireUser()
-	
+
+
 	const [playlist] = await db
 		.select()
 		.from(playlists)
-		.where(and(eq(playlists.userId, userId), eq(playlists.id, playlistId)))
+		.where(and(eq(playlists.userId, userId!), eq(playlists.id, playlistId)))
 
 	if (!playlist) throw new Error('Unauthorized')
 
@@ -185,10 +197,11 @@ export async function addToPlaylist(
 export async function removeFromPlaylist(playlistId: string, track: ITrack) {
 	const userId = await requireUser()
 
+
 	const [playlist] = await db
 		.select()
 		.from(playlists)
-		.where(and(eq(playlists.userId, userId), eq(playlists.id, playlistId)))
+		.where(and(eq(playlists.userId, userId!), eq(playlists.id, playlistId)))
 
 	if (!playlist) throw new Error('Unauthorized')
 
@@ -198,8 +211,8 @@ export async function removeFromPlaylist(playlistId: string, track: ITrack) {
 			.where(
 				and(
 					eq(playlistTracks.playlistId, playlist.id),
-					eq(playlistTracks.trackId, track.id)
-				)
+					eq(playlistTracks.trackId, track.id),
+				),
 			)
 			.returning({ id: playlistTracks.trackId })
 
@@ -219,28 +232,30 @@ export async function removeFromPlaylist(playlistId: string, track: ITrack) {
 
 export async function createUserPinnedPlaylists(
 	playlistId: string,
-	position: number
+	position: number,
 ) {
 	const userId = await requireUser()
 
+
 	await db.insert(pinnedPlaylists).values({
-		userId: userId,
+		userId: userId!,
 		playlistId: playlistId,
 		position: position ?? 0,
 	})
 }
 
 export async function followPlaylist<
-	T extends LibraryItemBase & { type: 'playlist' }
+	T extends LibraryItemBase & { type: 'playlist' },
 >(playlist: T) {
 	const userId = await requireUser()
-	if (!userId) return
+
+
 	try {
 		await db.insert(playlists).values({
 			id: playlist.id,
 			type: 'playlist',
 			source: 'external',
-			userId,
+			userId: userId!,
 			name: playlist.title,
 			image: playlist.image,
 			trackCount: playlist.trackCount,
@@ -256,15 +271,16 @@ export async function followPlaylist<
 	}
 }
 export async function unfollowPlaylist<
-	T extends LibraryItemBase & { type: 'playlist' }
+	T extends LibraryItemBase & { type: 'playlist' },
 >(playlist: T) {
 	const userId = await requireUser()
-	if (!userId) return
+
+
 
 	try {
 		await db
 			.delete(playlists)
-			.where(and(eq(playlists.userId, userId), eq(playlists.id, playlist.id)))
+			.where(and(eq(playlists.userId, userId!), eq(playlists.id, playlist.id)))
 		unpinPlaylist(playlist.id)
 		return {
 			ok: true,
@@ -280,10 +296,11 @@ export async function unfollowPlaylist<
 export async function pinPlaylist(playlistId: string) {
 	const userId = await requireUser()
 
+
 	const [{ count: pinnedPlaylistsCount }] = await db
 		.select({ count: sql<number>`count(*)` })
 		.from(pinnedPlaylists)
-		.where(eq(pinnedPlaylists.userId, userId))
+		.where(eq(pinnedPlaylists.userId, userId!))
 
 	if (pinnedPlaylistsCount > 4) {
 		throw new Error("You're out of pins, max 4 pins!")
@@ -292,7 +309,7 @@ export async function pinPlaylist(playlistId: string) {
 	try {
 		await db.insert(pinnedPlaylists).values({
 			playlistId: playlistId,
-			userId,
+			userId: userId!,
 			position: 0,
 		})
 		return {
@@ -309,14 +326,15 @@ export async function pinPlaylist(playlistId: string) {
 export async function unpinPlaylist(playlistId: string) {
 	const userId = await requireUser()
 
+
 	try {
 		await db
 			.delete(pinnedPlaylists)
 			.where(
 				and(
-					eq(pinnedPlaylists.userId, userId),
-					eq(pinnedPlaylists.playlistId, playlistId)
-				)
+					eq(pinnedPlaylists.userId, userId!),
+					eq(pinnedPlaylists.playlistId, playlistId),
+				),
 			)
 		return {
 			ok: true,
@@ -331,8 +349,23 @@ export async function unpinPlaylist(playlistId: string) {
 export async function getPinnedPlaylists() {
 	const userId = await requireUser()
 
+
 	return await db
 		.select()
 		.from(pinnedPlaylists)
-		.where(eq(pinnedPlaylists.userId, userId))
+		.where(eq(pinnedPlaylists.userId, userId!))
+}
+
+export async function createCuratedItem(item) {
+
+	return await db
+		.insert(curatedItems)
+		.values({
+			id: item.id,
+			snapshot: item,
+		})
+}
+
+export async function getCuratedItems() {
+	return await db.select().from(curatedItems)
 }

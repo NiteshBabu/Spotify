@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server'
 const isPublicRoute = createRouteMatcher([
 	'/',
 	'/search(.*)',
-	'/playlist/(.*)',
+	'/playlists/(.*)',
 	'/tracks(.*)',
 	'/categories(.*)',
 	'/albums(.*)',

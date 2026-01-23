@@ -16,7 +16,7 @@ export type PlaylistItem = {
 export function PlaylistTopSection({
 	playlistItem: { playlist, tracks, user, source, color },
 }: {
-	playlistItem: PlaylistItem
+	playlistItem: PlaylistItem & { color: { hex: string } }
 }) {
 	if (playlist.isLiked)
 		return (

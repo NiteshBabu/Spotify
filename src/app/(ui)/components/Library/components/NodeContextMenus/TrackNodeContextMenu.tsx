@@ -25,6 +25,7 @@ import { useInsertDeleteTrackInPlaylist } from '@/hooks/mutations/playlists'
 import { playlistsQuery } from '@/hooks/queries'
 import { ITrack } from '@/interfaces/track'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
+import { spotifyClientFetch } from '@/lib/spotify.client'
 import { cn } from '@/lib/utils'
 
 import {
@@ -99,7 +100,7 @@ export default function TrackNodeContextMenu({
 		myPlaylists && {
 			label: 'To Playlist',
 			icon: <PlusIcon />,
-			onClick: () => {},
+			onClick: () => { },
 			submenu: myPlaylists
 				.filter((p) => p.source !== 'external')
 				.map((p) => ({
@@ -119,6 +120,14 @@ export default function TrackNodeContextMenu({
 			label: 'Go to album',
 			icon: <CircleDotIcon />,
 			onClick: () => router.push(`/albums/${item.album.id}`),
+		},
+		{
+			label: 'More like this',
+			icon: <CircleDotIcon />,
+			onClick: async () => {
+				const [source, type, id] = (await spotifyClientFetch(`/seed-to-playlist?uri=${item.type}:${item.id}`, true) as { mediaItems: { uri: string }[] }).mediaItems?.[0].uri.split(":")
+				router.push(`/${type}/${id}`)
+			}
 		},
 		{
 			label: 'Share',

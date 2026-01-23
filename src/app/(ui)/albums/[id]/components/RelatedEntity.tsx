@@ -2,7 +2,7 @@
 
 import BrowseCard from '@/components/BrowseCard'
 import { ISimpleArtist } from '@/interfaces/artist'
-import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
+import { LibraryItemBase, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyFetch } from '@/lib/spotify.server'
 import { useQueries } from '@tanstack/react-query'
 
@@ -29,14 +29,16 @@ export default function RelatedEntity({ entity }: { entity: ISimpleArtist[] }) {
 					<div className='grid grid-flow-col auto-cols-[200px] gap-6 overflow-x-auto'>
 						{query.data?.items.map((item: any) => (
 							<BrowseCard
-								item={{
-									...parseSpotifyItem(item),
-									subtitle: item.release_date.split('-')[0],
-								}}
+								item={
+									{
+										...parseSpotifyItem(item),
+										subtitles: item.release_date.split('-')[0],
+									} as LibraryItemBase
+								}
 							/>
 						))}
 					</div>
 				</section>
-			)
+			),
 	)
 }

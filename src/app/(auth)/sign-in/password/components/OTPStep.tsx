@@ -26,7 +26,7 @@ export function OTPStep() {
 				code: otp,
 			})
 			if (result?.status === 'complete') {
-				await setActive({ session: result.createdSessionId })
+				await setActive!({ session: result.createdSessionId })
 				toast.success('Logged in successfully!')
 				router.push('/')
 			}

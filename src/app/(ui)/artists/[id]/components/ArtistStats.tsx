@@ -1,6 +1,7 @@
+import { IArtistExternal } from '../page'
 import { ArtistSocials } from './ArtistSocials'
 
-export function ArtistStats({ artist }) {
+export function ArtistStats({ artist }: { artist: IArtistExternal }) {
 	return (
 		<div className='flex flex-col gap-8'>
 			<div className='space-y-8 mb-6'>

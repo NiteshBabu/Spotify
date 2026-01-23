@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { IArtistExternal } from '../page';
 
 type BioPart =
 	| { type: 'text'; value: string }
@@ -41,7 +42,7 @@ export function parseSpotifyBio(bio: string): BioPart[] {
 	return parts
 }
 
-export function ArtistBio({ artist }) {
+export function ArtistBio({ artist }: { artist: IArtistExternal }) {
 	const parts = parseSpotifyBio(artist.profile.biography.text)
 
 	return (
@@ -57,7 +58,7 @@ export function ArtistBio({ artist }) {
 							className='font-semibold text-white hover:underline'>
 							{part.name}
 						</Link>
-					)
+					),
 				)}
 			</p>
 			<div className='flex gap-2 items-center'>

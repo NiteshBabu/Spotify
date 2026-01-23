@@ -3,10 +3,10 @@ import { db } from '@/lib/db'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { eq } from 'drizzle-orm'
 
-export async function requireUser(optional = false) {
+export async function requireUser() {
 	const { userId } = await auth()
 
-	if (!userId && !optional) throw new Error('Unauthorized')
+	if (!userId) throw Error("Unauthorized")
 
 	const existing = await db
 		.select({ id: users.id })
