@@ -19,7 +19,10 @@ function RecentlyPlayed() {
 	const { data: tracks, isPending } = tracksQuery.useRecentlyPlayed()
 	const { isLoaded, isSignedIn } = useUser()
 
-	if (!isLoaded || !isSignedIn) return null
+	if (!isSignedIn){ 
+		console.log(isLoaded, isSignedIn)
+		return null
+	}
 
 	const items: (RecentlyPlayed | { type: 'skeleton' })[] = isPending
 		? Array.from({ length: 10 }, () => ({ type: 'skeleton' }) as const)
