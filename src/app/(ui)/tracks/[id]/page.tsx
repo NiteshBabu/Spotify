@@ -89,11 +89,11 @@ export default function TrackPage() {
 								isFetching={trackIsFetching}
 								className='w-[40ch] h-5 mt-1'>
 								<p className='text-lg mt-1 text-neutral-300'>
-									{track?.artists.map((a: IArtist, index) => (
+									{track?.artists.map((a: IArtist) => (
 										<Link
 											href={`/artists/${a.id}`}
 											className="after:content-[','] last:after:content-[''] font-secondary hover:underline"
-											key={index}>
+											key={a.id}>
 											{a.name}
 										</Link>
 									))}

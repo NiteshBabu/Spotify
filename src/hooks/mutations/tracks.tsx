@@ -55,30 +55,30 @@ export function useLikeUnlikeToggle(trackId: string) {
 		onSuccess: (_data, _vars, context) => {
 			context.action === 'unlike'
 				? toast.custom(
-						() => (
-							<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
-								<img
-									src='/liked-songs.png'
-									className='w-8 aspect-square rounded'
-								/>
-								Didn't like it? We got plenty more!
-							</div>
-						),
-						{ id: trackId }
-				  )
+					() => (
+						<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
+							<img
+								src='/liked-songs.png'
+								className='w-8 aspect-square rounded'
+							/>
+							Didn't like it? We got plenty more!
+						</div>
+					),
+					{ id: trackId }
+				)
 				: toast.custom(
-						() => (
-							<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
-								<img
-									src='/liked-songs.png'
-									className='w-8 aspect-square rounded'
-								/>
-								Nice choice keep going!
-							</div>
-						),
+					() => (
+						<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
+							<img
+								src='/liked-songs.png'
+								className='w-8 aspect-square rounded'
+							/>
+							Nice choice keep going!
+						</div>
+					),
 
-						{ id: trackId }
-				  )
+					{ id: trackId }
+				)
 			queryClient.invalidateQueries({
 				queryKey: likedSongKey,
 			})

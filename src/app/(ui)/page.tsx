@@ -1,13 +1,13 @@
 import Categories from './components/Categories'
 import Featured from './components/Featured'
-import Mood from './components/Mood'
+import Genre from './components/Genre'
 import NewReleases from './components/NewReleases'
 import RecentlyPlayed from './components/RecentlyPlayed'
 import TopPlaylists from './components/TopPlaylists'
 import YourPlaylists from './components/YourPlaylists'
 
-const MOODS = [
-	"party", "dance/electronic", "country", "chill", "workout", "study"
+const GENRES = [
+	"party", "dance/electronic", "chill", "workout", "study", "pop"
 ]
 
 export default async function Home() {
@@ -21,7 +21,7 @@ export default async function Home() {
 			<NewReleases />
 			{
 
-				MOODS.map(mood => <Mood mood={mood} />)
+				GENRES.map(genre => <Genre key={genre} genre={genre} />)
 			}
 			<Categories />
 		</div>

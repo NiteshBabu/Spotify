@@ -3,9 +3,7 @@
 import { tracksMutation } from '@/hooks/mutations'
 import { ITrack } from '@/interfaces/track'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
-import { useUser } from '@clerk/nextjs'
 import { CheckCircle2Icon, HeartIcon, PlusCircleIcon } from 'lucide-react'
-import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 export function LikeUnlikeButton({
@@ -19,8 +17,6 @@ export function LikeUnlikeButton({
 		// return <HeartIcon className='fill-zinc-600 stroke-zinc-600 animate-pulse' />
 		return <HeartIcon />
 
-	const router = useRouter()
-	const { isSignedIn } = useUser()
 	const [isLiked, setIsLiked] = useState(_isLiked)
 
 	useEffect(() => setIsLiked(_isLiked), [_isLiked])
@@ -30,10 +26,6 @@ export function LikeUnlikeButton({
 		<button
 			title={isLiked ? 'Unlike' : 'Like'}
 			onClick={() => {
-				if (!isSignedIn) {
-					router.push('/sign-in')
-					return
-				}
 				setIsLiked((old) => !old)
 				toggleLike.mutate({
 					action: isLiked ? 'unlike' : 'like',

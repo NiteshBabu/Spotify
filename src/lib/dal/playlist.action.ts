@@ -356,16 +356,39 @@ export async function getPinnedPlaylists() {
 		.where(eq(pinnedPlaylists.userId, userId!))
 }
 
-export async function createCuratedItem(item) {
 
+export async function createCuratedItem(item: { id: string, snapshot: any }) {
 	return await db
 		.insert(curatedItems)
 		.values({
 			id: item.id,
-			snapshot: item,
+			snapshot: item.snapshot,
 		})
 }
 
 export async function getCuratedItems() {
-	return await db.select().from(curatedItems)
+	const topPlaylists = [
+		"37i9dQZEVXbMDoHDwVN2tF",
+		"37i9dQZEVXbLRQDuF5jeBp",
+		"37i9dQZEVXbLZ52XmnySJg"
+	]
+
+	let curatedItemsRows = await db.select().from(curatedItems).orderBy(sql`snapshot->>'title'`)
+
+	if (!curatedItemsRows.length) {
+		await Promise.all(topPlaylists.map(async (id) => {
+			const externalPlaylist = await tryFetch(
+				() => spotifyFetch(`playlists/${id}`),
+				() => spotifyExternalFetch(`playlist?id=${id}`),
+			)
+			const parsedItem = parseSpotifyItem(externalPlaylist)
+			if (parsedItem) {
+				await createCuratedItem({ id: parsedItem.id, snapshot: parsedItem })
+			}
+		}))
+
+		curatedItemsRows = await db.select().from(curatedItems).orderBy(sql`snapshot->>'title'`)
+	}
+
+	return curatedItemsRows
 }

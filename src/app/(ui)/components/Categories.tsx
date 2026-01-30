@@ -19,9 +19,9 @@ function Categories() {
 				item?.type === 'skeleton' ? (
 					<BrowseCard item={null} key={`skeleton-${index}`} />
 				) : (
-					<div className="opacity-50 pointer-events-none">
+					<div className="opacity-50 pointer-events-none" key={item?.id}>
 
-						<BrowseCard item={item} key={item?.id} isFetching={isFetching} />
+						<BrowseCard item={item} isFetching={isFetching} />
 					</div>
 				)
 			)}

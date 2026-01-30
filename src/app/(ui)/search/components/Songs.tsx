@@ -35,10 +35,10 @@ function Songs({
 				<div className='flex flex-col justify-center'>
 					{tracks?.items.slice(0, 4).map((track) => (
 						<TrackNodeContextMenu
-							item={{ ...track, likedAt: likedSongsMap.get(track.id) }}>
+							item={{ ...track, likedAt: likedSongsMap.get(track.id) }} key={track.id}>
 							<div
 								className='flex items-center gap-3 hover:bg-subtle rounded-md group p-2'
-								key={track.id}>
+							>
 								<div className='relative w-10 h-10 shrink-0'>
 									<img
 										src={track.album.images?.[0].url}
@@ -58,11 +58,11 @@ function Songs({
 										className='hover:underline text-white'>
 										<p className=''>{track.name}</p>
 									</Link>
-									{track.artists.map((item, index) => (
-										<Link
-											className='opacity-80 text-sm comma hover:underline hover:opacity-100'
-											href={`/artist/${item.id}`}
-											key={index}>
+								{track.artists.map((item) => (
+									<Link
+										className='opacity-80 text-sm comma hover:underline hover:opacity-100'
+										href={`/artist/${item.id}`}
+										key={item.id}>
 											{item.name}
 										</Link>
 									))}

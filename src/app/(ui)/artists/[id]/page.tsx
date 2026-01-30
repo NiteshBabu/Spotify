@@ -7,7 +7,6 @@ import { IArtist } from '@/interfaces/artist'
 import { IPagination } from '@/interfaces/pagination'
 import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
-import { getFollowedArtists } from '@/lib/dal/artist.action'
 import { LibraryTrackItem, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import Link from 'next/link'
@@ -35,23 +34,14 @@ export interface IArtistExternal extends IArtist {
 export default async function Page({ params }: { params: { id: string } }) {
 	const { id } = await params
 
-	const [artist, followedArtists, topTracks] = await Promise.all([
+	const [artist, topTracks] = await Promise.all([
 		spotifyFetch<IArtist & IArtistExternal>(`/artists/${id}`),
-		getFollowedArtists(),
 		spotifyFetch<{ tracks: ITrack[] }>(`/artists/${id}/top-tracks`),
 	])
-	const followedArtistsSet = new Set(
-		followedArtists?.map((item) => item.artistId),
-	)
-	const isFollowing = !!(artist?.id && followedArtistsSet.has(artist.id))
 
-	// const artistId = artist?.id
-	// const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(
-	// 	artistId!,
-	// )
 	return (
 		<>
-			<div className='relative w-full overflow-hidden h-[28rem]'>
+			<div className='relative w-full overflow-hidden h-[28rem] @container'>
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-60'
 					style={{
@@ -63,11 +53,11 @@ export default async function Page({ params }: { params: { id: string } }) {
 					<img
 						src={artist?.images?.[0]?.url}
 						alt={artist?.name}
-						className='w-60 h-60 object-cover rounded-full shadow-2xl'
+						className='w-60 h-60 object-cover rounded-full shadow-2xl shrink-0'
 					/>
 
 					<div className='flex flex-col gap-4'>
-						<h1 className='text-8xl font-bold tracking-tight font-secondary'>
+						<h1 className='text-7xl @7xl:text-8xl font-bold tracking-tight font-secondary'>
 							{artist?.name}
 						</h1>
 						<p className='text-neutral-300 mt-4'>
@@ -124,9 +114,9 @@ export async function ArtistPage({ id }: { id: string }) {
 			<section className='px-8 mt-12'>
 				<h2 className='text-2xl font-bold mb-4'>Discography</h2>
 				<HorizontalScroller>
-					{albums?.items.map((album: IAlbum, index) => (
+					{albums?.items.map((album: IAlbum) => (
 						<BrowseCard
-							key={index}
+							key={album.id}
 							item={{
 								...parseSpotifyItem(album)!,
 								subtitles: [{ text: album.release_date.split('-')[0] }],

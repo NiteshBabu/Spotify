@@ -16,10 +16,9 @@ export function ArtistGallery({ images }: { images: { url: string }[] }) {
 		<>
 			<div className='grid grid-flow-col auto-cols-[200px] gap-4 overflow-x-auto pb-4'>
 				{images
-					?.sort(() => Math.random() - 0.5)
-					.map((img, indx) => (
+					?.map((img, indx) => (
 						<div
-							key={indx}
+							key={img.url}
 							className='relative w-full aspect-square cursor-pointer group'
 							onClick={() => openModal(indx)}>
 							<img

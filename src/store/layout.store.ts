@@ -18,7 +18,6 @@ interface LayoutState {
 export const useLayoutStore = create<LayoutState>((set, get) => ({
 	libraryMode: 'normal',
 	isPlayerCollapsed: true,
-	isLibraryCollapsed: false,
 
 	minimiseLibrary: () => set({ libraryMode: 'minimised' }),
 	expandLibrary: () => set({ libraryMode: 'expanded' }),

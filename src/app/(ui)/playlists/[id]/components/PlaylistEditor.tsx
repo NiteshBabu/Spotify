@@ -46,7 +46,7 @@ export function PlaylistEditor({
 		<>
 			<div className='relative z-10'>
 				<div className='flex gap-6 p-5 pt-10'>
-					<div className='h-60 w-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded overflow-hidden flex items-center justify-center'>
+					<div className='h-60 w-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded overflow-hidden flex items-center justify-center shrink-0'>
 						{playlist.image ? (
 							<img src={playlist.image} alt='' />
 						) : (
@@ -76,12 +76,12 @@ export function PlaylistEditor({
 										save()
 									}
 								}}
-								className='text-7xl font-bold bg-transparent outline-none'
+								className='text-5xl font-bold bg-transparent outline-none'
 							/>
 						) : (
 							<>
 								<h1
-									className='text-7xl font-bold cursor-pointer hover:underline group'
+									className='text-5xl font-bold cursor-pointer hover:underline group'
 									onClick={() => setEditingName(true)}>
 									{name}
 									<PenIcon

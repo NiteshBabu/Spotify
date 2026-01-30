@@ -30,8 +30,8 @@ const ListLayout = ({ items }: { items: LibraryItemBase[] }) => {
 				</div>
 			)}
 			<div className='overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2'>
-				{items.map((item, index) => (
-					<Node key={index} node={item} />
+				{items.map((item) => (
+					<Node key={item.id} node={item} />
 				))}
 			</div>
 		</>
@@ -45,11 +45,11 @@ const GridLayout = ({ items }: { items: LibraryItemBase[] }) => {
 				className={cn(
 					'grid',
 					libraryMode === 'expanded'
-						? 'grid-cols-[repeat(auto-fit,minmax(160px,1fr))]'
-						: 'grid-cols-[repeat(auto-fit,minmax(100px,1fr))]'
+						? 'grid-cols-[repeat(auto-fill,minmax(160px,1fr))]'
+						: 'grid-cols-[repeat(auto-fill,minmax(100px,1fr))]'
 				)}>
-				{items.map((item, index) => (
-					<Node key={index} node={item} />
+				{items.map((item) => (
+					<Node key={item.id} node={item} />
 				))}
 			</div>
 		</div>

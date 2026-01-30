@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 export async function requireUser() {
 	const { userId } = await auth()
 
-	if (!userId) throw Error("Unauthorized")
+	if (!userId) throw new Error("Unauthorized")
 
 	const existing = await db
 		.select({ id: users.id })

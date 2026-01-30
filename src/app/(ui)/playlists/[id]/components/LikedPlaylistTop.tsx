@@ -61,7 +61,7 @@ export const LikedPlaylistTop = ({
 					</PlaylistNodeContextMenu>
 				</div>
 			</div>
-			<div className='bg-linear-180 from-[#532bc0] to-transparent inset top-0 left-0 absolute w-full h-130'></div>
+			<div className='bg-linear-180 from-[#5930ca] to-transparent inset top-0 left-0 absolute w-full h-130'></div>
 		</>
 	)
 }

@@ -12,10 +12,9 @@ export function useFollowUnfollowToggle(id: string) {
 
 	return useMutation({
 		mutationFn: async (action: 'follow' | 'unfollow') => {
-			if (!isSignedIn || !isLoaded) {
-				router.push('/sign-in')
-				toast.info('Please log in first!')
-				return
+			if (!isLoaded || !isSignedIn) {
+				router.push(`/sign-in?after_sign_in_url=${window.location.href}`)
+				throw new Error("Please log in first!")
 			}
 			return action === 'follow' ? followArtist(id) : unfollowArtist(id)
 		},

@@ -3,7 +3,7 @@
 import { SpotifyLoader } from '@/components/SpotifyLoader'
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { cn } from '@/lib/utils'
-import { useSignIn } from '@clerk/nextjs'
+import { useClerk, useSignIn } from '@clerk/nextjs'
 import { ChevronLeft, EyeIcon, EyeOffIcon, InfoIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -12,7 +12,7 @@ import { OTPStep } from './components/OTPStep'
 
 export default function Page() {
 	const [email, setEmail] = useState<string | null>(null)
-
+	const { redirectToAfterSignIn } = useClerk()
 	const [password, setPassword] = useState('')
 	const [needsOtp, setNeedsOtp] = useState(false)
 	const [showPassword, setShowPasword] = useState(false)
@@ -45,7 +45,8 @@ export default function Page() {
 					session: result.createdSessionId,
 				})
 				toast.success('Logged in successfully!')
-				router.push('/')
+				redirectToAfterSignIn()
+
 			} else if (result && result.status === 'needs_second_factor') {
 				await signIn?.prepareSecondFactor({
 					strategy: 'email_code',

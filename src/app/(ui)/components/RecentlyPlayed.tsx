@@ -43,7 +43,7 @@ function RecentlyPlayed() {
 					item.type === 'skeleton' ? (
 						<BrowseCard key={`skeleton-${index}`} item={null} />
 					) : (
-						<BrowseCard item={item.trackSnapshot} isFetching={isPending} />
+						<BrowseCard key={item.trackSnapshot.id} item={item.trackSnapshot} isFetching={isPending} />
 					),
 				)}
 			</HorizontalScroller>

@@ -6,8 +6,8 @@ import SkeletonWrapper from '@/components/SkeletonWrapper'
 import { useSearch } from '@/hooks/queries/others'
 import { LibraryItemBase, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 
-function Mood({ mood }: { mood: string }) {
-  const { data: newReleases, isPending } = useSearch(`genre:${mood}`)
+function Genre({ genre }: { genre: string }) {
+  const { data: newReleases, isPending } = useSearch(`genre:${genre}`)
 
   const items: (LibraryItemBase | { type: 'skeleton' } | null)[] = isPending
     ? Array.from({ length: 10 }, () => ({
@@ -18,7 +18,7 @@ function Mood({ mood }: { mood: string }) {
   return (
     <div className='relative group'>
       <SkeletonWrapper isFetching={isPending} className='w-[40ch]'>
-        <h2 className='text-2xl font-bold mb-2 capitalize'>{mood}</h2>
+        <h2 className='text-2xl font-bold mb-2 capitalize'>{genre}</h2>
       </SkeletonWrapper>
       <HorizontalScroller>
         {items.map((item, index) =>
@@ -33,4 +33,4 @@ function Mood({ mood }: { mood: string }) {
   )
 }
 
-export default Mood
+export default Genre

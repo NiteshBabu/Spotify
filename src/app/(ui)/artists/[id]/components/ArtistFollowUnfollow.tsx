@@ -5,10 +5,13 @@ import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { artistsMutation } from '@/hooks/mutations'
 import { useFollowedArtists } from '@/hooks/queries/artists'
 import { cn } from '@/lib/utils'
+import { useUser } from '@clerk/nextjs'
 import { useMemo, useState } from 'react'
 import { IArtistExternal } from '../page'
 
 export function ArtistFollowUnfollow({ artist }: { artist: IArtistExternal }) {
+	const {isSignedIn} = useUser()
+
 	const { data: followedArtists, isPending: followedArtistsIsPending } =
 		useFollowedArtists()
 	const followedArtistsSet = useMemo(
@@ -31,9 +34,9 @@ export function ArtistFollowUnfollow({ artist }: { artist: IArtistExternal }) {
 				buttonType='outline'
 				onClick={() => {
 					followUnfollowToggle.mutate(isFollowing ? 'unfollow' : 'follow')
-					setIsFollowing((old) => !old)
+					isSignedIn && setIsFollowing((old) => !old)
 				}}
-				// disabled={followUnfollowToggle.isPending}
+			// disabled={followUnfollowToggle.isPending}
 			>
 				{isFollowing ? 'Following' : 'Follow'}
 			</SpotifyButton>

@@ -77,13 +77,13 @@ export default function BrowseCard({
 						item.subtitles.map((s, index) =>
 							s.href ? (
 								<Link
-									key={index}
+									key={s.href}
 									className="text-sm hover:underline inline after:content-[','] last:after:content-['']"
 									href={s.href ?? '#'}>
 									{s.text}
 								</Link>
 							) : (
-								<span className='opacity-60 text-sm' key={index}>
+								<span className='opacity-60 text-sm' key={`${item.id}-subtitle-${index}`}>
 									{s.text}
 								</span>
 							)

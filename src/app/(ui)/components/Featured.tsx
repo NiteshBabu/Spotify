@@ -4,30 +4,35 @@ import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { playlistsQuery } from '@/hooks/queries'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import Link from 'next/link'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 
 function Featured() {
 	const { data: featured, isPending } = playlistsQuery.useFeatured()
 	const { setMusic } = useMusicPlayer()
 
-	useEffect(() => {
-		if (!featured?.[0]?.color?.hex) return
-		document.documentElement.style.setProperty(
-			'--bg-color',
-			featured[0].color.hex,
-		)
+	const shuffledFeatured = useMemo(() => {
+		if (!featured) return []
+		return [...featured].sort(() => Math.random() - .5)
 	}, [featured])
 
+	useEffect(() => {
+		if (!shuffledFeatured?.[0]?.color?.hex) return
+		document.documentElement.style.setProperty(
+			'--bg-color',
+			shuffledFeatured[0].color.hex,
+		)
+	}, [shuffledFeatured])
+
 	return (
-		<section>
-			<div className='relative z-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
+		<section className='@container'>
+			<div className='relative z-10 grid @sm:grid-cols-2 @xl:grid-cols-3 @5xl:grid-cols-4 gap-3 @md:gap-4'>
 				{!isPending
-					? featured?.sort(() => Math.random() - .5).map((album) => (
+					? shuffledFeatured.map((album) => (
 						<Link
 							key={album.id}
 							href={`/albums/${album.id}`}
 							className='
-                  group flex items-center gap-4 h-16 rounded
+                  group flex items-center gap-2 @md:gap-4 h-14 @7xl:h-20 rounded
                   bg-white/5 backdrop-blur-xl backdrop-saturate-150
                   shadow-[0_8px_24px_rgba(0,0,0,0.35)]
                   hover:bg-white/20 transition
@@ -47,16 +52,17 @@ function Featured() {
 							<img
 								src={album.image}
 								alt={album.title}
-								className='h-full w-16 object-cover rounded-l'
+								className='h-full object-cover rounded-l aspect-square'
 							/>
 
-							<div className='flex-1 text-sm font-bold text-white line-clamp-2'>
+							<div className='flex-1 text-xs @7xl:text-md font-bold text-white line-clamp-2'>
 								{album.title}
 							</div>
 
-							<div className='opacity-0 group-hover:opacity-100 transition px-4'>
+							<div className='opacity-0 group-hover:opacity-100 transition px-2 @7xl:px-4 absolute right-0'>
 								<SpotifyButton
 									buttonType='play'
+									className='h-10 w-10 @7xl:h-12 @7xl:w-12'
 									onClick={(e) => {
 										e.preventDefault()
 										setMusic(album)
@@ -75,5 +81,5 @@ function Featured() {
 export default Featured
 
 const Skeleton = () => (
-	<div className='h-16 rounded bg-spotify/10 animate-pulse' />
+	<div className='h-14 @md:h-16 @lg:h-20 rounded bg-spotify/10 animate-pulse' />
 )

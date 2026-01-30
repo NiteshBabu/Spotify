@@ -4,6 +4,7 @@ import { useNavigationHistory } from '@/store/navigtionHistory.store'
 import { SignInButton, UserButton, useUser } from '@clerk/nextjs'
 import { BellIcon, HomeIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import BackForwardButtons from '../app/(ui)/components/BackForwardButtons'
 import Search from '../app/(ui)/components/Search'
 import { SpotifyLogo } from './icons'
@@ -54,8 +55,20 @@ export default function Header() {
 
 const UserSection = () => {
 	const { isSignedIn, isLoaded } = useUser()
+	const [mounted, setMounted] = useState(false)
 
-	return isLoaded && isSignedIn ? (
+	useEffect(() => {
+		setMounted(true)
+	}, [])
+
+
+	if (!mounted || !isLoaded) {
+		return (
+			<div className='h-12 w-12 rounded-full bg-elevated animate-pulse' />
+		)
+	}
+
+	return isSignedIn ? (
 		<UserButton />
 	) : (
 		<SignInButton>

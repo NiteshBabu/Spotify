@@ -91,7 +91,7 @@ export default function Library({
 							libraryMode === 'expanded' && 'flex justify-between'
 						)}>
 						<Filters />
-						<div className='flex flex-wrap-reverse items-center justify-between gap-10 mb-2'>
+						<div className='flex flex-wrap-reverse items-center justify-between gap-x-10 mb-2'>
 							<div className='relative'>
 								<SearchIcon
 									onClick={() => {

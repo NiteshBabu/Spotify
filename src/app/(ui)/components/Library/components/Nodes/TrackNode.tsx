@@ -51,12 +51,12 @@ export default function TrackNode({ node }: { node: LibraryTrackItem }) {
 							s.href ? (
 								<Link
 									className='after:content-[","] last:after:content-[""] hover:underline'
-									key={index}
+									key={s.href}
 									href={s.href}>
 									{s.text}
 								</Link>
 							) : (
-								s.text
+								<span key={`${node.id}-subtitle-${index}`}>{s.text}</span>
 							)
 						)}
 					</span>

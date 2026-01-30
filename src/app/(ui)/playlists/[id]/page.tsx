@@ -35,7 +35,7 @@ async function PlaylistPage({ id }: { id: string }) {
 	const liked = await getLikedSongs()
 	const likedMap = new Map(liked.map((l) => [l.trackId, l.likedAt]))
 	let tracks: (ITrack & LibraryTrackItem)[] | undefined = []
-	const color = await extractColorFromImageUrl(playlist.playlist?.image)
+	const color = await extractColorFromImageUrl(playlist.playlist?.image?.startsWith('http') ? playlist.playlist.image : null)
 
 	if (playlist.source === 'local') {
 		const trackIds = (
@@ -57,7 +57,7 @@ async function PlaylistPage({ id }: { id: string }) {
 				}))
 				.sort(
 					(x: LibraryTrackItem, y: LibraryTrackItem) =>
-						y.likedAt.getTime() - x.likedAt.getTime(),
+						(y.likedAt?.getTime() ?? 0) - (x.likedAt?.getTime() ?? 0),
 				)
 		}
 	} else {
@@ -66,6 +66,7 @@ async function PlaylistPage({ id }: { id: string }) {
 			likedAt: likedMap.get(t.id),
 		}))
 	}
+
 	return (
 		<div className='relative space-y-10'>
 			{playlist && tracks && (
@@ -79,8 +80,11 @@ async function PlaylistPage({ id }: { id: string }) {
 					)}
 				</div>
 			)}
+
 			<div className='px-8'>
-				<TracklistTable tracks={tracks} />
+				{tracks && tracks.length > 0 ?
+					<TracklistTable tracks={tracks} /> : <p className='text-center font-bold'>Songs will appear here</p>
+				}
 			</div>
 		</div>
 	)
