@@ -26,6 +26,15 @@ export function Filters() {
 			</button>
 			<button
 				className={`${
+					filter === 'folder'
+						? 'bg-white text-black hover:bg-white/90'
+						: 'bg-elevated hover:bg-elevated-secondary'
+				} px-4 py-1.5 hover:bg-neutral-700 rounded-full whitespace-nowrap cursor-pointer`}
+				onClick={() => setFilter('folder')}>
+				Folders
+			</button>
+			<button
+				className={`${
 					filter === 'artist'
 						? 'bg-white text-black hover:bg-white/90'
 						: 'bg-elevated hover:bg-elevated-secondary'

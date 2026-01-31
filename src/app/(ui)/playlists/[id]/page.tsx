@@ -81,7 +81,7 @@ async function PlaylistPage({ id }: { id: string }) {
 				</div>
 			)}
 
-			<div className='px-8'>
+			<div className='px-8 relative z-10'>
 				{tracks && tracks.length > 0 ?
 					<TracklistTable tracks={tracks} /> : <p className='text-center font-bold'>Songs will appear here</p>
 				}

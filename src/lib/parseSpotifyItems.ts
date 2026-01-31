@@ -38,12 +38,27 @@ export interface LibraryRootItem extends LibraryBase {
 	type: 'playlist' | 'folder'
 	isLiked: number
 	userId: string
-	parentId: string
+	parentId: string | null
 	position: number
-	trackCount: number
-	source: string
+	trackCount?: number
+	source?: string
 	createdAt?: Date
 	updatedAt?: Date
+	isExpanded?: boolean
+	playlistCount?: number
+	folderCount?: number
+}
+
+export interface LibraryFolderItem extends LibraryBase {
+	type: 'folder'
+	userId: string
+	parentId: string | null
+	position: number
+	isExpanded: boolean
+	createdAt?: Date
+	updatedAt?: Date
+	playlistCount?: number
+	folderCount?: number
 }
 
 export type LibraryItemBase =
@@ -52,6 +67,7 @@ export type LibraryItemBase =
 	| LibraryArtistItem
 	| LibraryAlbumItem
 	| LibraryRootItem
+	| LibraryFolderItem
 
 export function parseSpotifyItem(
 	item: any,
@@ -103,21 +119,39 @@ export function parseSpotifyItem(
 					})) || [],
 			}
 		case 'folder':
+			const playlistCount = item.playlistCount ?? 0
+			const folderCount = item.folderCount ?? 0
+			const totalCount = playlistCount + folderCount
+			
+			let subtitleText = 'Empty folder'
+			if (totalCount > 0) {
+				const parts: string[] = []
+				if (folderCount > 0) {
+					parts.push(`${folderCount} ${folderCount === 1 ? 'folder' : 'folders'}`)
+				}
+				if (playlistCount > 0) {
+					parts.push(`${playlistCount} ${playlistCount === 1 ? 'playlist' : 'playlists'}`)
+				}
+				subtitleText = parts.join(',')
+			}
+			
 			return {
 				id: item.id,
-				type: item.type ?? 'folder',
-				href: `/playlists/${item.id}`,
+				type: 'folder',
+				userId: item.userId,
+				href: `#`,
 				image: item.image ?? undefined,
 				title: item.name,
-				parentId: item.parentId,
+				parentId: item.parentId ?? null,
 				position: item.position,
+				isExpanded: item.isExpanded === 1,
+				playlistCount,
+				folderCount,
 				createdAt: item.createdAt,
+				updatedAt: item.updatedAt,
 				subtitles: [
 					{
-						text: `Playlist • ${item.totalTracks > 1
-								? `${item.totalTracks} songs`
-								: `${item.totalTracks} song`
-							}`,
+						text: subtitleText,
 					},
 				],
 			}

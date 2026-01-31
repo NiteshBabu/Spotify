@@ -24,28 +24,22 @@ export const playlists = pgTable(
 	'playlists',
 	{
 		id: text('id').primaryKey(),
-
 		userId: text('user_id')
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
 
+		parentId: text('parent_id'),
 		name: text('name').notNull().default('Playlist'),
 		image: text('image'),
 		description: text('description'),
-
 		type: text('type').notNull().default('playlist'),
-
 		isLiked: integer('is_liked').notNull().default(0),
-
 		source: text('source').notNull().default('local'),
-
 		position: integer('position').notNull().default(0),
 		trackCount: integer('track_count').notNull().default(0),
-
 		createdAt: timestamp('created_at', { withTimezone: true })
 			.defaultNow()
 			.notNull(),
-
 		updatedAt: timestamp('updated_at', { withTimezone: true })
 			.defaultNow()
 			.notNull(),
@@ -54,6 +48,7 @@ export const playlists = pgTable(
 		uniqueIndex('unique_liked_playlist_per_user')
 			.on(table.userId)
 			.where(sql`${table.isLiked} = 1`),
+		index('playlists_user_parent_idx').on(table.userId, table.parentId),
 	]
 )
 
@@ -149,6 +144,7 @@ export const curatedItems = pgTable(
 	'curated_items',
 	{
 		id: text('id').notNull(),
+		position: integer('position').notNull().default(0),
 		snapshot: jsonb('snapshot').notNull(),
 		last_synced: timestamp('last_synced', { withTimezone: true }).notNull().defaultNow()
 	}

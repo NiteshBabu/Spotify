@@ -1,16 +1,23 @@
 import { artistsQuery, playlistsQuery } from '@/hooks/queries'
 
+import { getLibraryItems } from '@/lib/dal/playlist.action'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { sortTimeByType } from '@/lib/utils'
 import { useLibraryStore } from '@/store/library.store'
+import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 export function useLibraryData() {
-	const { search, filter, orderBy } = useLibraryStore()
+	const { search, filter, orderBy, currentFolderId } = useLibraryStore()
 
 	const likedPlaylistQuery = playlistsQuery.useLikedPlaylist()
 	const pinnedPlaylistsQuery = playlistsQuery.usePinnedPlaylists()
-	const myPlaylistsQuery = playlistsQuery.useMyPlaylists()
+
+	const { data: allUserItems = [] } = useQuery({
+		queryKey: ['spotify', 'library'],
+		queryFn: getLibraryItems,
+		staleTime: 5 * 60 * 1000,
+	})
 
 	const followedArtistsQuery = artistsQuery.useFollowedArtists()
 	const followArtistIds = useMemo(
@@ -19,23 +26,50 @@ export function useLibraryData() {
 	)
 	const { data: _followedArtists } = artistsQuery.useArtists(followArtistIds)
 
-	const likedPlaylist = likedPlaylistQuery.data
-		? [parseSpotifyItem(likedPlaylistQuery.data)]
-		: []
+	const { folders, playlists } = useMemo(() => {
+		const itemsWithCounts = allUserItems.map((item) => {
+			if (item.type === 'folder') {
+				const playlistCount = allUserItems.filter(
+					(child) => child.parentId === item.id && child.type === 'playlist'
+				).length
+				const folderCount = allUserItems.filter(
+					(child) => child.parentId === item.id && child.type === 'folder'
+				).length
+				return { ...item, playlistCount, folderCount }
+			}
+			return item
+		})
 
-	const playlists = myPlaylistsQuery.data
-		? myPlaylistsQuery.data.map((p) => parseSpotifyItem(p))
-		: []
-	const followedArtists = _followedArtists
-		? _followedArtists.map((p) => parseSpotifyItem(p))
-		: []
+		const filteredFolders = itemsWithCounts
+			.filter((item) => item.type === 'folder' && item.parentId === currentFolderId)
+			.map((f) => parseSpotifyItem(f, 'folder'))
+
+		const filteredPlaylists = itemsWithCounts
+			.filter((item) => item.type === 'playlist' && item.parentId === currentFolderId)
+			.map((p) => parseSpotifyItem(p))
+
+		return {
+			folders: filteredFolders,
+			playlists: filteredPlaylists,
+		}
+	}, [allUserItems, currentFolderId])
+
+	const likedPlaylist =
+		currentFolderId === null && likedPlaylistQuery.data
+			? [parseSpotifyItem(likedPlaylistQuery.data)]
+			: []
+
+	const followedArtists =
+		currentFolderId === null && _followedArtists
+			? _followedArtists.map((p) => parseSpotifyItem(p))
+			: []
 
 	const pinnedIds = useMemo(
 		() => new Set(pinnedPlaylistsQuery.data?.map((p) => p.playlistId) ?? []),
 		[pinnedPlaylistsQuery.data]
 	)
 	const filteredEntity = useMemo(() => {
-		let items = [...likedPlaylist, ...playlists, ...followedArtists].filter(
+		let items = [...likedPlaylist, ...folders, ...playlists, ...followedArtists].filter(
 			(item): item is NonNullable<typeof item> => item !== null
 		)
 
@@ -99,6 +133,7 @@ export function useLibraryData() {
 		search,
 		orderBy,
 		likedPlaylist,
+		folders,
 		playlists,
 		followedArtists,
 		pinnedIds,

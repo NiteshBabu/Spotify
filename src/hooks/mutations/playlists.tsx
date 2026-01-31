@@ -9,6 +9,7 @@ import {
 	removeFromPlaylist,
 	unfollowPlaylist,
 	unpinPlaylist,
+	updateFolder,
 } from '@/lib/dal/playlist.action'
 import { LibraryRootItem } from '@/lib/parseSpotifyItems'
 import { useUser } from '@clerk/nextjs'
@@ -112,7 +113,7 @@ export function useFollowUnfollowPlaylist(
 					if (!res || !res.ok) {
 						throw new Error('Something went wrong')
 					}
-				
+
 					queryClient.invalidateQueries({
 						queryKey: ["spotify", "playlists"]
 					})
@@ -231,6 +232,55 @@ export function useInsertDeleteTrackInPlaylist() {
 
 		onError: (err) => {
 			toast.error(err.message)
+		},
+	})
+}
+
+export function useRenameFolder() {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: async ({ id, name }: { id: string; name: string }) => {
+			return updateFolder(id, { name })
+		},
+		onMutate: async ({ id, name }) => {
+			await queryClient.cancelQueries({ queryKey: ['spotify', 'library'] })
+			await queryClient.cancelQueries({ queryKey: ['spotify', 'folders'] })
+
+			const previousAllItems = queryClient.getQueryData(['spotify', 'library'])
+			const previousAllFolders = queryClient.getQueryData(['spotify', 'folders'])
+
+			queryClient.setQueryData<any[]>(['spotify', 'library'], (old) => {
+				if (!old) return old
+				return old.map((item) =>
+					item.id === id ? { ...item, name } : item
+				)
+			})
+
+			queryClient.setQueryData<any[]>(['spotify', 'folders'], (old) => {
+				if (!old) return old
+				return old.map((folder) =>
+					folder.id === id ? { ...folder, name } : folder
+				)
+			})
+
+			return { previousAllItems, previousAllFolders }
+		},
+		onError: (_err, _vars, context) => {
+			toast.error('Failed to rename folder')
+			if (context?.previousAllItems) {
+				queryClient.setQueryData(['spotify', 'library'], context.previousAllItems)
+			}
+			if (context?.previousAllFolders) {
+				queryClient.setQueryData(['spotify', 'folders'], context.previousAllFolders)
+			}
+		},
+		onSuccess: () => {
+			toast.success('Folder renamed successfully')
+		},
+		onSettled: () => {
+			queryClient.invalidateQueries({ queryKey: ['spotify', 'library'] })
+			queryClient.invalidateQueries({ queryKey: ['spotify', 'folders'] })
 		},
 	})
 }

@@ -127,6 +127,7 @@ export const curatedItems = sqliteTable(
 	'curated_items',
 	{
 		id: text('id').notNull(),
+		position: integer('position').notNull().default(0),
 		snapshot: text('snapshot', { mode: 'json' }).notNull(),
 		last_synced: integer('last_synced', { mode: 'timestamp_ms' }).notNull().defaultNow()
 	},

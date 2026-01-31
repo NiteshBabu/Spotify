@@ -7,7 +7,7 @@ import TopPlaylists from './components/TopPlaylists'
 import YourPlaylists from './components/YourPlaylists'
 
 const GENRES = [
-	"party", "dance/electronic", "chill", "workout", "study", "pop"
+	"chill", "pop", "workout", "study"
 ]
 
 export default async function Home() {

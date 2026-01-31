@@ -8,7 +8,7 @@ import {
 } from '@/drizzle/schema'
 import { ITrack } from '@/interfaces/track'
 import { db } from '@/lib/db'
-import { and, desc, eq, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -17,6 +17,277 @@ import { LibraryItemBase, parseSpotifyItem } from '../parseSpotifyItems'
 import { spotifyExternalFetch, spotifyFetch } from '../spotify.server'
 import { tryFetch } from '../utils'
 import { getUser } from './user.action'
+
+
+export async function createFolder(parentId?: string | null, customName?: string) {
+	const userId = await requireUser()
+
+	let name = customName
+
+	if (!name) {
+		const [existingFolders] = await db
+			.select({
+				count: sql<number>`count(*)`,
+			})
+			.from(playlists)
+			.where(and(eq(playlists.userId, userId!), eq(playlists.type, 'folder')))
+
+		name = `Folder #${existingFolders.count + 1}`
+	}
+
+	const id = nanoid()
+
+	const [folder] = await db
+		.insert(playlists)
+		.values({
+			id,
+			name,
+			userId: userId!,
+			parentId: parentId || null,
+			type: 'folder',
+			trackCount: 0,
+		})
+		.returning()
+
+	return folder
+}
+
+export async function getFolders() {
+	const userId = await requireUser()
+
+	return await db
+		.select()
+		.from(playlists)
+		.where(and(eq(playlists.userId, userId!), eq(playlists.type, 'folder')))
+		.orderBy(desc(playlists.position))
+}
+
+export async function getFolder(folderId: string) {
+	const userId = await requireUser()
+
+	const [folder] = await db
+		.select()
+		.from(playlists)
+		.where(
+			and(
+				eq(playlists.id, folderId),
+				eq(playlists.userId, userId!),
+				eq(playlists.type, 'folder')
+			)
+		)
+
+	if (!folder) throw new Error('Folder not found')
+
+	return folder
+}
+
+export async function getFolderContents(folderId: string) {
+	const userId = await requireUser()
+
+	const subfolders = await db
+		.select()
+		.from(playlists)
+		.where(
+			and(
+				eq(playlists.parentId, folderId),
+				eq(playlists.userId, userId!),
+				eq(playlists.type, 'folder')
+			)
+		)
+		.orderBy(playlists.position)
+
+	const folderPlaylists = await db
+		.select()
+		.from(playlists)
+		.where(
+			and(
+				eq(playlists.parentId, folderId),
+				eq(playlists.userId, userId!),
+				eq(playlists.type, 'playlist')
+			)
+		)
+		.orderBy(playlists.position)
+
+	return {
+		folders: subfolders,
+		playlists: folderPlaylists,
+	}
+}
+
+export async function updateFolder(
+	folderId: string,
+	data: { name?: string; image?: string; isExpanded?: boolean }
+) {
+	const userId = await requireUser()
+
+	const updateData: any = {}
+	if (data.name !== undefined) updateData.name = data.name
+	if (data.image !== undefined) updateData.image = data.image
+	if (data.isExpanded !== undefined)
+		updateData.isExpanded = data.isExpanded ? 1 : 0
+
+	await db
+		.update(playlists)
+		.set({ ...updateData, updatedAt: new Date() })
+		.where(
+			and(
+				eq(playlists.userId, userId!),
+				eq(playlists.id, folderId),
+				eq(playlists.type, 'folder')
+			)
+		)
+}
+
+export async function deleteFolder(folderId: string) {
+	const userId = await requireUser()
+
+	const subfolders = await db
+		.select()
+		.from(playlists)
+		.where(
+			and(
+				eq(playlists.parentId, folderId),
+				eq(playlists.userId, userId!),
+				eq(playlists.type, 'folder')
+			)
+		)
+
+	for (const subfolder of subfolders) {
+		await deleteFolder(subfolder.id)
+	}
+
+	await db
+		.update(playlists)
+		.set({ parentId: null })
+		.where(
+			and(
+				eq(playlists.parentId, folderId),
+				eq(playlists.userId, userId!),
+				eq(playlists.type, 'playlist')
+			)
+		)
+
+	await db
+		.delete(playlists)
+		.where(
+			and(
+				eq(playlists.userId, userId!),
+				eq(playlists.id, folderId),
+				eq(playlists.type, 'folder')
+			)
+		)
+
+}
+
+export async function moveToFolder(
+	itemId: string,
+	itemType: 'playlist' | 'folder',
+	targetFolderId: string | null
+) {
+	const userId = await requireUser()
+
+	if (itemType === 'folder' && targetFolderId === itemId) {
+		throw new Error('Cannot move folder into itself')
+	}
+
+	await db
+		.update(playlists)
+		.set({ parentId: targetFolderId, updatedAt: new Date() })
+		.where(
+			and(
+				eq(playlists.id, itemId),
+				eq(playlists.userId, userId!),
+				eq(playlists.type, itemType)
+			)
+		)
+
+}
+
+export async function getRootItems() {
+	const userId = await requireUser()
+
+	const rootFolders = await db
+		.select()
+		.from(playlists)
+		.where(
+			and(
+				eq(playlists.userId, userId!),
+				isNull(playlists.parentId),
+				eq(playlists.type, 'folder')
+			)
+		)
+		.orderBy(playlists.position)
+
+	const rootPlaylists = await db
+		.select()
+		.from(playlists)
+		.where(
+			and(
+				eq(playlists.userId, userId!),
+				isNull(playlists.parentId),
+				eq(playlists.type, 'playlist'),
+				eq(playlists.isLiked, 0)
+			)
+		)
+		.orderBy(desc(playlists.updatedAt))
+
+	return {
+		folders: rootFolders,
+		playlists: rootPlaylists,
+	}
+}
+
+export async function getLibraryItems() {
+	const userId = await requireUser()
+
+	return await db
+		.select()
+		.from(playlists)
+		.where(
+			and(
+				eq(playlists.userId, userId!),
+				eq(playlists.isLiked, 0)
+			)
+		)
+		.orderBy(desc(playlists.updatedAt))
+
+}
+
+export async function getFolderPlaylistCount(
+	folderId: string
+): Promise<number> {
+	const userId = await requireUser()
+
+	const [{ count: directCount }] = await db
+		.select({ count: sql<number>`count(*)` })
+		.from(playlists)
+		.where(
+			and(
+				eq(playlists.parentId, folderId),
+				eq(playlists.userId, userId!),
+				eq(playlists.type, 'playlist')
+			)
+		)
+
+	const subfolders = await db
+		.select()
+		.from(playlists)
+		.where(
+			and(
+				eq(playlists.parentId, folderId),
+				eq(playlists.userId, userId!),
+				eq(playlists.type, 'folder')
+			)
+		)
+
+	let subfolderCount = 0
+	for (const subfolder of subfolders) {
+		subfolderCount += await getFolderPlaylistCount(subfolder.id)
+	}
+
+	return directCount + subfolderCount
+}
+
 
 export async function getLikedPlaylist() {
 	const userId = await requireUser()
@@ -146,7 +417,13 @@ export async function getPlaylists() {
 	return await db
 		.select()
 		.from(playlists)
-		.where(and(eq(playlists.userId, userId!), eq(playlists.isLiked, 0)))
+		.where(
+			and(
+				eq(playlists.userId, userId!),
+				eq(playlists.isLiked, 0),
+				eq(playlists.type, 'playlist')
+			)
+		)
 		.orderBy(desc(playlists.updatedAt))
 }
 
@@ -154,6 +431,7 @@ export async function addToPlaylist(
 	playlistId: string,
 	track: ITrack & LibraryItemBase & { type: 'track' },
 ) {
+	console.log('Adding to playlist action', playlistId, track.id)
 	const userId = await requireUser()
 
 
@@ -163,7 +441,7 @@ export async function addToPlaylist(
 		.where(and(eq(playlists.userId, userId!), eq(playlists.id, playlistId)))
 
 	if (!playlist) throw new Error('Unauthorized')
-
+	console.log('Adding to playlist', playlistId, track.id)
 	await db.transaction(async (tx) => {
 		const inserted = await tx
 			.insert(playlistTracks)
@@ -183,7 +461,8 @@ export async function addToPlaylist(
 				})
 				.where(eq(playlists.id, playlist.id))
 		}
-		await db
+		console.log('Inserted to playlist', inserted)
+		await tx
 			.update(playlists)
 			.set({
 				image: track.album?.images[0]?.url ?? track.image,
@@ -363,19 +642,26 @@ export async function createCuratedItem(item: { id: string, snapshot: any }) {
 		.values({
 			id: item.id,
 			snapshot: item.snapshot,
-		})
+		}).onConflictDoNothing()
 }
 
 export async function getCuratedItems() {
 	const topPlaylists = [
 		"37i9dQZEVXbMDoHDwVN2tF",
+		"37i9dQZEVXbKXQ4mDTEBXq",
+		"37i9dQZEVXbKyJS56d1pgi",
 		"37i9dQZEVXbLRQDuF5jeBp",
-		"37i9dQZEVXbLZ52XmnySJg"
+		"37i9dQZEVXbLZ52XmnySJg",
+		"37i9dQZEVXbLnolsZ8PSNw",
+		"37i9dQZEVXbNfM2w2mq1B8",
+		"37i9dQZEVXbNxXF4SkHj9F",
+		"37i9dQZEVXbO3qyFxbkOE1",
+		"37i9dQZEVXbOa2lmxNORXQ",
 	]
 
-	let curatedItemsRows = await db.select().from(curatedItems).orderBy(sql`snapshot->>'title'`)
+	let curatedItemsRows = await db.select().from(curatedItems).orderBy(asc(curatedItems.position))
 
-	if (!curatedItemsRows.length) {
+	if (curatedItemsRows.length < topPlaylists.length) {
 		await Promise.all(topPlaylists.map(async (id) => {
 			const externalPlaylist = await tryFetch(
 				() => spotifyFetch(`playlists/${id}`),
@@ -385,9 +671,10 @@ export async function getCuratedItems() {
 			if (parsedItem) {
 				await createCuratedItem({ id: parsedItem.id, snapshot: parsedItem })
 			}
+			await new Promise((resolve) => setTimeout(resolve, 500)) // To avoid external api rate limits
 		}))
 
-		curatedItemsRows = await db.select().from(curatedItems).orderBy(sql`snapshot->>'title'`)
+		curatedItemsRows = await db.select().from(curatedItems).orderBy(asc(curatedItems.position))
 	}
 
 	return curatedItemsRows

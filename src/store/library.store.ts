@@ -10,28 +10,53 @@ interface LibraryState {
 	search: string
 	orderBy: LibraryOrderBy
 	filter: LibraryFilter
-	pane: {
-		parentId: string | null
-	}
+	currentFolderId: string | null
+	currentFolderName: string
+	navigationStack: { id: string | null, name: string }[]
 
-	openFolder: (id: string) => void
+	openFolder: (id: string, name: string) => void
 	goBack: () => void
+	canGoBack: () => boolean
 	setMode: (mode: LibraryMode) => void
 	setFilter: (filter: LibraryFilter) => void
 	setSearch: (search: string) => void
 	setOrderBy: (orderBy: LibraryOrderBy) => void
 }
 
-export const useLibraryStore = create<LibraryState>((set) => ({
+export const useLibraryStore = create<LibraryState>((set, get) => ({
 	mode: 'list',
 	search: '',
 	filter: null,
 	orderBy: 'timestamp',
-	pane: { parentId: null },
+	currentFolderId: null,
+	currentFolderName: 'Your Library',
+	navigationStack: [],
 
-	openFolder: (id: string) => set({ pane: { parentId: id } }),
+	openFolder: (id: string, name: string) => {
+		const { currentFolderId, currentFolderName } = get()
 
-	goBack: () => set({ pane: { parentId: null } }),
+		set((state) => ({
+			navigationStack: [...state.navigationStack, { id: currentFolderId, name: currentFolderName }],
+			currentFolderId: id,
+			currentFolderName: name,
+		}))
+	},
+
+	goBack: () => {
+		const { navigationStack } = get()
+		if (navigationStack.length === 0) return
+
+		const previous = navigationStack[navigationStack.length - 1]
+		const newStack = navigationStack.slice(0, -1)
+
+		set({
+			navigationStack: newStack,
+			currentFolderId: previous.id,
+			currentFolderName: previous.name,
+		})
+	},
+
+	canGoBack: () => get().navigationStack.length > 0,
 
 	setFilter: (filter) =>
 		set({

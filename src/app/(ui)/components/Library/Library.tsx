@@ -9,6 +9,7 @@ import { useLibraryStore } from '@/store/library.store'
 import { useUser } from '@clerk/nextjs'
 import {
 	ChevronDown,
+	ChevronLeft,
 	FolderIcon,
 	LibraryIcon,
 	Maximize2,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
+import { CreateFolderPopup } from './components/CreateFolderPopup'
 import { CreatePlaylistPopup } from './components/CreatePlaylistPopup'
 import { Filters } from './components/Filters'
 import LibraryLayout from './components/LibraryLayout'
@@ -34,26 +36,46 @@ export default function Library({
 }) {
 	const { isSignedIn } = useUser()
 
-	const { mode, search, setSearch, orderBy } = useLibraryStore()
+	const {
+		mode,
+		search,
+		setSearch,
+		orderBy,
+		currentFolderId,
+		currentFolderName,
+		goBack,
+		canGoBack,
+	} = useLibraryStore()
 	const { libraryMode, collapseLibrary } = useLayoutStore()
 	const [librarySearchOpen, setLibrarySearchOpen] = useState(false)
 	const libSearchRef = useRef<HTMLInputElement>(null)
 
+	const isInFolder = currentFolderId !== null
+
 	return (
-		<div className='h-full flex flex-col text-sm group/library relative'>
+		<div className='h-full flex flex-col text-sm group/library relative @container'>
 			<div className='pr-4'>
 				{isSignedIn && (
-					<div className='flex flex-wrap gap-2 items-center justify-between mb-4'>
-						<div className='flex items-center font-semibold -translate-x-7 text-base gap-2 group-hover/library:translate-x-0 group-hover/library:gap-1 duration-300'>
-							<button
-								className='pr-1 cursor-pointer opacity-80 hover:opacity-100 hover:brightness-125'
-								onClick={collapseLibrary}>
-								<LibraryIcon
-									size={18}
-									className='opacity-0 group-hover/library:opacity-100 duration-300'
-								/>
-							</button>
-							Your Library
+					<div className='flex gap-2 items-center justify-between mb-4'>
+						<div className='flex items-center font-semibold text-base gap-2 duration-300'>
+							{isInFolder ? (
+								<button
+									onClick={goBack}
+									disabled={!canGoBack()}
+									className='rounded-full p-1 text-primary cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:bg-subtle duration-200'>
+									<ChevronLeft size={24} className='stroke-[1.5px]' />
+								</button>
+							) : (
+								<button
+									className='pr-1 cursor-pointer opacity-80 hover:opacity-100 hover:brightness-125 -ml-7 group-hover/library:ml-0 duration-300'
+									onClick={collapseLibrary}>
+									<LibraryIcon
+										size={18}
+										className='opacity-0 group-hover/library:opacity-100 duration-300'
+									/>
+								</button>
+							)}
+							<span className='line-clamp-1'>{currentFolderName}</span>
 						</div>
 
 						<div className='flex items-center gap-2 pr-10'>
@@ -63,7 +85,19 @@ export default function Library({
 										className='flex gap-1 rounded-full bg-accent items-center justify-between px-4 py-2 cursor-pointer hover:brightness-125 duration-300 font-bold'
 										title='Create Playlist'>
 										<PlusIcon size={20} className='stroke-2 opacity-80' />
-										Create
+										<span className='hidden @min-[300px]:flex'>
+											Create
+										</span>
+									</button>
+								}
+							/>
+
+							<CreateFolderPopup
+								trigger={
+									<button
+										className='flex gap-1 rounded-full bg-accent items-center justify-between px-4 py-2 cursor-pointer hover:brightness-125 duration-300 font-bold'
+										title='Create Folder'>
+										<FolderIcon size={20} className='stroke-2 opacity-80' />
 									</button>
 								}
 							/>
@@ -106,11 +140,11 @@ export default function Library({
 									type='search'
 									className={cn(
 										'bg-subtle rounded py-1 outline-none duration-300 max-w-0 text-white',
-										librarySearchOpen && 'max-w-100 px-3 pl-8'
+										librarySearchOpen && 'min-w-fit px-3 pl-8'
 									)}
 									onChange={(e) => setSearch(e.target.value)}
 									onBlur={() => {
-										if(search) return
+										if (search) return
 										setLibrarySearchOpen(false)
 									}}
 									ref={libSearchRef}
@@ -121,7 +155,10 @@ export default function Library({
 							<div className='ml-auto'>
 								<LibraryContextMenu>
 									<div className='flex items-center gap-1 opacity-60 hover:scale-105 hover:opacity-100 cursor-pointer duration-300'>
-										{LibraryOrderBy[orderBy]} {LibraryModeIcons[mode]}
+										<span className='hidden @min-[200px]:flex'>
+											{LibraryOrderBy[orderBy]}
+										</span>
+										{LibraryModeIcons[mode]}
 									</div>
 								</LibraryContextMenu>
 							</div>
@@ -148,9 +185,6 @@ export default function Library({
 			</div>
 
 			{isSignedIn && <LibraryLayout />}
-			{/* TODO: Spotify Like Folder Items */}
-			{/* <FolderItem name='Party' playlistCount={10} />
-			<FolderItem name='Wedding' playlistCount={3} /> */}
 		</div>
 	)
 }

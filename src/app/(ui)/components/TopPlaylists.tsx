@@ -2,38 +2,27 @@
 
 import BrowseCard from '@/components/BrowseCard'
 import HorizontalScroller from '@/components/HorizontalScroller'
+import SkeletonWrapper from '@/components/SkeletonWrapper'
 import { getCuratedItems } from '@/lib/dal/playlist.action'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { useQuery } from '@tanstack/react-query'
 
-const topPlaylists = [
-  "37i9dQZEVXbMDoHDwVN2tF",
-  "37i9dQZEVXbLRQDuF5jeBp",
-  "37i9dQZEVXbLZ52XmnySJg"
-]
 
 function TopPlaylists() {
-  // const playlistQueries = useQueries({
-  //   queries: topPlaylists.map(id => ({
-  //     queryKey: ['spotify', 'playlist', id],
-  //     queryFn: () => getPlaylist(id),
-  //     select: d => {
-  //       console.log({ d })
-  //       return d
-  //     }
-  //   }))
-  // })
 
-
-  const { data: playlists } = useQuery({
+  const { data: playlists, isPending } = useQuery({
     queryFn: getCuratedItems,
     queryKey: ['spotify', 'curated-items']
   })
 
   return (
-    <div className='relative group'>
+    <div >
+
+      <SkeletonWrapper isFetching={isPending} className='w-[40ch]'>
+        <h2 className='text-2xl font-bold mb-2'>Global Hits</h2>
+      </SkeletonWrapper>
       <HorizontalScroller>
-        {playlists?.map((item, index) => <BrowseCard item={item.snapshot as LibraryItemBase} key={item?.id} />)}
+        {playlists?.map((item) => <BrowseCard item={item.snapshot as LibraryItemBase} key={item?.id} />)}
       </HorizontalScroller>
     </div>
   )

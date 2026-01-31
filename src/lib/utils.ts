@@ -5,20 +5,43 @@ import { clsx, type ClassValue } from 'clsx'
 import { formatDuration, intervalToDuration } from 'date-fns'
 import { twMerge } from 'tailwind-merge'
 import { getPlaylist } from './dal/playlist.action'
-import { LibraryItemBase, parseSpotifyItem } from './parseSpotifyItems'
+import { LibraryFolderItem, LibraryItemBase, parseSpotifyItem } from './parseSpotifyItems'
 import { spotifyClientFetch } from './spotify.client'
+
+export interface FolderTree extends LibraryFolderItem {
+	children: FolderTree[]
+}
+
+export function buildFolderTree(folders: LibraryFolderItem[]): FolderTree[] {
+	const folderMap = new Map<string, FolderTree>()
+	const rootFolders: FolderTree[] = []
+
+	folders.forEach((folder) => {
+		folderMap.set(folder.id, { ...folder, children: [] })
+	})
+
+	folders.forEach((folder) => {
+		const node = folderMap.get(folder.id)!
+		if (folder.parentId && folderMap.has(folder.parentId)) {
+			folderMap.get(folder.parentId)!.children.push(node)
+		} else {
+			rootFolders.push(node)
+		}
+	})
+
+	return rootFolders
+}
 
 export function formatDurationHuman(ms: number, type = 'long') {
 	const duration = intervalToDuration({ start: 0, end: ms })
 	return type === 'long'
 		? formatDuration(duration, {
-				format: ['hours', 'minutes', 'seconds'],
-				zero: false,
-				delimiter: ' ',
-		  })
-		: `${duration.minutes ?? '0'}:${
-				duration.seconds?.toString().padStart(2, '0') ?? '00'
-		  }`
+			format: ['hours', 'minutes', 'seconds'],
+			zero: false,
+			delimiter: ' ',
+		})
+		: `${duration.minutes ?? '0'}:${duration.seconds?.toString().padStart(2, '0') ?? '00'
+		}`
 }
 
 export function cn(...inputs: ClassValue[]) {

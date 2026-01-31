@@ -28,7 +28,7 @@ export default function Header() {
 				<BackForwardButtons />
 			</div>
 
-			<div className='ml-32 flex max-w-[550px] flex-1 items-center gap-2'>
+			<div className='flex max-w-[550px] flex-1 items-center gap-2'>
 				<Link
 					href='/'
 					onClick={goHome}
@@ -41,10 +41,8 @@ export default function Header() {
 			</div>
 
 			<div className='flex items-center gap-4'>
-				<SpotifyButton buttonType='premium'>Explore Premium</SpotifyButton>
-
-				<SpotifyButton buttonType='square' aria-label='Notifications'>
-					<BellIcon />
+				<SpotifyButton buttonType='clear' aria-label='Notifications' title='Coming Soon' disabled>
+					<BellIcon className='-rotate-35' size={20} />
 					<span className='sr-only'>Unread notifications</span>
 				</SpotifyButton>
 				<UserSection />
