@@ -1,4 +1,5 @@
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
+import { useDraggableItem } from '@/hooks/useDragAndDrop'
 import { LibraryRootItem } from '@/lib/parseSpotifyItems'
 import { cn } from '@/lib/utils'
 import { useLayoutStore } from '@/store/layout.store'
@@ -13,6 +14,13 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 	const { mode } = useLibraryStore()
 	const { libraryMode } = useLayoutStore()
 
+	const { ref: dragRef, isDragging } = useDraggableItem({
+		id: node.id,
+		type: 'playlist',
+		title: node.title,
+		parentId: node.parentId,
+	})
+
 	if (['grid', 'grid-compact'].includes(mode))
 		return <PlaylistNodeGrid node={node} mode={mode} />
 	if (mode === 'compact') return <PlaylistNodeCompact node={node} />
@@ -20,7 +28,11 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
 			<div
-				className='grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300'
+				ref={dragRef as React.RefObject<HTMLDivElement>}
+				className={cn(
+					'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300',
+					isDragging && 'opacity-50',
+				)}
 				id={node.isLiked ? 'liked-playlist' : `library-playlist-${node.id}`}>
 				<div className='flex gap-3 items-center'>
 					<div className='relative grid place-content-center shrink-0 w-12 h-12 rounded'>
@@ -85,9 +97,21 @@ const PlaylistNodeGrid = ({
 	mode: LibraryMode
 }) => {
 	const { setMusic } = useMusicPlayer()
+	const { ref: dragRef, isDragging } = useDraggableItem({
+		id: node.id,
+		type: 'playlist',
+		title: node.title,
+		parentId: node.parentId,
+	})
+
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='grid items-center gap-2 p-2 rounded group hover:bg-subtle cursor-pointer duration-300 '>
+			<div
+				ref={dragRef as React.RefObject<HTMLDivElement>}
+				className={cn(
+					'grid items-center gap-2 p-2 rounded group hover:bg-subtle cursor-pointer duration-300',
+					isDragging && 'opacity-50',
+				)}>
 				<div className='relative'>
 					{node.image ? (
 						<img
@@ -130,13 +154,22 @@ const PlaylistNodeGrid = ({
 
 const PlaylistNodeCompact = ({ node }: { node: LibraryRootItem }) => {
 	const { libraryMode } = useLayoutStore()
+	const { ref: dragRef, isDragging } = useDraggableItem({
+		id: node.id,
+		type: 'playlist',
+		title: node.title,
+		parentId: node.parentId,
+	})
+
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
 			<div
+				ref={dragRef as React.RefObject<HTMLDivElement>}
 				className={cn(
 					libraryMode === 'expanded' &&
 						'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3',
-					'p-1.5 rounded group hover:bg-subtle cursor-pointer duration-300'
+					'p-1.5 rounded group hover:bg-subtle cursor-pointer duration-300',
+					isDragging && 'opacity-50',
 				)}>
 				<div className='flex gap-1 items-center truncate'>
 					<span className='font-medium text-white truncate text-base leading-5'>

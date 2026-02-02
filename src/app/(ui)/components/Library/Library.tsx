@@ -6,6 +6,7 @@ import { LibraryModeIcons, LibraryOrderBy } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { useLayoutStore } from '@/store/layout.store'
 import { useLibraryStore } from '@/store/library.store'
+import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
 import { useUser } from '@clerk/nextjs'
 import {
 	ChevronDown,
@@ -18,12 +19,13 @@ import {
 	SearchIcon,
 } from 'lucide-react'
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CreateFolderPopup } from './components/CreateFolderPopup'
 import { CreatePlaylistPopup } from './components/CreatePlaylistPopup'
 import { Filters } from './components/Filters'
-import LibraryLayout from './components/LibraryLayout'
+import LibraryLayout, { useAvailableTypes } from './components/LibraryLayout'
 import LibraryContextMenu from './components/NodeContextMenus/LibraryContextMenu'
+import { useLibraryData } from './hooks/useLibraryData'
 
 export interface IFilters {
 	type: IEntityType
@@ -35,6 +37,8 @@ export default function Library({
 	onToggleExpand: () => void
 }) {
 	const { isSignedIn } = useUser()
+	const items = useLibraryData()
+	const availableTypes = useAvailableTypes(items)
 
 	const {
 		mode,
@@ -49,8 +53,43 @@ export default function Library({
 	const { libraryMode, collapseLibrary } = useLayoutStore()
 	const [librarySearchOpen, setLibrarySearchOpen] = useState(false)
 	const libSearchRef = useRef<HTMLInputElement>(null)
+	const backButtonRef = useRef<HTMLButtonElement>(null)
+	const [isBackButtonDragOver, setIsBackButtonDragOver] = useState(false)
 
 	const isInFolder = currentFolderId !== null
+
+	// Setup drag-over for back button
+	useEffect(() => {
+		const element = backButtonRef.current
+		if (!element || !isInFolder) return
+
+		let dragOverTimeout: NodeJS.Timeout | null = null
+
+		return dropTargetForElements({
+			element,
+			onDragEnter: () => {
+				setIsBackButtonDragOver(true)
+				// Navigate back after hovering for a short time
+				dragOverTimeout = setTimeout(() => {
+					goBack()
+				}, 800) // 800ms delay before navigating back
+			},
+			onDragLeave: () => {
+				setIsBackButtonDragOver(false)
+				if (dragOverTimeout) {
+					clearTimeout(dragOverTimeout)
+					dragOverTimeout = null
+				}
+			},
+			onDrop: () => {
+				setIsBackButtonDragOver(false)
+				if (dragOverTimeout) {
+					clearTimeout(dragOverTimeout)
+					dragOverTimeout = null
+				}
+			},
+		})
+	}, [isInFolder, goBack])
 
 	return (
 		<div className='h-full flex flex-col text-sm group/library relative @container'>
@@ -60,9 +99,13 @@ export default function Library({
 						<div className='flex items-center font-semibold text-base gap-2 duration-300'>
 							{isInFolder ? (
 								<button
+									ref={backButtonRef}
 									onClick={goBack}
 									disabled={!canGoBack()}
-									className='rounded-full p-1 text-primary cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:bg-subtle duration-200'>
+									className={cn(
+										'rounded-full p-1 text-primary cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:bg-subtle duration-200',
+										isBackButtonDragOver && 'bg-spotify/20 scale-110'
+									)}>
 									<ChevronLeft size={24} className='stroke-[1.5px]' />
 								</button>
 							) : (
@@ -124,7 +167,7 @@ export default function Library({
 						className={cn(
 							libraryMode === 'expanded' && 'flex justify-between'
 						)}>
-						<Filters />
+						<Filters availableTypes={availableTypes} />
 						<div className='flex flex-wrap-reverse items-center justify-between gap-x-10 mb-2'>
 							<div className='relative'>
 								<SearchIcon

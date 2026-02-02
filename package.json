@@ -11,6 +11,7 @@
 		"deploy": "bun run build && wrangler deploy"
 	},
 	"dependencies": {
+		"@atlaskit/pragmatic-drag-and-drop": "^1.7.7",
 		"@clerk/nextjs": "^6.36.5",
 		"@neondatabase/serverless": "^1.0.2",
 		"@radix-ui/react-context-menu": "^2.2.16",

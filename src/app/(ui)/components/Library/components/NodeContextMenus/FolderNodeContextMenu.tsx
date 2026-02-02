@@ -251,8 +251,8 @@ export default function FolderNodeContextMenu({
           <DialogHeader>
             <DialogTitle className='text-2xl'>Delete folder?</DialogTitle>
             <DialogDescription>
-              This will delete <span className='font-bold'>{item.title}</span>.
-              All playlists inside will be moved to the root.
+              This will delete <span className='font-bold'>{item.title}</span> & nested folders
+              excluding the playlists. Playlists inside will be moved to the root.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className='flex items-center gap-4'>

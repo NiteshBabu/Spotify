@@ -1,4 +1,6 @@
+import { useDraggableItem, useDropTarget } from '@/hooks/useDragAndDrop'
 import { LibraryFolderItem } from '@/lib/parseSpotifyItems'
+import { cn } from '@/lib/utils'
 import { useLayoutStore } from '@/store/layout.store'
 import { useLibraryStore } from '@/store/library.store'
 import { formatDistanceToNow } from 'date-fns'
@@ -12,10 +14,27 @@ export default function FolderNode({ node }: FolderNodeProps) {
   const { mode, openFolder } = useLibraryStore()
   const { libraryMode } = useLayoutStore()
 
+  const { ref: dragRef, isDragging } = useDraggableItem({
+    id: node.id,
+    type: 'folder',
+    title: node.title,
+    parentId: node.parentId,
+  })
+
+  const { ref: dropRef, isOver } = useDropTarget(node.id, 'folder', node.title)
+
   const handleClick = (e: React.MouseEvent) => {
-    if (e.button === 0) {
-      openFolder(node.id, node.title)
+    // Don't open folder if it was just dragged
+    if (isDragging) {
+      e.preventDefault()
+      return
     }
+    openFolder(node.id, node.title)
+  }
+
+  const setRefs = (element: HTMLDivElement | null) => {
+    ; (dragRef as React.RefObject<HTMLDivElement | null>).current = element
+      ; (dropRef as React.RefObject<HTMLDivElement | null>).current = element
   }
 
   if (['grid', 'grid-compact'].includes(mode))
@@ -25,8 +44,13 @@ export default function FolderNode({ node }: FolderNodeProps) {
 
   return (
     <div
-      onMouseDown={handleClick}
-      className='grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300'>
+      ref={setRefs}
+      onClick={handleClick}
+      className={cn(
+        'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300',
+        isDragging && 'opacity-50',
+        isOver && 'bg-spotify/20 ring-2 ring-spotify ring-inset',
+      )}>
       <div className='flex gap-3 items-center'>
         <div className='relative grid place-content-center shrink-0 w-12 h-12 rounded'>
           {node.image ? (
@@ -72,16 +96,37 @@ const FolderNodeGrid = ({ node }: { node: LibraryFolderItem }) => {
   const { mode } = useLibraryStore()
   const { openFolder } = useLibraryStore()
 
+  const { ref: dragRef, isDragging } = useDraggableItem({
+    id: node.id,
+    type: 'folder',
+    title: node.title,
+    parentId: node.parentId,
+  })
+
+  const { ref: dropRef, isOver } = useDropTarget(node.id, 'folder', node.title)
+
   const handleClick = (e: React.MouseEvent) => {
-    if (e.button === 0) {
-      openFolder(node.id, node.title)
+    if (isDragging) {
+      e.preventDefault()
+      return
     }
+    openFolder(node.id, node.title)
+  }
+
+  const setRefs = (element: HTMLDivElement | null) => {
+    ; (dragRef as React.RefObject<HTMLDivElement | null>).current = element
+      ; (dropRef as React.RefObject<HTMLDivElement | null>).current = element
   }
 
   return (
     <div
-      onMouseDown={handleClick}
-      className='grid items-center gap-2 p-2 rounded-md group hover:bg-subtle cursor-pointer duration-300'>
+      ref={setRefs}
+      onClick={handleClick}
+      className={cn(
+        'grid items-center gap-2 p-2 rounded-md group hover:bg-subtle cursor-pointer duration-300',
+        isDragging && 'opacity-50',
+        isOver && 'bg-spotify/20 ring-2 ring-spotify ring-inset',
+      )}>
       <div className='relative aspect-square grid place-content-center bg-subtle-secondary/50 rounded-md'>
         {node.image ? (
           <img
@@ -109,16 +154,37 @@ const FolderNodeCompact = ({ node }: { node: LibraryFolderItem }) => {
   const { libraryMode } = useLayoutStore()
   const { openFolder } = useLibraryStore()
 
+  const { ref: dragRef, isDragging } = useDraggableItem({
+    id: node.id,
+    type: 'folder',
+    title: node.title,
+    parentId: node.parentId,
+  })
+
+  const { ref: dropRef, isOver } = useDropTarget(node.id, 'folder', node.title)
+
   const handleClick = (e: React.MouseEvent) => {
-    if (e.button === 0) {
-      openFolder(node.id, node.title)
+    if (isDragging) {
+      e.preventDefault()
+      return
     }
+    openFolder(node.id, node.title)
+  }
+
+  const setRefs = (element: HTMLDivElement | null) => {
+    ; (dragRef as React.RefObject<HTMLDivElement | null>).current = element
+      ; (dropRef as React.RefObject<HTMLDivElement | null>).current = element
   }
 
   return (
     <div
-      onMouseDown={handleClick}
-      className='flex items-center justify-between gap-2 p-2 rounded-md group hover:bg-subtle cursor-pointer duration-300'>
+      ref={setRefs}
+      onClick={handleClick}
+      className={cn(
+        'flex items-center justify-between gap-2 p-2 rounded-md group hover:bg-subtle cursor-pointer duration-300',
+        isDragging && 'opacity-50',
+        isOver && 'bg-spotify/20 ring-2 ring-spotify ring-inset',
+      )}>
       <div className='flex gap-2 items-center truncate min-w-0'>
         <FolderIcon className='text-spotify fill-spotify shrink-0' size={20} />
         <p className='font-medium text-white truncate'>{node.title}</p>
