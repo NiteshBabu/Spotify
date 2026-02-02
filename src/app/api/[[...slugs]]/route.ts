@@ -1,6 +1,7 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
+import { getClientIdentifier, rateLimiters } from '@/lib/rateLimit'
 import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import { extractColorFromImageUrl } from '@/lib/utils.server'
 import { Elysia } from 'elysia'
@@ -12,7 +13,6 @@ const FOCUS_ID = '0JQ5DAqbMKFE0gY5aqcxVT'
 
 export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 
-	// Homepage aggregator
 	.get('/homepage', async () => {
 		const newReleases = await spotifyFetch('browse/new-releases?market=US')
 		const featured = await spotifyFetch('browse/featured-playlists?market=US')
@@ -162,7 +162,7 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 			return new Error('Server error')
 		}
 	})
-	.get('/search', async ({ query }) => {
+	.get('/search', async ({ query, request }) => {
 		const { q } = query
 		return await spotifyFetch(
 			`search?${new URLSearchParams({
@@ -177,16 +177,55 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 
 const spotifyExternalRoutes = new Elysia({
 	prefix: 'api/spotify/external',
-}).get('/artist-overview', async ({ query }) => {
-	const { id } = query
-	return await spotifyExternalFetch(`artist_overview?id=${id}`)
-}).get('/seed-to-playlist', async ({ query }) => {
-	const { uri } = query
-	return await spotifyExternalFetch(`seed_to_playlist?uri=spotify:${uri}`)
 })
+	.get('/artist-overview', async ({ query }: any) => {
+		const { id } = query
+		return await spotifyExternalFetch(`artist_overview?id=${id}`)
+	})
+	.get('/seed-to-playlist', async ({ query }: any) => {
+		const { uri } = query
+		return await spotifyExternalFetch(`seed_to_playlist?uri=spotify:${uri}`)
+	})
 
 const spotify = new Elysia().use([spotifyRoutes, spotifyExternalRoutes])
 
-export const GET = spotify.fetch
+// Wrap with rate limiting
+export const GET = async (request: Request) => {
+	const identifier = getClientIdentifier(request)
+	const result = rateLimiters.standard.check(identifier)
+
+	if (!result.success) {
+		return Response.json(
+			{
+				error: 'Rate limit exceeded',
+				message: `Too many requests. Please try again in ${Math.ceil((result.reset * 1000 - Date.now()) / 1000)} seconds.`,
+			},
+			{
+				status: 429,
+				headers: {
+					'X-RateLimit-Limit': result.limit.toString(),
+					'X-RateLimit-Remaining': result.remaining.toString(),
+					'X-RateLimit-Reset': result.reset.toString(),
+					'Retry-After': Math.ceil(
+						(result.reset * 1000 - Date.now()) / 1000,
+					).toString(),
+				},
+			},
+		)
+	}
+
+	const response = await spotify.fetch(request)
+
+	const headers = new Headers(response.headers)
+	headers.set('X-RateLimit-Limit', result.limit.toString())
+	headers.set('X-RateLimit-Remaining', result.remaining.toString())
+	headers.set('X-RateLimit-Reset', result.reset.toString())
+
+	return new Response(response.body, {
+		status: response.status,
+		statusText: response.statusText,
+		headers,
+	})
+}
 
 
