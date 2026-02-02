@@ -20,7 +20,7 @@ export default function TrackNode({ node }: { node: LibraryTrackItem }) {
 	// defaults to list
 	return (
 		<div
-			className='flex items-center justify-between gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300'
+			className='flex items-center justify-between gap-3 p-2 rounded-sm group hover:bg-subtle cursor-pointer duration-300'
 			onClick={() => router.push(`/${node.type}s/${node.id}`)}>
 			<div className='flex items-center gap-3'>
 				<div className='relative w-12 h-12 shrink-0 grid place-content-center'>
@@ -28,7 +28,7 @@ export default function TrackNode({ node }: { node: LibraryTrackItem }) {
 						<img
 							src={node.image}
 							alt={node.title}
-							className='rounded object-cover'
+							className='rounded-sm object-cover'
 						/>
 					) : (
 						<FileMusicIcon />
@@ -85,13 +85,13 @@ const TrackNodeGrid = ({
 
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='grid items-center gap-2 p-2 rounded-md group hover:bg-subtle cursor-pointer duration-300'>
+			<div className='grid items-center gap-2 p-2 rounded-sm group hover:bg-subtle cursor-pointer duration-300'>
 				<div className='relative aspect-square grid place-content-center'>
 					{node.image ? (
 						<img
 							src={node.image}
 							alt={node.title}
-							className='rounded-md object-cover w-full h-full'
+							className='rounded-sm object-cover w-full h-full'
 						/>
 					) : (
 						<FileMusicIcon />
@@ -122,7 +122,7 @@ const TrackNodeCompact = ({ node }: { node: LibraryTrackItem }) => {
 
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='flex items-center justify-between gap-2 p-2 rounded-md group hover:bg-subtle cursor-pointer duration-300 '>
+			<div className='flex items-center justify-between gap-2 p-2 rounded-sm group hover:bg-subtle cursor-pointer duration-300 '>
 				<div className='flex gap-1 items-center truncate'>
 					<p className='font-medium text-white truncate'>{node.title}</p>-
 					<p className='text-neutral-400 text-xs truncate'>

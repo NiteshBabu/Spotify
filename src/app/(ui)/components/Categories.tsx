@@ -34,10 +34,10 @@ export default Categories
 
 const Skeleton = () => {
 	return (
-		<div className='animate-pulse w-200px] rounded p-3'>
-			<div className='aspect-square bg-spotify/10 mb-2 rounded'></div>
-			<div className='h-4 bg-spotify/10 mb-1 rounded w-3/4'></div>
-			<div className='h-4 bg-spotify/10 mb-1 rounded w-2/4'></div>
+		<div className='animate-pulse w-200px] rounded-sm p-3'>
+			<div className='aspect-square bg-spotify/10 mb-2 rounded-md'></div>
+			<div className='h-4 bg-spotify/10 mb-1 rounded-sm w-3/4'></div>
+			<div className='h-4 bg-spotify/10 mb-1 rounded-sm w-2/4'></div>
 		</div>
 	)
 }

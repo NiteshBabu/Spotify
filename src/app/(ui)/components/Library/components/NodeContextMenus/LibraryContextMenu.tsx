@@ -39,7 +39,7 @@ export default function LibraryContextMenu({
 							return <ContextMenuSeparator key={index} />
 						return (
 							<button
-								className='cursor-pointer w-full hover:bg-subtle-secondary rounded-md group p-3 text-left text-sm'
+								className='cursor-pointer w-full hover:bg-subtle-secondary rounded-sm group p-3 text-left text-sm'
 								key={index}
 								onClick={item.onClick}>
 								{item.label}
@@ -47,31 +47,31 @@ export default function LibraryContextMenu({
 						)
 					})}
 				</div>
-				<div className='grid grid-cols-4 place-content-center justify-items-center bg-black/40 p-1 rounded'>
+				<div className='grid grid-cols-4 place-content-center justify-items-center bg-black/40 p-1 rounded-md'>
 					<MenuIcon
 						size={30}
-						className={`cursor-pointer rounded px-2 py-1 w-full opacity-60 hover:opacity-100 ${
+						className={`cursor-pointer rounded-sm px-2 py-1 w-full opacity-60 hover:opacity-100 ${
 							mode === 'compact' ? 'bg-subtle brightness-150' : ''
 						}`}
 						onClick={() => setMode('compact')}
 					/>
 					<ListIcon
 						size={30}
-						className={`cursor-pointer rounded px-2 py-1 w-full opacity-60 hover:opacity-100 ${
+						className={`cursor-pointer rounded-sm px-2 py-1 w-full opacity-60 hover:opacity-100 ${
 							mode === 'list' ? 'bg-subtle brightness-150' : ''
 						}`}
 						onClick={() => setMode('list')}
 					/>
 					<Grid3x3Icon
 						size={30}
-						className={`cursor-pointer rounded px-2 py-1 w-full opacity-60 hover:opacity-100 ${
+						className={`cursor-pointer rounded-sm px-2 py-1 w-full opacity-60 hover:opacity-100 ${
 							mode === 'grid-compact' ? 'bg-subtle brightness-150' : ''
 						}`}
 						onClick={() => setMode('grid-compact')}
 					/>
 					<Grid2x2Icon
 						size={30}
-						className={`cursor-pointer rounded px-2 py-1 w-full opacity-60 hover:opacity-100 ${
+						className={`cursor-pointer rounded-sm px-2 py-1 w-full opacity-60 hover:opacity-100 ${
 							mode === 'grid' ? 'bg-subtle brightness-150' : ''
 						}`}
 						onClick={() => setMode('grid')}

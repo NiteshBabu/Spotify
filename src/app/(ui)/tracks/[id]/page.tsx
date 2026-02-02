@@ -69,7 +69,7 @@ export default function TrackPage() {
 							<img
 								src={track?.album.images[0].url}
 								alt={track?.name}
-								className='rounded shadow-lg object-cover w-60 h-60'
+								className='rounded-sm shadow-lg object-cover w-60 h-60'
 							/>
 						</SkeletonWrapper>
 						<div className='flex flex-col justify-end'>

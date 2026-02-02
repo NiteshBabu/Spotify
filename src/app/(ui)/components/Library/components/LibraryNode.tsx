@@ -10,14 +10,14 @@ export default function LibraryNode({ id, image, title, subtitle, type }: any) {
 	return (
 		<LibraryNodeContextMenu item={{ id, title }}>
 			<Link href={`/${type}s/${id}`}>
-				<div className='flex items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300 '>
+				<div className='flex items-center gap-3 p-2 rounded-sm group hover:bg-neutral-800 cursor-pointer duration-300 '>
 					<div className='relative w-12 h-12 shrink-0 grid place-content-center'>
 						{image ? (
-							<img src={image} alt={title} className='rounded object-cover' />
+							<img src={image} alt={title} className='rounded-sm object-cover' />
 						) : type === 'likedSongs' ? (
-							<img src='/liked-songs.png' alt='' className='rounded' />
+							<img src='/liked-songs.png' alt='' className='rounded-md' />
 						) : (
-							// <div className='bg-linear-to-br from-[#753ef7] via-[#6366f1] to-[#b5fde2] absolute inset-0 grid place-content-center rounded '>
+							// <div className='bg-linear-to-br from-[#753ef7] via-[#6366f1] to-[#b5fde2] absolute inset-0 grid place-content-center rounded-sm '>
 							// 	{/* <HeartIcon fill='white' stroke='none' size={25} /> */}
 							// </div>
 							<FileMusicIcon />

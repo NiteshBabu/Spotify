@@ -30,13 +30,13 @@ export default function BrowseCard({
 
 	const children = (
 		<div
-			className={`p-3 rounded-md hover:bg-elevated cursor-pointer transition group/browseCard`}
+			className={`p-3 rounded-sm  hover:bg-elevated cursor-pointer transition group/browseCard`}
 			onClick={(e) => {
 				if (!item.href || (e.target as HTMLElement).closest('a, button')) return
 				updateSearchHistory && pushSearchHistory(item)
 				router.push(item.href)
 			}}>
-			<div className='relative w-full aspect-square overflow-hidden rounded-md'>
+			<div className='relative w-full aspect-square overflow-hidden rounded-sm '>
 				{item.image ? (
 					<img
 						src={item.image}
@@ -47,7 +47,7 @@ export default function BrowseCard({
 						)}
 					/>
 				) : (
-					<div className='bg-accent h-full grid place-content-center rounded-md'>
+					<div className='bg-accent h-full grid place-content-center rounded-sm '>
 						<MusicIcon size={30} />
 					</div>
 				)}
@@ -112,10 +112,10 @@ export default function BrowseCard({
 
 const Skeleton = () => {
 	return (
-		<div className='animate-pulse w-[200px] rounded p-3'>
-			<div className='aspect-square bg-spotify/10 mb-2 rounded'></div>
-			<div className='h-4 bg-spotify/10 mb-1 rounded w-3/4'></div>
-			<div className='h-4 bg-spotify/10 mb-1 rounded w-2/4'></div>
+		<div className='animate-pulse w-[200px] rounded-sm  p-3'>
+			<div className='aspect-square bg-spotify/10 mb-2 rounded-sm '></div>
+			<div className='h-4 bg-spotify/10 mb-1 rounded-sm  w-3/4'></div>
+			<div className='h-4 bg-spotify/10 mb-1 rounded-sm  w-2/4'></div>
 		</div>
 	)
 }

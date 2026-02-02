@@ -47,7 +47,7 @@ export default function AlbumPage() {
 						<SkeletonWrapper isFetching={isFetching}>
 							<img
 								src={album?.images[0].url}
-								className='w-60 h-60 rounded'
+								className='w-60 h-60 rounded-md'
 								alt={album?.name}
 							/>
 						</SkeletonWrapper>

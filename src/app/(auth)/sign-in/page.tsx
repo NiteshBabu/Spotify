@@ -60,7 +60,7 @@ export default function SignInPage() {
 			<input
 				type='email'
 				onChange={(e) => setIdentifier(e.target.value)}
-				className='w-full border border-subtle rounded px-4 py-3 mb-4 focus:outline-none focus:border-white'
+				className='w-full border border-subtle rounded-sm px-4 py-3 mb-4 focus:outline-none focus:border-white'
 				value={identifier}
 			/>
 

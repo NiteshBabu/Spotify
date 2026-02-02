@@ -19,7 +19,7 @@ export default function ArtistNode({ node }: { node: LibraryArtistItem }) {
 	if (mode === 'compact') return <ArtistNodeCompact node={node} />
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300'>
+			<div className='grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded-sm group hover:bg-subtle cursor-pointer duration-300'>
 				<div className='flex gap-3 items-center'>
 					<div className='relative w-12 h-12 rounded-full overflow-hidden grid place-content-center shrink-0'>
 						{node.image ? (
@@ -77,7 +77,7 @@ export function ArtistNodeGrid({ node }: { node: LibraryArtistItem }) {
 	const { mode } = useLibraryStore()
 	return (
 		<div
-			className='grid gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300 '
+			className='grid gap-3 p-2 rounded-sm group hover:bg-subtle cursor-pointer duration-300 '
 			onClick={() => router.push(`/${node.type}s/${node.id}`)}>
 			<div className='relative'>
 				{node.image ? (
@@ -121,7 +121,7 @@ export function ArtistNodeCompact({ node }: { node: LibraryArtistItem }) {
 
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-1.5 rounded group hover:bg-subtle cursor-pointer duration-300'>
+			<div className='grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-1.5 rounded-sm group hover:bg-subtle cursor-pointer duration-300'>
 				<div className='flex gap-1 items-center truncate'>
 					<span className='font-medium text-white text-base leading-5 truncate'>
 						{node.title}

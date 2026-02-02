@@ -38,7 +38,7 @@ export function PlaylistEditor({
 			description,
 		})
 		queryClient.invalidateQueries({
-			queryKey: ['spotify', 'playlists'],
+			queryKey: ['spotify', 'library'],
 		})
 	}
 
@@ -46,7 +46,7 @@ export function PlaylistEditor({
 		<>
 			<div className='relative z-10'>
 				<div className='flex gap-6 p-5 pt-10'>
-					<div className='h-60 w-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded overflow-hidden flex items-center justify-center shrink-0'>
+					<div className='h-60 w-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm overflow-hidden flex items-center justify-center shrink-0'>
 						{playlist.image ? (
 							<img src={playlist.image} alt='' />
 						) : (

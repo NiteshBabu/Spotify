@@ -20,8 +20,8 @@ export function CreatePlaylistPopup({ trigger }: { trigger: ReactNode }) {
 				<div className='grid'>
 					<PopoverClose asChild>
 						<button
-							onClick={createPlaylist}
-							className='cursor-pointer w-full hover:bg-elevated-secondary p-2 rounded-md group'>
+						onClick={() => createPlaylist.mutate()}
+							className='cursor-pointer w-full hover:bg-elevated-secondary p-2 rounded-sm group'>
 							<div className='flex gap-4 items-center'>
 								<div className='w-13 h-13 bg-zinc-700 rounded-full grid place-content-center duration-300'>
 									<FileMusicIcon
@@ -41,8 +41,8 @@ export function CreatePlaylistPopup({ trigger }: { trigger: ReactNode }) {
 
 					<button
 						disabled
-						onClick={createPlaylist}
-						className='cursor-pointer w-full hover:bg-elevated-secondary p-2 rounded-md group disabled:opacity-60'>
+					onClick={() => createPlaylist.mutate()}
+						className='cursor-pointer w-full hover:bg-elevated-secondary p-2 rounded-sm group disabled:opacity-60'>
 						<div className='flex gap-4 items-center'>
 							<div className='w-13 h-13 bg-zinc-700 rounded-full grid place-content-center duration-300'>
 								<BlendIcon
@@ -61,7 +61,7 @@ export function CreatePlaylistPopup({ trigger }: { trigger: ReactNode }) {
 					<ContextMenuSeparator />
 					<CreateFolderPopup trigger={
 						<button
-							className='cursor-pointer w-full hover:bg-elevated-secondary p-2 rounded-md group'>
+							className='cursor-pointer w-full hover:bg-elevated-secondary p-2 rounded-sm group'>
 							<div className='flex gap-4 items-center'>
 								<div className='w-13 h-13 bg-zinc-700 rounded-full grid place-content-center duration-300'>
 									<FolderIcon

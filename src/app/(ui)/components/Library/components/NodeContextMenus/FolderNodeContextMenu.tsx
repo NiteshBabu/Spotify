@@ -204,7 +204,7 @@ export default function FolderNodeContextMenu({
             placeholder={menuItem.label}
             value={folderSearchQuery}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFolderSearchQuery(e.target.value)}
-            className='h-8 w-full pl-6 px-3 rounded bg-subtle-secondary/50 text-sm focus:outline-none focus:ring-1 focus:ring-spotify'
+            className='h-8 w-full pl-6 px-3 rounded-sm bg-subtle-secondary/50 text-sm focus:outline-none focus:ring-1 focus:ring-spotify'
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           />
         </div>
@@ -282,7 +282,7 @@ export default function FolderNodeContextMenu({
             type='text'
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className='w-full p-3 rounded bg-base border border-subtle'
+            className='w-full p-3 rounded-sm bg-base border border-subtle'
             autoFocus
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleRename()

@@ -58,7 +58,6 @@ export default function Library({
 
 	const isInFolder = currentFolderId !== null
 
-	// Setup drag-over for back button
 	useEffect(() => {
 		const element = backButtonRef.current
 		if (!element || !isInFolder) return
@@ -69,10 +68,9 @@ export default function Library({
 			element,
 			onDragEnter: () => {
 				setIsBackButtonDragOver(true)
-				// Navigate back after hovering for a short time
 				dragOverTimeout = setTimeout(() => {
 					goBack()
-				}, 800) // 800ms delay before navigating back
+				}, 800) 
 			},
 			onDragLeave: () => {
 				setIsBackButtonDragOver(false)
@@ -182,7 +180,7 @@ export default function Library({
 									placeholder='Search in your library'
 									type='search'
 									className={cn(
-										'bg-subtle rounded py-1 outline-none duration-300 max-w-0 text-white',
+										'bg-subtle rounded-sm py-1 outline-none duration-300 max-w-0 text-white',
 										librarySearchOpen && 'min-w-fit px-3 pl-8'
 									)}
 									onChange={(e) => setSearch(e.target.value)}
@@ -211,7 +209,7 @@ export default function Library({
 				{!isSignedIn && (
 					<div className='grid gap-4'>
 						<p className='font-semibold text-base'>Your Library</p>
-						<div className='grid gap-2 bg-subtle rounded-md px-4 py-3'>
+						<div className='grid gap-2 bg-subtle rounded-sm px-4 py-3'>
 							<p className='text-base font-bold'>Create your first playlist</p>
 							<p className='text-mfd'>It's easy, we'll help you</p>
 
@@ -234,8 +232,8 @@ export default function Library({
 
 function FolderItem({ name, playlistCount }: any) {
 	return (
-		<div className='flex items-center gap-3 p-2 rounded hover:bg-neutral-800 cursor-pointer'>
-			<div className='w-10 h-10 bg-neutral-800 rounded flex items-center justify-center'>
+		<div className='flex items-center gap-3 p-2 rounded-sm hover:bg-neutral-800 cursor-pointer'>
+			<div className='w-10 h-10 bg-neutral-800 rounded-sm flex items-center justify-center'>
 				<FolderIcon />
 			</div>
 			<div className='flex flex-col'>

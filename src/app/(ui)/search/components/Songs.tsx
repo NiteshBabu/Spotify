@@ -37,13 +37,13 @@ function Songs({
 						<TrackNodeContextMenu
 							item={{ ...track, likedAt: likedSongsMap.get(track.id) }} key={track.id}>
 							<div
-								className='flex items-center gap-3 hover:bg-subtle rounded-md group p-2'
+								className='flex items-center gap-3 hover:bg-subtle rounded-sm group p-2'
 							>
 								<div className='relative w-10 h-10 shrink-0'>
 									<img
 										src={track.album.images?.[0].url}
 										alt={track.name}
-										className='rounded object-cover'
+										className='rounded-sm object-cover'
 									/>
 									<button
 										onClick={() => setMusic(track)}

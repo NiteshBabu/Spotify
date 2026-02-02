@@ -104,7 +104,7 @@ const TrackRow = ({
 	return (
 		<div
 			role='row'
-			className={`${GRID} group py-2 hover:bg-subtle transition items-center rounded`}
+			className={`${GRID} group py-2 hover:bg-subtle transition items-center rounded-md`}
 			onDoubleClick={() => setMusic(t)}>
 			<div role='cell' className='text-white/60 text-center relative'>
 				<span className='group-hover:opacity-0'>{idx + 1}</span>
@@ -121,7 +121,7 @@ const TrackRow = ({
 					<img
 						src={t.album.images[0].url}
 						alt={t.name}
-						className='w-10 h-10 rounded'
+						className='w-10 h-10 rounded-md'
 					/>
 				)}
 
@@ -186,7 +186,7 @@ const SkeletonRow = () => {
 	return (
 		<div className={`${GRID} py-2`}>
 			{Array.from({ length: 5 }).map((_, i) => (
-				<span key={i} className='h-10 rounded bg-spotify/10 animate-pulse' />
+				<span key={i} className='h-10 rounded-sm bg-spotify/10 animate-pulse' />
 			))}
 		</div>
 	)

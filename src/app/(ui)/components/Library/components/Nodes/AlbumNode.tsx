@@ -15,7 +15,7 @@ export default function AlbumNode({ node }: { node: LibraryAlbumItem }) {
 
 	return (
 		<div
-			className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300'
+			className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded-sm group hover:bg-neutral-800 cursor-pointer duration-300'
 			onClick={() => router.push(`/${node.type}s/${node.id}`)}>
 			<div className='relative w-12 h-12 shrink-0 grid place-content-center'>
 				<img
@@ -69,7 +69,7 @@ export function AlbumNodeGrid({ node }: { node: LibraryAlbumItem }) {
 	const { mode } = useLibraryStore()
 	return (
 		<div
-			className='grid gap-3 p-2 rounded group hover:bg-neutral-800 cursor-pointer duration-300 '
+			className='grid gap-3 p-2 rounded-sm group hover:bg-neutral-800 cursor-pointer duration-300 '
 			onClick={() => router.push(`/${node.type}s/${node.id}`)}>
 			<div className='relative rounded-full overflow-hidden grid place-content-center aspect-square'>
 				<img
@@ -108,7 +108,7 @@ export function AlbumNodeGrid({ node }: { node: LibraryAlbumItem }) {
 export function AlbumNodeCompact({ node }: { node: LibraryAlbumItem }) {
 	return (
 		<Link href={`/${node.type}s/${node.id}`}>
-			<div className='grid items-center gap-2 p-2 rounded-md group hover:bg-neutral-800 cursor-pointer duration-300 '>
+			<div className='grid items-center gap-2 p-2 rounded-sm group hover:bg-neutral-800 cursor-pointer duration-300 '>
 				<div className='flex gap-1 items-center truncate'>
 					<span className='font-medium text-white truncate'>{node.title}</span>
 					<span className='text-neutral-400 text-xs truncate'>

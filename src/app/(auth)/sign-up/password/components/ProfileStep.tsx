@@ -73,7 +73,7 @@ export function ProfileStep() {
 	return (
 		<div className='w-[22rem] grid gap-4'>
 			{error && (
-				<div className='bg-red-500 p-4 rounded flex gap-1 items-start'>
+				<div className='bg-red-500 p-4 rounded-sm flex gap-1 items-start'>
 					<InfoIcon size={16} className='text-red-700' />
 					<p className='text-sm mt-[-3px]'>{error}</p>
 				</div>
@@ -92,7 +92,7 @@ export function ProfileStep() {
 				<input
 					value={name}
 					onChange={(e) => update({ name: e.target.value })}
-					className='w-full rounded border border-white/60 px-4 py-3 focus:border-white focus:outline-none'
+					className='w-full rounded-sm border border-white/60 px-4 py-3 focus:border-white focus:outline-none'
 				/>
 			</div>
 			<div className='mb-2'>
@@ -105,13 +105,13 @@ export function ProfileStep() {
 						placeholder='yyyy'
 						value={year}
 						onChange={(e) => update({ year: e.target.value })}
-						className='w-1/3 rounded border border-white/60 px-3 py-3 focus:border-white focus:outline-none'
+						className='w-1/3 rounded-sm border border-white/60 px-3 py-3 focus:border-white focus:outline-none'
 					/>
 
 					<select
 						value={month}
 						onChange={(e) => update({ month: e.target.value })}
-						className='w-2/3 rounded border border-white/60 px-3 py-3 focus:border-white focus:outline-none bg-background'>
+						className='w-2/3 rounded-sm border border-white/60 px-3 py-3 focus:border-white focus:outline-none bg-background'>
 						<option value=''>Month</option>
 						{MONTHS.map((m, i) => (
 							<option key={m} value={i}>
@@ -124,7 +124,7 @@ export function ProfileStep() {
 						placeholder='dd'
 						value={day}
 						onChange={(e) => update({ day: e.target.value })}
-						className='w-1/3 rounded border border-white/60 px-3 py-3 focus:border-white focus:outline-none'
+						className='w-1/3 rounded-sm border border-white/60 px-3 py-3 focus:border-white focus:outline-none'
 					/>
 				</div>
 			</div>

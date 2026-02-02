@@ -32,10 +32,10 @@ function Featured() {
 							key={album.id}
 							href={`/albums/${album.id}`}
 							className='
-                  group flex items-center gap-2 @md:gap-4 h-14 @7xl:h-20 rounded
+                  group flex items-center gap-2 @md:gap-4 h-14 @7xl:h-20 rounded-sm
                   bg-white/5 backdrop-blur-xl backdrop-saturate-150
                   shadow-[0_8px_24px_rgba(0,0,0,0.35)]
-                  hover:bg-white/20 transition
+                  hover:bg-white/20 transition overflow-hidden
                 '
 							onMouseEnter={() =>
 								document.documentElement.style.setProperty(
@@ -52,7 +52,7 @@ function Featured() {
 							<img
 								src={album.image}
 								alt={album.title}
-								className='h-full object-cover rounded-l aspect-square'
+								className='h-full object-cover rounded-md-l aspect-square'
 							/>
 
 							<div className='flex-1 text-xs @7xl:text-md font-bold text-white line-clamp-2'>
@@ -81,5 +81,5 @@ function Featured() {
 export default Featured
 
 const Skeleton = () => (
-	<div className='h-14 @md:h-16 @lg:h-20 rounded bg-spotify/10 animate-pulse' />
+	<div className='h-14 @md:h-16 @lg:h-20 rounded-sm bg-spotify/10 animate-pulse' />
 )

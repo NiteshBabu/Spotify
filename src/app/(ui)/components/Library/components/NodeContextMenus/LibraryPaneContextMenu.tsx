@@ -52,7 +52,6 @@ export default function LibraryPaneContextMenu({
   const handleRefresh = () => {
     queryClient.invalidateQueries({ queryKey: ['spotify', 'library'] })
     queryClient.invalidateQueries({ queryKey: ['spotify', 'folders'] })
-    queryClient.invalidateQueries({ queryKey: ['spotify', 'library'] })
   }
 
   const handleCreateFolder = () => {
@@ -66,7 +65,7 @@ export default function LibraryPaneContextMenu({
     {
       label: 'Create playlist',
       icon: <FileMusicIcon className='h-4 w-4' />,
-      onClick: createPlaylist,
+      onClick: () => createPlaylist.mutate(),
     },
     {
       label: 'Create folder',

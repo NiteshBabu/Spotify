@@ -43,7 +43,7 @@ export function PasswordStep() {
 					type={showPassword ? 'text' : 'password'}
 					value={password}
 					onChange={(e) => update({ password: e.target.value })}
-					className='w-full border border-subtle rounded px-4 py-3 pr-12 focus:outline-none focus:border-white'
+					className='w-full border border-subtle rounded-sm px-4 py-3 pr-12 focus:outline-none focus:border-white'
 					autoFocus
 				/>
 

@@ -94,7 +94,7 @@ export default function TrackNodeContextMenu({
 		{
 			label: 'Create playlist',
 			icon: <FileMusicIcon />,
-			onClick: createPlaylist,
+			onClick: () => createPlaylist.mutate(),
 		},
 
 		myPlaylists && {
@@ -176,7 +176,7 @@ export default function TrackNodeContextMenu({
 												<img
 													src={c.icon}
 													alt={`${c.label} playlist image`}
-													className='w-5 h-5 rounded'
+													className='w-5 h-5 rounded-md'
 												/>
 											) : (
 												c.icon
@@ -224,7 +224,7 @@ export default function TrackNodeContextMenu({
 											<img
 												src={c.icon}
 												alt={`${c.label} playlist image`}
-												className='w-5 h-5 rounded'
+												className='w-5 h-5 rounded-md'
 											/>
 										) : (
 											c.icon

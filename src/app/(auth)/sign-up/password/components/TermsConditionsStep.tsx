@@ -31,7 +31,7 @@ export function TermsConditionsStep() {
 			{error && <p className='text-red-400 text-sm mt-3'>{error}</p>}
 			<h1 className='mt-4 text-2xl font-bold text-white'>Terms & Conditions</h1>
 			<div className='grid gap-4 mb-10'>
-				<label className='flex items-baseline gap-4 text-sm text-white bg-subtle p-4 rounded-md '>
+				<label className='flex items-baseline gap-4 text-sm text-white bg-subtle p-4 rounded-sm '>
 					<input
 						type='checkbox'
 						onChange={(e) => update({ marketingConsent: !marketingConsent })}
@@ -40,7 +40,7 @@ export function TermsConditionsStep() {
 					/>
 					I would prefer not to receive marketing messages from Spotify
 				</label>
-				<label className='flex items-baseline gap-4 text-sm text-white bg-subtle p-4 rounded-md '>
+				<label className='flex items-baseline gap-4 text-sm text-white bg-subtle p-4 rounded-sm '>
 					<input
 						type='checkbox'
 						onChange={(e) => update({ sharingConsent: !sharingConsent })}

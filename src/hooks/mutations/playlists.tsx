@@ -17,37 +17,51 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { usePathname, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
-// trying sonner promises
 export function useCreatePlaylist() {
 	const { isSignedIn, isLoaded } = useUser()
 	const queryClient = useQueryClient()
 	const router = useRouter()
 
-	return () => {
-		if (!isSignedIn || !isLoaded) {
-			toast.info('Please log in first!')
-			router.push('/sign-in')
-			return
-		}
+	return useMutation({
+		mutationFn: async () => {
+			if (!isSignedIn || !isLoaded) {
+				toast.info('Please log in first!')
+				router.push('/sign-in')
+				throw new Error('Not authenticated')
+			}
+			return createPlaylist()
+		},
+		onMutate: () => {
+			toast.loading('Creating playlist...', { id: 'create-playlist' })
+		},
+		onSuccess: (res) => {
+			toast.dismiss('create-playlist')
+			if (!res.id) {
+				toast.error('Something went wrong')
+				return
+			}
 
-		toast.promise(createPlaylist, {
-			loading: 'Creating playlist...',
-			success: (res) => {
-				if (!res.id) {
-					throw new Error('something went wrong')
-				}
+			router.push(`/playlists/${res.id}`)
 
-				router.push(`/playlists/${res.id}`)
+			queryClient.setQueryData(['spotify', 'playlists'], (old: [] = []) => [
+				res,
+				...(old ?? []),
+			])
 
-				queryClient.setQueryData(['spotify', 'playlists'], (old: [] = []) => [
-					res,
-					...(old ?? []),
-				])
-				return `${res.name} Playlist created.`
-			},
-			error: 'Something went wrong.',
-		})
-	}
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'library'],
+			})
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'folders'],
+			})
+
+			toast.success(`${res.name} Playlist created.`)
+		},
+		onError: () => {
+			toast.dismiss('create-playlist')
+			toast.error('Something went wrong.')
+		},
+	})
 }
 export function useDeletePlaylist() {
 	const pathname = usePathname()
@@ -76,6 +90,12 @@ export function useDeletePlaylist() {
 		},
 		onSuccess: (_data, _vars, context) => {
 			toast.success('Playlist deleted successfully')
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'library'],
+			})
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'folders'],
+			})
 			if (pathname === `/playlists/${context?.id}`) {
 				router.replace('/')
 			}
@@ -97,32 +117,43 @@ export function useFollowUnfollowPlaylist(
 	const { isSignedIn, isLoaded } = useUser()
 	const router = useRouter()
 
-	return () => {
-		if (!isSignedIn || !isLoaded) {
-			router.push('/sign-in')
-			return
-		}
-		toast.promise(
-			() =>
-				isFollowing ? unfollowPlaylist(playlist) : followPlaylist(playlist),
-			{
-				loading: isFollowing
-					? 'Unfollowing Playlist...'
-					: 'Following playlist...',
-				success: (res) => {
-					if (!res || !res.ok) {
-						throw new Error('Something went wrong')
-					}
-
-					queryClient.invalidateQueries({
-						queryKey: ["spotify", "playlists"]
-					})
-					return isFollowing ? 'Playlist unfollowed.' : 'Playlist followed'
-				},
-				error: 'Something went wrong.',
+	return useMutation({
+		mutationFn: async () => {
+			if (!isSignedIn || !isLoaded) {
+				router.push('/sign-in')
+				throw new Error('Not authenticated')
 			}
-		)
-	}
+			return isFollowing ? unfollowPlaylist(playlist) : followPlaylist(playlist)
+		},
+		onMutate: () => {
+			toast.loading(
+				isFollowing ? 'Unfollowing playlist...' : 'Following playlist...',
+				{ id: 'follow-unfollow-playlist' }
+			)
+		},
+		onSuccess: (res) => {
+			toast.dismiss('follow-unfollow-playlist')
+			if (!res || !res.ok) {
+				toast.error('Something went wrong')
+				return
+			}
+
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'playlists']
+			})
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'library'],
+			})
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'folders'],
+			})
+			toast.success(isFollowing ? 'Playlist unfollowed.' : 'Playlist followed')
+		},
+		onError: () => {
+			toast.dismiss('follow-unfollow-playlist')
+			toast.error('Something went wrong.')
+		},
+	})
 }
 export function usePinUnpinPlaylist(playlistId: string) {
 	const queryClient = useQueryClient()
@@ -205,6 +236,12 @@ export function useInsertDeleteTrackInPlaylist() {
 			queryClient.invalidateQueries({
 				queryKey: ['spotify', 'liked-playlist'],
 			})
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'library'],
+			})
+			queryClient.invalidateQueries({
+				queryKey: ['spotify', 'folders'],
+			})
 
 			const playlistEl = document.querySelector(
 				`#library-playlist-${playlistId} img`
@@ -219,9 +256,9 @@ export function useInsertDeleteTrackInPlaylist() {
 				.getQueryData<LibraryRootItem[]>(key)
 				?.find((p) => p.id === playlistId)
 			toast.custom(() => (
-				<div className='flex playlist gap-3 items-center bg-white p-3 text-black rounded font-semibold'>
+				<div className='flex playlist gap-3 items-center bg-white p-3 text-black rounded-sm font-semibold'>
 					{playlist && (
-						<img src={playlist.image} className='w-8 aspect-square rounded' />
+						<img src={playlist.image} className='w-8 aspect-square rounded-md' />
 					)}
 					{action === 'insert'
 						? 'Nice choice keep going!'

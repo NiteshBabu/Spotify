@@ -8,7 +8,7 @@ export default function ArtistOverviewPanel({
 	artist: IArtistExternal
 }) {
 	return (
-		<div className='grid h-[500px] rounded overflow-hidden hover:scale-[1.01] duration-300 w-3/4 relative'>
+		<div className='grid h-[500px] rounded-sm overflow-hidden hover:scale-[1.01] duration-300 w-3/4 relative'>
 			<img
 				src={artist?.imageContent.gallery.items?.[0].sources?.[0]?.url}
 				alt={artist?.name}

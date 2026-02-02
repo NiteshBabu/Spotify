@@ -112,7 +112,7 @@ export default function PlaylistNodeContextMenu({
 		{
 			label: 'Create playlist',
 			icon: <FileMusicIcon />,
-			onClick: createPlaylist,
+			onClick: () => createPlaylist.mutate(),
 		},
 		{
 			label: 'Create folder',

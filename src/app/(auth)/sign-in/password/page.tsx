@@ -80,7 +80,7 @@ export default function Page() {
 					type='text'
 					disabled
 					value={email ?? ''}
-					className='w-full border border-subtle rounded px-4 py-3 pr-12 focus:outline-none focus:border-white text-white/60'
+					className='w-full border border-subtle rounded-sm px-4 py-3 pr-12 focus:outline-none focus:border-white text-white/60'
 				/>
 			</div>
 			<div className='relative mb-4'>
@@ -93,7 +93,7 @@ export default function Page() {
 					value={password}
 					onChange={(e) => setPassword(e.target.value)}
 					className={cn(
-						'w-full border border-subtle rounded px-4 py-3 pr-12 focus:outline-none focus:border-white',
+						'w-full border border-subtle rounded-sm px-4 py-3 pr-12 focus:outline-none focus:border-white',
 						error && 'border-red-500',
 					)}
 					autoFocus

@@ -56,10 +56,10 @@ export function useLikeUnlikeToggle(trackId: string) {
 			context.action === 'unlike'
 				? toast.custom(
 					() => (
-						<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
+						<div className='flex gap-2 items-center bg-white p-3 text-black rounded-sm font-semibold'>
 							<img
 								src='/liked-songs.png'
-								className='w-8 aspect-square rounded'
+								className='w-8 aspect-square rounded-md'
 							/>
 							Didn't like it? We got plenty more!
 						</div>
@@ -68,10 +68,10 @@ export function useLikeUnlikeToggle(trackId: string) {
 				)
 				: toast.custom(
 					() => (
-						<div className='flex gap-2 items-center bg-white p-3 text-black rounded font-semibold'>
+						<div className='flex gap-2 items-center bg-white p-3 text-black rounded-sm font-semibold'>
 							<img
 								src='/liked-songs.png'
-								className='w-8 aspect-square rounded'
+								className='w-8 aspect-square rounded-md'
 							/>
 							Nice choice keep going!
 						</div>

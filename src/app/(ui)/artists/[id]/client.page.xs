@@ -199,7 +199,7 @@ export default function ArtistPage() {
 									href={`/artists/${artist.id}`}
 									className='cursor-pointer'
 									key={artist.id}>
-									<div className='grid gap-1 hover:bg-elevated rounded p-2 place-content-center'>
+									<div className='grid gap-1 hover:bg-elevated rounded-sm p-2 place-content-center'>
 										<img
 											src={artist.visuals?.avatarImage.sources?.[0]?.url}
 											className='w-44 h-44 rounded-full'
@@ -248,7 +248,7 @@ export function ArtistGallery({ images }: { images: any[] }) {
 						<img
 							src={img.url}
 							alt="Singer's Image"
-							className='object-cover group-hover:opacity-80 transition fill w-full aspect-square rounded'
+							className='object-cover group-hover:opacity-80 transition fill w-full aspect-square rounded-md'
 						/>
 					</div>
 				))}

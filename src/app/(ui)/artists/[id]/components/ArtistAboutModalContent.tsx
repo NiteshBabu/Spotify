@@ -10,7 +10,7 @@ export function ArtistAboutModalContent({
 	artist: IArtistExternal
 }) {
 	return (
-		<DialogContent className='min-w-3xl p-0 border-none overflow-hidden rounded'>
+		<DialogContent className='min-w-3xl p-0 border-none overflow-hidden rounded-md'>
 			<DialogTitle className='sr-only'>{artist.name}</DialogTitle>
 			<div className='max-h-[75vh] overflow-y-auto '>
 				<ArtistMediaCarousel

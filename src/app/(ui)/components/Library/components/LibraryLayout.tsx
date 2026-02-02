@@ -49,12 +49,11 @@ const ListLayout = ({
 }) => {
 	const { libraryMode } = useLayoutStore()
 	
-	// Get current folder name for better UX messaging
 	const currentFolderName = currentFolderId 
 		? folders.find((f: any) => f.id === currentFolderId)?.title || 'this folder'
 		: 'Your Library'
 	
-	// Make the pane a drop target for the current folder context
+	
 	const { ref: dropRef, isOver } = useDropTarget(
 		currentFolderId,
 		currentFolderId ? 'folder' : 'root',
@@ -112,12 +111,11 @@ const GridLayout = ({
 }) => {
 	const { libraryMode } = useLayoutStore()
 	
-	// Get current folder name for better UX messaging
 	const currentFolderName = currentFolderId 
 		? folders.find((f: any) => f.id === currentFolderId)?.title || 'this folder'
 		: 'Your Library'
 	
-	// Make the pane a drop target for the current folder context
+	
 	const { ref: dropRef, isOver } = useDropTarget(
 		currentFolderId,
 		currentFolderId ? 'folder' : 'root',

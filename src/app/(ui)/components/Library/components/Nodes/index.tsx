@@ -27,14 +27,14 @@ export default function Node({ node, folders = [] }: { node: LibraryItemBase; fo
 				<PlaylistNode node={node} />
 			</PlaylistNodeContextMenu>
 		)
-	
+
 	if (node.type === 'folder')
 		return (
 			<FolderNodeContextMenu item={node} availableFolders={parsedFolders}>
 				<FolderNode node={node} />
 			</FolderNodeContextMenu>
 		)
-	
+
 	if (node.type === 'album') return <AlbumNode node={node} />
 	if (node.type === 'artist') return <ArtistNode node={node} />
 }

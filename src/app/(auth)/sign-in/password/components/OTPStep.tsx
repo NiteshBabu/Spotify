@@ -40,7 +40,7 @@ export function OTPStep() {
 	return (
 		<div className='w-[22rem] flex flex-col gap-4'>
 			{error && (
-				<div className='bg-red-500 p-4 rounded flex gap-1 items-start'>
+				<div className='bg-red-500 p-4 rounded-sm flex gap-1 items-start'>
 					<InfoIcon size={16} className='text-red-700' />
 					<p className='text-sm mt-[-3px]'>{error}</p>
 				</div>
@@ -57,7 +57,7 @@ export function OTPStep() {
 					maxLength={6}
 					value={otp}
 					onChange={(e) => setOtp(e.target.value)}
-					className='w-full border border-white/60 rounded px-4 py-3 mb-4 focus:outline-none focus:border-white'
+					className='w-full border border-white/60 rounded-sm px-4 py-3 mb-4 focus:outline-none focus:border-white'
 					autoFocus
 				/>
 			</div>

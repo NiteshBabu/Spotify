@@ -82,7 +82,7 @@ function TopResult({
 						<div className='flex justify-between items-start gap-3'>
 							<img
 								className={cn(
-									'w-35 h-35 rounded mb-3',
+									'w-35 h-35 rounded-sm mb-3',
 									top.type === 'artist' && 'rounded-full'
 								)}
 								src={top?.image}

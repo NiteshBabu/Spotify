@@ -132,7 +132,7 @@ export function parseSpotifyItem(
 				if (playlistCount > 0) {
 					parts.push(`${playlistCount} ${playlistCount === 1 ? 'playlist' : 'playlists'}`)
 				}
-				subtitleText = parts.join(',')
+				subtitleText = parts.join(', ')
 			}
 			
 			return {

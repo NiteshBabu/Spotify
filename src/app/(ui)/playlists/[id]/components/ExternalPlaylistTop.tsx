@@ -18,7 +18,7 @@ export const ExternalPlaylistTop = ({
 		<>
 			<div className='relative z-10'>
 				<div className='flex gap-6 p-5 pt-10'>
-					<div className='w-60 h-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded flex items-center justify-center group aspect-square overflow-hidden'>
+					<div className='w-60 h-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm flex items-center justify-center group aspect-square overflow-hidden'>
 						<img
 							src={playlist.image}
 							alt='playlist image'

@@ -1,9 +1,9 @@
 'use client'
 
 import {
-	AppleLogo,
-	FacebookLogo,
-	GoogleLogo
+    AppleLogo,
+    FacebookLogo,
+    GoogleLogo
 } from '@/components/icons'
 import { SpotifyLoader } from '@/components/SpotifyLoader'
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
@@ -54,7 +54,7 @@ export default function SignUpPage() {
 				<input
 					type='email'
 					onChange={(e) => update({ email: e.target.value })}
-					className='w-full border border-subtle rounded px-4 py-3 mb-4 focus:outline-none focus:border-white'
+					className='w-full border border-subtle rounded-sm px-4 py-3 mb-4 focus:outline-none focus:border-white'
 					value={email}
 				/>
 				{error && <p className='text-red-400 text-sm mb-2'>{error}</p>}

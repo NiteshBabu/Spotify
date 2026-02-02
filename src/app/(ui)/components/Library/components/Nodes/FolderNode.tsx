@@ -24,7 +24,6 @@ export default function FolderNode({ node }: FolderNodeProps) {
   const { ref: dropRef, isOver } = useDropTarget(node.id, 'folder', node.title)
 
   const handleClick = (e: React.MouseEvent) => {
-    // Don't open folder if it was just dragged
     if (isDragging) {
       e.preventDefault()
       return
@@ -47,17 +46,17 @@ export default function FolderNode({ node }: FolderNodeProps) {
       ref={setRefs}
       onClick={handleClick}
       className={cn(
-        'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300',
+        'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded-sm group hover:bg-subtle cursor-pointer duration-300',
         isDragging && 'opacity-50',
         isOver && 'bg-spotify/20 ring-2 ring-spotify ring-inset',
       )}>
       <div className='flex gap-3 items-center'>
-        <div className='relative grid place-content-center shrink-0 w-12 h-12 rounded'>
+        <div className='relative grid place-content-center shrink-0 w-12 h-12 rounded-md'>
           {node.image ? (
             <img
               src={node.image}
               alt={node.title}
-              className='rounded object-cover'
+              className='rounded-sm object-cover'
             />
           ) : (
             <FolderIcon className='text-spotify fill-spotify' size={32} />
@@ -123,19 +122,19 @@ const FolderNodeGrid = ({ node }: { node: LibraryFolderItem }) => {
       ref={setRefs}
       onClick={handleClick}
       className={cn(
-        'grid items-center gap-2 p-2 rounded-md group hover:bg-subtle cursor-pointer duration-300',
+        'grid items-center gap-2 p-2 rounded-sm group hover:bg-subtle cursor-pointer duration-300',
         isDragging && 'opacity-50',
         isOver && 'bg-spotify/20 ring-2 ring-spotify ring-inset',
       )}>
-      <div className='relative aspect-square grid place-content-center bg-subtle-secondary/50 rounded-md'>
+      <div className='relative aspect-square grid place-content-center bg-subtle-secondary/30 rounded-md'>
         {node.image ? (
           <img
             src={node.image}
             alt={node.title}
-            className='rounded-md object-cover w-full h-full'
+            className='rounded-sm object-cover w-full h-full'
           />
         ) : (
-          <FolderIcon className='text-spotify fill-spotify' size={48} />
+          <FolderIcon className='text-spotify fill-spotify' size={60} />
         )}
       </div>
       {mode === 'grid' && (
@@ -181,21 +180,30 @@ const FolderNodeCompact = ({ node }: { node: LibraryFolderItem }) => {
       ref={setRefs}
       onClick={handleClick}
       className={cn(
-        'flex items-center justify-between gap-2 p-2 rounded-md group hover:bg-subtle cursor-pointer duration-300',
+        libraryMode === 'expanded' &&
+        'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3',
+        'p-1.5 rounded-sm group hover:bg-subtle cursor-pointer duration-300',
         isDragging && 'opacity-50',
-        isOver && 'bg-spotify/20 ring-2 ring-spotify ring-inset',
       )}>
-      <div className='flex gap-2 items-center truncate min-w-0'>
-        <FolderIcon className='text-spotify fill-spotify shrink-0' size={20} />
+      <div className='flex gap-1 items-center truncate min-w-0'>
+        <FolderIcon className='text-spotify fill-spotify shrink-0 mr-1' size={20} />
         <p className='font-medium text-white truncate'>{node.title}</p>
-        <span className='text-neutral-400 text-xs truncate'>•</span>
-        <p className='text-neutral-400 text-xs truncate'>
+        <span className='text-white opacity-60'>-</span>
+        <p className='text-white opacity-60 text-sm truncate'>
           {node.subtitles?.[0].text}
         </p>
       </div>
       {libraryMode === 'expanded' && node.createdAt && (
-        <p className='font-medium text-white truncate px-5 shrink-0'>
+        <p className='truncate opacity-60 group-hover:opacity-100 text-right'>
           {formatDistanceToNow(node.createdAt, {
+            includeSeconds: true,
+            addSuffix: true,
+          })}
+        </p>
+      )}
+      {libraryMode === 'expanded' && node.updatedAt && (
+        <p className='truncate opacity-60 group-hover:opacity-100 text-right'>
+          {formatDistanceToNow(node.updatedAt, {
             includeSeconds: true,
             addSuffix: true,
           })}

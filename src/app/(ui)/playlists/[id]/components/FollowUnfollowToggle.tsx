@@ -20,14 +20,14 @@ export const FollowUnfollow = ({
 	return isFollowing ? (
 		<SpotifyButton
 			title={`Unfollow ${playlist.title ?? ''}`}
-			onClick={followUnfollowPlaylistToggle}
+			onClick={() => followUnfollowPlaylistToggle.mutate()}
 			className='hover:scale-105'>
 			<CircleCheck size={40} className='fill-spotify stroke-background' />
 		</SpotifyButton>
 	) : (
 		<SpotifyButton
 			title={`Follow ${playlist.title ?? ''}`}
-			onClick={followUnfollowPlaylistToggle}
+			onClick={() => followUnfollowPlaylistToggle.mutate()}
 			className='opacity-60 hover:opacity-100 hover:scale-105'>
 			<PlusCircleIcon size={40} />
 		</SpotifyButton>

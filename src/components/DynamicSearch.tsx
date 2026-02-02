@@ -39,11 +39,12 @@ export function DynamicSearch({ playlist }: { playlist: LibraryRootItem }) {
 			() => addToPlaylist(playlist.id, track as ITrack & LibraryItemBase),
 			{
 				success: (res) => {
-					if (playlist?.isLiked) {
-						queryClient.invalidateQueries({
-							queryKey: ['spotify', 'liked-playlist'],
-						})
-					}
+					queryClient.invalidateQueries({
+						queryKey: ['spotify', 'library'],
+					})
+					queryClient.invalidateQueries({
+						queryKey: ['spotify', 'playlists', playlist.id],
+					})
 					return 'Nice choice, keep going!'
 				},
 				error: 'Something went wrong!',
@@ -52,7 +53,7 @@ export function DynamicSearch({ playlist }: { playlist: LibraryRootItem }) {
 	}
 
 	return (
-		<div className='flex items-center flex-1 outline-none border-2 border-transparent rounded-md px-4 h-13 bg-elevated/60 hover:bg-elevated hover:border-primary focus-within:border-primary focus-within:bg-elevated duration-300 group relative'>
+		<div className='flex items-center flex-1 outline-none border-2 border-transparent rounded-sm px-4 h-13 bg-elevated/60 hover:bg-elevated hover:border-primary focus-within:border-primary focus-within:bg-elevated duration-300 group relative'>
 			<SearchIcon className='opacity-60 group-hover:opacity-100 duration-300' />
 			<input
 				type='text'
@@ -81,7 +82,7 @@ export function DynamicSearch({ playlist }: { playlist: LibraryRootItem }) {
 														className='flex items-center gap-3 flex-1'>
 														<img
 															src={track.album.images[0]?.url}
-															className='w-13 h-13 rounded'
+															className='w-13 h-13 rounded-md'
 														/>
 														<div>
 															<p className='font-semibold'>{track.name}</p>
@@ -132,7 +133,7 @@ export function DynamicSearch({ playlist }: { playlist: LibraryRootItem }) {
 													className='flex items-center gap-3 p-2 hover:bg-elevated-secondary rounded-md'>
 													<img
 														src={album.images?.[0]?.url}
-														className='w-13 h-13 rounded'
+														className='w-13 h-13 rounded-md'
 													/>
 													<p className='text-sm truncate'>{album.name}</p>
 												</Link>
@@ -152,7 +153,7 @@ export function DynamicSearch({ playlist }: { playlist: LibraryRootItem }) {
 															className='flex items-center gap-3 p-2 hover:bg-elevated-secondary rounded-md'>
 															<img
 																src={pl.images?.[0]?.url}
-																className='w-13 h-13 rounded'
+																className='w-13 h-13 rounded-md'
 															/>
 															<p className='text-sm truncate'>{pl.name}</p>
 														</Link>

@@ -72,14 +72,14 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 						defaultSize={20}
 						minSize={10}
 						maxSize={libraryMode === 'normal' ? 20 : undefined}
-						className='bg-background rounded-md pl-4 pt-4'>
+						className='bg-background rounded-sm pl-4 pt-4'>
 						<Library onToggleExpand={toggleLibrary} />
 					</Panel>
 
 					{libraryMode === 'normal' && <PanelResizeHandle />}
 
 					<Panel ref={contentRef} defaultSize={75} minSize={0}>
-						<div className='overflow-y-auto pb-52 bg-background mx-2 h-screen rounded-md relative'>
+						<div className='overflow-y-auto pb-52 bg-background mx-2 h-screen rounded-sm relative'>
 							{children}
 						</div>
 					</Panel>
@@ -97,7 +97,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 						onExpand={expandPlayer}
 						className={`${
 							isPlayerCollapsed ? 'hover:-translate-x-1 translate-x-1' : ''
-						} bg-background rounded-md relative duration-300 group overflow-hidden`}>
+						} bg-background rounded-sm relative duration-300 group overflow-hidden`}>
 						<Player />
 					</Panel>
 				</PanelGroup>

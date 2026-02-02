@@ -30,17 +30,17 @@ export default function PlaylistNode({ node }: { node: LibraryRootItem }) {
 			<div
 				ref={dragRef as React.RefObject<HTMLDivElement>}
 				className={cn(
-					'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded group hover:bg-subtle cursor-pointer duration-300',
+					'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-2 rounded-sm group hover:bg-subtle cursor-pointer duration-300',
 					isDragging && 'opacity-50',
 				)}
 				id={node.isLiked ? 'liked-playlist' : `library-playlist-${node.id}`}>
 				<div className='flex gap-3 items-center'>
-					<div className='relative grid place-content-center shrink-0 w-12 h-12 rounded'>
+					<div className='relative grid place-content-center shrink-0 w-12 h-12 rounded-sm overflow-hidden'>
 						{node.image ? (
 							<img
 								src={node.image}
 								alt={node.title}
-								className='rounded object-cover'
+								className='object-cover'
 							/>
 						) : (
 							<FileMusicIcon />
@@ -109,18 +109,18 @@ const PlaylistNodeGrid = ({
 			<div
 				ref={dragRef as React.RefObject<HTMLDivElement>}
 				className={cn(
-					'grid items-center gap-2 p-2 rounded group hover:bg-subtle cursor-pointer duration-300',
+					'grid items-center gap-2 p-2 rounded-sm group hover:bg-subtle cursor-pointer duration-300',
 					isDragging && 'opacity-50',
 				)}>
-				<div className='relative'>
+				<div className='relative aspect-square grid place-content-center bg-subtle-secondary/30 rounded-sm'>
 					{node.image ? (
 						<img
 							src={node.image}
 							alt={node.title}
-							className='rounded aspect-square object-cover'
+							className='rounded-sm aspect-square object-cover'
 						/>
 					) : (
-						<FileMusicIcon />
+						<FileMusicIcon size={50} />
 					)}
 					<SpotifyButton
 						buttonType='play'
@@ -167,8 +167,8 @@ const PlaylistNodeCompact = ({ node }: { node: LibraryRootItem }) => {
 				ref={dragRef as React.RefObject<HTMLDivElement>}
 				className={cn(
 					libraryMode === 'expanded' &&
-						'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3',
-					'p-1.5 rounded group hover:bg-subtle cursor-pointer duration-300',
+					'grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3',
+					'p-1.5 rounded-sm group hover:bg-subtle cursor-pointer duration-300',
 					isDragging && 'opacity-50',
 				)}>
 				<div className='flex gap-1 items-center truncate'>

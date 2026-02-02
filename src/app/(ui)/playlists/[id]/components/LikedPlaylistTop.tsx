@@ -19,7 +19,7 @@ export const LikedPlaylistTop = ({
 		<>
 			<div className='relative z-10'>
 				<div className='flex gap-6 p-5 pt-10'>
-					<div className='h-60 w-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded overflow-hidden flex items-center justify-center'>
+					<div className='h-60 w-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm overflow-hidden flex items-center justify-center'>
 						<img src='/liked-songs.png' alt='heart icon or liked songs' />
 					</div>
 

@@ -19,7 +19,7 @@ const spotifyButtonStyles = cva(
 				pill: 'px-3 py-1.5 rounded-full text-primary text-sm hover:brightness-120 hover:scale-103 focus-visible:ring-3 focus-visible:ring-white',
 
 				square:
-					'px-3 py-2 rounded-md bg-subtle text-sm text-primary hover:brightness-120 hover:scale-105',
+					'px-3 py-2 rounded-sm bg-subtle text-sm text-primary hover:brightness-120 hover:scale-105',
 
 				outline:
 					'px-4 py-1.5 rounded-full text-sm outline-1 outline-white text-white hover:outline-2 hover:scale-105',

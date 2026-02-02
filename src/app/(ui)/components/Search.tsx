@@ -81,7 +81,7 @@ function Search() {
 
 					{history.map((h) => (
 						<div
-							className='group flex items-center justify-between hover:bg-subtle-secondary/50 rounded px-3 py-2 cursor-pointer -ml-2.5 relative'
+							className='group flex items-center justify-between hover:bg-subtle-secondary/50 rounded-sm px-3 py-2 cursor-pointer -ml-2.5 relative'
 							key={h.id}>
 							<Link href={`/${h.type}s/${h.id}`} className='flex-1'>
 								<div className='flex items-center gap-3 overflow-hidden'>
@@ -89,7 +89,7 @@ function Search() {
 										src={h.image}
 										alt=''
 										className={`w-12 h-12 object-cover shrink-0 ${
-											h.type === 'artist' ? 'rounded-full' : 'rounded'
+											h.type === 'artist' ? 'rounded-full' : 'rounded-md'
 										}`}
 									/>
 									<div className='truncate'>
@@ -118,7 +118,7 @@ function Search() {
 									e.stopPropagation()
 									popHistory(h)
 								}}
-								className='opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer z-10 px-2 focus-within:outline-1 outline-white rounded focus-within:opacity-100'>
+								className='opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer z-10 px-2 focus-within:outline-1 outline-white rounded-sm focus-within:opacity-100'>
 								✕
 							</button>
 						</div>
