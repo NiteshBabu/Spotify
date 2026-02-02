@@ -318,7 +318,7 @@ export async function getLikedPlaylist() {
 
 }
 
-export async function createPlaylist() {
+export async function createPlaylist(parentId?: string | null) {
 	const userId = await requireUser()
 
 
@@ -337,7 +337,8 @@ export async function createPlaylist() {
 		.values({
 			id,
 			name,
-			userId: userId!
+			userId: userId!,
+			parentId: parentId || null
 		})
 		.returning()
 

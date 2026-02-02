@@ -6,6 +6,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { createFolder } from '@/lib/dal/playlist.action'
+import { useLibraryStore } from '@/store/library.store'
 import { useQueryClient } from '@tanstack/react-query'
 import { FolderPlusIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -13,16 +14,15 @@ import { toast } from 'sonner'
 
 interface CreateFolderPopupProps {
   trigger: React.ReactNode
-  parentId?: string | null
 }
 
 export function CreateFolderPopup({
   trigger,
-  parentId,
 }: CreateFolderPopupProps) {
   const [open, setOpen] = useState(false)
   const [folderName, setFolderName] = useState('')
   const [isCreating, setIsCreating] = useState(false)
+  const { currentFolderId } = useLibraryStore()
 
   const queryClient = useQueryClient()
 
@@ -34,7 +34,7 @@ export function CreateFolderPopup({
 
     toast.promise(
       async () => {
-        await createFolder(parentId, folderName)
+        await createFolder(currentFolderId, folderName)
         queryClient.invalidateQueries({ queryKey: ['spotify', 'library'] })
         queryClient.invalidateQueries({ queryKey: ['spotify', 'folders'] })
         setIsCreating(false)

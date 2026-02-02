@@ -70,7 +70,7 @@ export default function Library({
 				setIsBackButtonDragOver(true)
 				dragOverTimeout = setTimeout(() => {
 					goBack()
-				}, 800) 
+				}, 800)
 			},
 			onDragLeave: () => {
 				setIsBackButtonDragOver(false)
@@ -134,12 +134,11 @@ export default function Library({
 							/>
 
 							<CreateFolderPopup
-								trigger={
-									<button
-										className='flex gap-1 rounded-full bg-accent items-center justify-between px-4 py-2 cursor-pointer hover:brightness-125 duration-300 font-bold'
-										title='Create Folder'>
-										<FolderIcon size={20} className='stroke-2 opacity-80' />
-									</button>
+								trigger={<button
+									className='flex gap-1 rounded-full bg-accent items-center justify-between px-4 py-2 cursor-pointer hover:brightness-125 duration-300 font-bold'
+									title='Create Folder'>
+									<FolderIcon size={20} className='stroke-2 opacity-80' />
+								</button>
 								}
 							/>
 
@@ -148,7 +147,7 @@ export default function Library({
 								title={
 									libraryMode === 'normal'
 										? 'Expand Your Library'
-										: 'Minimise Your Library'
+										: 'Collapse Your Library'
 								}
 								onClick={onToggleExpand}>
 								{libraryMode === 'normal' ? (

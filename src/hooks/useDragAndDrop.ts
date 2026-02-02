@@ -60,9 +60,17 @@ export function useDropTarget(
       },
       onDragEnter: () => setIsOver(true),
       onDragLeave: () => setIsOver(false),
-      onDrop: async ({ source }) => {
+      onDrop: async ({ source, location }) => {
         setIsOver(false)
         const draggedItem = source.data as DraggableItem
+        const dropTargets = location.current.dropTargets
+        const currentTargetIndex = dropTargets.findIndex(
+          (target) => target.element === ref.current
+        )
+        
+        if (currentTargetIndex !== 0) {
+          return
+        }
 
         try {
           await moveToFolder(draggedItem.id, draggedItem.type, targetId)

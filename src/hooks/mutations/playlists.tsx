@@ -12,6 +12,7 @@ import {
 	updateFolder,
 } from '@/lib/dal/playlist.action'
 import { LibraryRootItem } from '@/lib/parseSpotifyItems'
+import { useLibraryStore } from '@/store/library.store'
 import { useUser } from '@clerk/nextjs'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { usePathname, useRouter } from 'next/navigation'
@@ -21,6 +22,7 @@ export function useCreatePlaylist() {
 	const { isSignedIn, isLoaded } = useUser()
 	const queryClient = useQueryClient()
 	const router = useRouter()
+	const { currentFolderId } = useLibraryStore()
 
 	return useMutation({
 		mutationFn: async () => {
@@ -29,7 +31,7 @@ export function useCreatePlaylist() {
 				router.push('/sign-in')
 				throw new Error('Not authenticated')
 			}
-			return createPlaylist()
+			return createPlaylist(currentFolderId)
 		},
 		onMutate: () => {
 			toast.loading('Creating playlist...', { id: 'create-playlist' })
