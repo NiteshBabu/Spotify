@@ -1,10 +1,13 @@
+'use client'
+
 import AlbumNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/AlbumNodeContextMenu'
 import { IAlbum } from '@/interfaces/albums'
 import { ISimpleArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
-import { formatDurationHuman } from '@/lib/utils'
+import { cn, formatDurationHuman } from '@/lib/utils'
 import { EllipsisIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 import { AlbumPlayButton } from './AlbumPlayButton'
 import { AlbumSaveUnsave } from './AlbumSaveUnsave'
 import { AlbumShuffleButton } from './AlbumShuffleButton'
@@ -15,6 +18,28 @@ interface AlbumTopSectionProps {
 }
 
 export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const [isSticky, setIsSticky] = useState(false)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsSticky(!entry.isIntersecting)
+      },
+      { threshold: 0 }
+    )
+
+    if (sentinelRef.current) {
+      observer.observe(sentinelRef.current)
+    }
+
+    return () => {
+      if (sentinelRef.current) {
+        observer.unobserve(sentinelRef.current)
+      }
+    }
+  }, [])
+
   return (
     <>
       <div className='relative w-full overflow-hidden h-[25rem]'>
@@ -67,10 +92,11 @@ export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
         </section>
       </div>
 
-      <section className='px-8 pt-5 pb-2 relative z-10'>
+      <div ref={sentinelRef} className='h-px m-0' />
+      <section className={cn('px-8 pt-5 z-50 sticky top-0 transition-colors duration-100', isSticky && 'bg-spotify py-2')}>
         <div className='flex gap-5 items-center'>
           <AlbumPlayButton tracks={tracks} />
-          <AlbumShuffleButton tracks={tracks.map(t => ({ ...t, album: { images: [{ url: album.images[0].url }] } }))} />
+          <AlbumShuffleButton tracks={tracks} />
           <AlbumSaveUnsave albumId={album.id} />
           <AlbumNodeContextMenu item={album} dropdown>
             <EllipsisIcon size={30} />

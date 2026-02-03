@@ -6,6 +6,7 @@ import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { EllipsisIcon, ShuffleIcon } from 'lucide-react'
 import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 import { PlaylistItem } from './PlaylistEditor'
 
 export const LikedPlaylistTop = ({
@@ -14,6 +15,27 @@ export const LikedPlaylistTop = ({
 	playlistItem: PlaylistItem
 }) => {
 	const { setMusic } = useMusicPlayer()
+	const sentinelRef = useRef<HTMLDivElement>(null)
+	const [isSticky, setIsSticky] = useState(false)
+
+	useEffect(() => {
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				setIsSticky(!entry.isIntersecting)
+			},
+			{ threshold: 0 }
+		)
+
+		if (sentinelRef.current) {
+			observer.observe(sentinelRef.current)
+		}
+
+		return () => {
+			if (sentinelRef.current) {
+				observer.unobserve(sentinelRef.current)
+			}
+		}
+	}, [])
 
 	const handleShuffle = () => {
 		if (tracks && tracks.length > 0) {
@@ -58,15 +80,18 @@ export const LikedPlaylistTop = ({
 						</div>
 					</div>
 				</div>
-				<div className='flex gap-5 items-center border-t border-black/10 p-5'>
-					<SpotifyButton buttonType='play' onClick={() => setMusic(playlist)} />
-					<button onClick={handleShuffle} className='hover:scale-105 transition-transform cursor-pointer'>
-						<ShuffleIcon size={30} className='opacity-60 hover:opacity-100' />
-					</button>
-					<PlaylistNodeContextMenu item={playlist} dropdown>
-						<EllipsisIcon size={30} />
-					</PlaylistNodeContextMenu>
-				</div>
+			</div>
+			<div ref={sentinelRef} className='h-px m-0' />
+			<div className='flex gap-5 items-center px-8 sticky top-0 z-50 transition-colors duration-100'
+				style={isSticky ? { backgroundColor: '#5930ca', paddingBlock: '10px' } : {}}
+			>
+				<SpotifyButton buttonType='play' onClick={() => setMusic(playlist)} />
+				<SpotifyButton onClick={handleShuffle} className='hover:scale-105 transition-transform cursor-pointer' title='Shuffle Play'>
+					<ShuffleIcon size={30} className='opacity-60 hover:opacity-100' />
+				</SpotifyButton>
+				<PlaylistNodeContextMenu item={playlist} dropdown>
+					<EllipsisIcon size={30} className='cursor-pointer' />
+				</PlaylistNodeContextMenu>
 			</div>
 			<div className='bg-linear-180 from-[#5930ca] to-transparent inset top-0 left-0 absolute w-full h-130'></div>
 		</>

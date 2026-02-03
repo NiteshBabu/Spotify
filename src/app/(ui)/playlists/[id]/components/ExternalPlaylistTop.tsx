@@ -5,6 +5,7 @@ import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { EllipsisIcon, ShuffleIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { FollowUnfollow } from './FollowUnfollowToggle'
 import { PlaylistItem } from './PlaylistEditor'
 
@@ -14,6 +15,27 @@ export const ExternalPlaylistTop = ({
 	playlistItem: PlaylistItem & { color: { hex: string } }
 }) => {
 	const { setMusic } = useMusicPlayer()
+	const sentinelRef = useRef<HTMLDivElement>(null)
+	const [isSticky, setIsSticky] = useState(false)
+
+	useEffect(() => {
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				setIsSticky(!entry.isIntersecting)
+			},
+			{ threshold: 0 }
+		)
+
+		if (sentinelRef.current) {
+			observer.observe(sentinelRef.current)
+		}
+
+		return () => {
+			if (sentinelRef.current) {
+				observer.unobserve(sentinelRef.current)
+			}
+		}
+	}, [])
 
 	const handleShuffle = () => {
 		if (tracks && tracks.length > 0) {
@@ -26,7 +48,7 @@ export const ExternalPlaylistTop = ({
 	return (
 		<>
 			<div className='relative z-10'>
-				<div className='flex gap-6 p-5 pt-10'>
+				<div className='flex gap-6 px-8 pt-10'>
 					<div className='w-60 h-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm flex items-center justify-center group aspect-square overflow-hidden'>
 						<img
 							src={playlist.image}
@@ -56,16 +78,24 @@ export const ExternalPlaylistTop = ({
 					</div>
 				</div>
 
-				<div className='flex gap-5 items-center px-5 pt-5 sticky top-40 z-10'>
-					<SpotifyButton buttonType='play' onClick={() => setMusic(playlist)} />
-					<button onClick={handleShuffle} className='hover:scale-105 transition-transform cursor-pointer'>
-						<ShuffleIcon size={30} className='opacity-60 hover:opacity-100' />
-					</button>
-					<FollowUnfollow playlist={playlist} />
-					<PlaylistNodeContextMenu item={playlist} dropdown>
-						<EllipsisIcon size={30} />
-					</PlaylistNodeContextMenu>
-				</div>
+			</div>
+			<div ref={sentinelRef} className='h-px m-0' />
+			<div className='flex gap-5 items-center px-8 sticky top-0 z-50 transition-colors duration-100'
+				style={
+					isSticky ? {
+						backgroundColor: color.hex,
+						paddingBlock: "10px"
+					} : {} as React.CSSProperties
+				}
+			>
+				<SpotifyButton buttonType='play' onClick={() => setMusic(playlist)} />
+				<SpotifyButton onClick={handleShuffle} className='hover:scale-105 transition-transform cursor-pointer' title='Shuffle Play'>
+					<ShuffleIcon size={30} className='opacity-60 hover:opacity-100' />
+				</SpotifyButton>
+				<FollowUnfollow playlist={playlist} />
+				<PlaylistNodeContextMenu item={playlist} dropdown>
+					<EllipsisIcon size={30} className='cursor-pointer' />
+				</PlaylistNodeContextMenu>
 			</div>
 			<div
 				className='bg-linear-180 to-transparent inset top-0 left-0 absolute w-full h-130'

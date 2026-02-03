@@ -73,7 +73,7 @@ async function PlaylistPage({ id }: { id: string }) {
 				<PlaylistTopSection playlistItem={{ ...playlist, color, tracks }} />
 			)}
 			{!(playlist.source === 'external') && (
-				<div className='grid gap-3 px-5'>
+				<div className='grid gap-3 px-8'>
 					<h2 className='text-xl'>Let's find something for your playlist</h2>
 					{playlist && playlist.playlist && (
 						<DynamicSearch playlist={playlist.playlist as LibraryRootItem} />
