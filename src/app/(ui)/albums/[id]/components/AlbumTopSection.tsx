@@ -1,0 +1,82 @@
+import AlbumNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/AlbumNodeContextMenu'
+import { IAlbum } from '@/interfaces/albums'
+import { ISimpleArtist } from '@/interfaces/artist'
+import { ITrack } from '@/interfaces/track'
+import { formatDurationHuman } from '@/lib/utils'
+import { EllipsisIcon } from 'lucide-react'
+import Link from 'next/link'
+import { AlbumPlayButton } from './AlbumPlayButton'
+import { AlbumSaveUnsave } from './AlbumSaveUnsave'
+import { AlbumShuffleButton } from './AlbumShuffleButton'
+
+interface AlbumTopSectionProps {
+  album: IAlbum
+  tracks: ITrack[]
+}
+
+export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
+  return (
+    <>
+      <div className='relative w-full overflow-hidden h-[25rem]'>
+        <div
+          className='absolute inset-0 bg-cover bg-center brightness-50'
+          style={{
+            backgroundImage: `url(${album.images[0].url})`,
+          }}
+        />
+        <div className='absolute bottom-0 left-0 right-0 h-32 bg-linear-to-b from-transparent to-background'></div>
+
+        <section className='relative z-10 h-full flex items-end px-8 py-10 space-y-12'>
+          <div className='flex gap-8 items-end'>
+            <img
+              src={album.images[0].url}
+              className='w-60 h-60 rounded-md shadow-[0_8px_8px_rgba(0,0,0,.3)]'
+              alt={album.name}
+            />
+
+            <div className='flex flex-col justify-end'>
+              <p className='uppercase text-sm font-secondary text-neutral-400'>
+                {album.album_type}
+              </p>
+
+              <h1 className='text-6xl font-bold mt-2 font-secondary'>
+                {album.name}
+              </h1>
+
+              <div className='text-lg text-neutral-300 mt-1'>
+                {album.artists.map((a: ISimpleArtist, index) => (
+                  <Link
+                    href={`/artists/${a.id}`}
+                    className="after:content-[','] last:after:content-[''] text-lg font-semibold font-secondary hover:underline"
+                    key={index}>
+                    {a.name}
+                  </Link>
+                ))}{' '}
+                • {album.total_tracks} songs •{' '}
+                {formatDurationHuman(
+                  album.tracks.items.reduce(
+                    (totalDuration, track) =>
+                      totalDuration + track.duration_ms,
+                    0
+                  ) ?? 0
+                )}{' '}
+                • {album.release_date}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section className='px-8 pt-5 pb-2 relative z-10'>
+        <div className='flex gap-5 items-center'>
+          <AlbumPlayButton tracks={tracks} />
+          <AlbumShuffleButton tracks={tracks.map(t => ({ ...t, album: { images: [{ url: album.images[0].url }] } }))} />
+          <AlbumSaveUnsave albumId={album.id} />
+          <AlbumNodeContextMenu item={album} dropdown>
+            <EllipsisIcon size={30} />
+          </AlbumNodeContextMenu>
+        </div>
+      </section>
+    </>
+  )
+}

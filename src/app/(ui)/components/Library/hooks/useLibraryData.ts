@@ -1,4 +1,4 @@
-import { artistsQuery, playlistsQuery } from '@/hooks/queries'
+import { albumsQuery, artistsQuery, playlistsQuery } from '@/hooks/queries'
 
 import { getLibraryItems } from '@/lib/dal/playlist.action'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
@@ -16,7 +16,6 @@ export function useLibraryData() {
 	const { data: allUserItems = [] } = useQuery({
 		queryKey: ['spotify', 'library'],
 		queryFn: getLibraryItems,
-		staleTime: 5 * 60 * 1000,
 	})
 
 	const followedArtistsQuery = artistsQuery.useFollowedArtists()
@@ -25,6 +24,13 @@ export function useLibraryData() {
 		[followedArtistsQuery.data]
 	)
 	const { data: _followedArtists } = artistsQuery.useArtists(followArtistIds)
+
+	const savedAlbumsQuery = albumsQuery.useSavedAlbums()
+	const savedAlbumIds = useMemo(
+		() => savedAlbumsQuery.data?.map((a) => a.albumId) ?? [],
+		[savedAlbumsQuery.data]
+	)
+	const { data: _savedAlbums } = albumsQuery.useAlbums(savedAlbumIds)
 
 	const { folders, playlists } = useMemo(() => {
 		const itemsWithCounts = allUserItems.map((item) => {
@@ -64,12 +70,17 @@ export function useLibraryData() {
 			? _followedArtists.map((p) => parseSpotifyItem(p))
 			: []
 
+	const savedAlbums =
+		currentFolderId === null && _savedAlbums
+			? _savedAlbums.map((a) => parseSpotifyItem(a))
+			: []
+
 	const pinnedIds = useMemo(
 		() => new Set(pinnedPlaylistsQuery.data?.map((p) => p.playlistId) ?? []),
 		[pinnedPlaylistsQuery.data]
 	)
 	const filteredEntity = useMemo(() => {
-		let items = [...likedPlaylist, ...folders, ...playlists, ...followedArtists].filter(
+		let items = [...likedPlaylist, ...folders, ...playlists, ...followedArtists, ...savedAlbums].filter(
 			(item): item is NonNullable<typeof item> => item !== null
 		)
 
@@ -136,6 +147,7 @@ export function useLibraryData() {
 		folders,
 		playlists,
 		followedArtists,
+		savedAlbums,
 		pinnedIds,
 	])
 

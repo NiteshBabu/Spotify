@@ -14,6 +14,15 @@ export const ExternalPlaylistTop = ({
 	playlistItem: PlaylistItem & { color: { hex: string } }
 }) => {
 	const { setMusic } = useMusicPlayer()
+
+	const handleShuffle = () => {
+		if (tracks && tracks.length > 0) {
+			const randomIndex = Math.floor(Math.random() * tracks.length)
+			const randomTrack = tracks[randomIndex]
+			setMusic(randomTrack as any)
+		}
+	}
+
 	return (
 		<>
 			<div className='relative z-10'>
@@ -49,11 +58,10 @@ export const ExternalPlaylistTop = ({
 
 				<div className='flex gap-5 items-center px-5 pt-5 sticky top-40 z-10'>
 					<SpotifyButton buttonType='play' onClick={() => setMusic(playlist)} />
-					<button>
-						<ShuffleIcon size={30} />
+					<button onClick={handleShuffle} className='hover:scale-105 transition-transform cursor-pointer'>
+						<ShuffleIcon size={30} className='opacity-60 hover:opacity-100' />
 					</button>
 					<FollowUnfollow playlist={playlist} />
-
 					<PlaylistNodeContextMenu item={playlist} dropdown>
 						<EllipsisIcon size={30} />
 					</PlaylistNodeContextMenu>

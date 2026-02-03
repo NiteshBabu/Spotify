@@ -32,6 +32,14 @@ export function PlaylistEditor({
 	const queryClient = useQueryClient()
 	const { setMusic } = useMusicPlayer()
 
+	const handleShuffle = () => {
+		if (tracks && tracks.length > 0) {
+			const randomIndex = Math.floor(Math.random() * tracks.length)
+			const randomTrack = tracks[randomIndex]
+			setMusic(randomTrack as any)
+		}
+	}
+
 	async function save() {
 		await updatePlaylist(playlist.id, {
 			name,
@@ -139,10 +147,9 @@ export function PlaylistEditor({
 				</div>
 				<div className='flex gap-5 items-center px-5 pt-5'>
 					<SpotifyButton buttonType='play' onClick={() => setMusic(playlist)} />
-					<button>
-						<ShuffleIcon size={30} />
+					<button onClick={handleShuffle} className='hover:scale-105 transition-transform cursor-pointer'>
+						<ShuffleIcon size={30} className='opacity-60 hover:opacity-100' />
 					</button>
-
 					<PlaylistNodeContextMenu item={playlist} dropdown>
 						<EllipsisIcon size={30} />
 					</PlaylistNodeContextMenu>

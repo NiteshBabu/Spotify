@@ -1,5 +1,7 @@
 import { LibraryFolderItem, LibraryItemBase, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { useMemo } from 'react'
+import AlbumNodeContextMenu from '../NodeContextMenus/AlbumNodeContextMenu'
+import ArtistNodeContextMenu from '../NodeContextMenus/ArtistNodeContextMenu'
 import FolderNodeContextMenu from '../NodeContextMenus/FolderNodeContextMenu'
 import PlaylistNodeContextMenu from '../NodeContextMenus/PlaylistNodeContextMenu'
 import TrackNodeContextMenu from '../NodeContextMenus/TrackNodeContextMenu'
@@ -35,6 +37,17 @@ export default function Node({ node, folders = [] }: { node: LibraryItemBase; fo
 			</FolderNodeContextMenu>
 		)
 
-	if (node.type === 'album') return <AlbumNode node={node} />
-	if (node.type === 'artist') return <ArtistNode node={node} />
+	if (node.type === 'album')
+		return (
+			<AlbumNodeContextMenu item={node as any}>
+				<AlbumNode node={node} />
+			</AlbumNodeContextMenu>
+		)
+
+	if (node.type === 'artist')
+		return (
+			<ArtistNodeContextMenu item={node as any}>
+				<ArtistNode node={node} />
+			</ArtistNodeContextMenu>
+		)
 }

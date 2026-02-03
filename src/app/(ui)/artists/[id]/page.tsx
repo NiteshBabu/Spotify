@@ -9,8 +9,10 @@ import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
 import { LibraryTrackItem, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
+import { EllipsisIcon } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import ArtistNodeContextMenu from '../../components/Library/components/NodeContextMenus/ArtistNodeContextMenu'
 import { ArtistFollowUnfollow } from './components/ArtistFollowUnfollow'
 
 export interface IArtistExternal extends IArtist {
@@ -41,7 +43,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 
 	return (
 		<>
-			<div className='relative w-full overflow-hidden h-[28rem] @container'>
+			<div className='relative w-full overflow-hidden h-[30rem] @container'>
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-60'
 					style={{
@@ -69,7 +71,12 @@ export default async function Page({ params }: { params: { id: string } }) {
 								<> • {artist?.genres?.join(', ')}</>
 							)}
 						</p>
-						<ArtistFollowUnfollow artist={artist} />
+						<div className='flex gap-4 items-center'>
+							<ArtistFollowUnfollow artist={artist} />
+							<ArtistNodeContextMenu item={artist} dropdown>
+								<EllipsisIcon size={30} />
+							</ArtistNodeContextMenu>
+						</div>
 					</div>
 				</section>
 			</div>

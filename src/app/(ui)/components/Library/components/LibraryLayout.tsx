@@ -48,6 +48,7 @@ const ListLayout = ({
 	currentFolderId: string | null
 }) => {
 	const { libraryMode } = useLayoutStore()
+	const { isDragNavigating } = useLibraryStore()
 	
 	const currentFolderName = currentFolderId 
 		? folders.find((f: any) => f.id === currentFolderId)?.title || 'this folder'
@@ -81,8 +82,9 @@ const ListLayout = ({
 			<div 
 				ref={dropRef as any}
 				className={cn(
-					'h-full flex flex-col transition-colors',
-					isOver && 'bg-spotify/5'
+					'h-full flex flex-col transition-all duration-300',
+					isOver && 'bg-spotify/5',
+					isDragNavigating && 'opacity-60'
 				)}>
 				{libraryMode === 'expanded' && (
 					<div className='grid grid-cols-[minmax(100px,3fr)_1fr_1fr] gap-3 font-bold opacity-60 px-4 pb-2 border-b mb-4'>
@@ -91,7 +93,7 @@ const ListLayout = ({
 						<p className='text-right'>Updated On</p>
 					</div>
 				)}
-				<div className='overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2'>
+				<div className='overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2 pb-36'>
 					{items.map((item) => (
 						<Node key={item.id} node={item} folders={folders} />
 					))}
@@ -110,6 +112,7 @@ const GridLayout = ({
 	currentFolderId: string | null
 }) => {
 	const { libraryMode } = useLayoutStore()
+	const { isDragNavigating } = useLibraryStore()
 	
 	const currentFolderName = currentFolderId 
 		? folders.find((f: any) => f.id === currentFolderId)?.title || 'this folder'
@@ -143,8 +146,9 @@ const GridLayout = ({
 			<div 
 				ref={dropRef as any}
 				className={cn(
-					'overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2 transition-colors',
-					isOver && 'bg-spotify/5'
+					'overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2 transition-all duration-300',
+					isOver && 'bg-spotify/5',
+					isDragNavigating && 'opacity-60'
 				)}>
 				<div
 					className={cn(

@@ -176,7 +176,7 @@ export default function FolderNodeContextMenu({
           isCreateButton: true,
         },
         {
-          label: 'Root (No folder)',
+          label: 'Root (no folder)',
           icon: <FolderInputIcon className='h-4 w-4' />,
           onClick: () => handleMoveToFolder(null),
         },
@@ -185,7 +185,7 @@ export default function FolderNodeContextMenu({
     },
     { type: 'separator' as const, label: '', icon: null },
     {
-      label: 'Delete folder',
+      label: 'Delete',
       icon: <TrashIcon className='h-4 w-4' />,
       onClick: () => setIsDeleteDialogOpen(true),
     },

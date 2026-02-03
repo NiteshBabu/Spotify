@@ -30,9 +30,11 @@ import { cn } from '@/lib/utils'
 
 import {
 	CircleDotIcon,
+	ExternalLinkIcon,
 	FileMusicIcon,
 	MinusIcon,
 	PlusIcon,
+	RadioIcon,
 	ShareIcon,
 	ThumbsDownIcon,
 	ThumbsUpIcon,
@@ -76,10 +78,13 @@ export default function TrackNodeContextMenu({
 			label: Boolean(item.likedAt) ? 'Unlike' : 'Like',
 			icon: Boolean(item.likedAt) ? <ThumbsDownIcon /> : <ThumbsUpIcon />,
 			onClick: () =>
-				toggleLike.mutate(Boolean(item.likedAt) ? 'unlike' : 'like'),
+				toggleLike.mutate({
+					action: Boolean(item.likedAt) ? 'unlike' : 'like',
+					cb: () => {},
+				}),
 		},
 		pathname.includes('playlists') && {
-			label: 'From this playlist',
+			label: 'Remove from this playlist',
 			icon: <MinusIcon />,
 			onClick: () =>
 				insertDeleteTrackInPlaylist.mutate({
@@ -98,7 +103,7 @@ export default function TrackNodeContextMenu({
 		},
 
 		myPlaylists && {
-			label: 'To Playlist',
+			label: 'Add to playlist',
 			icon: <PlusIcon />,
 			onClick: () => { },
 			submenu: myPlaylists
@@ -122,8 +127,8 @@ export default function TrackNodeContextMenu({
 			onClick: () => router.push(`/albums/${item.album.id}`),
 		},
 		{
-			label: 'More like this',
-			icon: <CircleDotIcon />,
+			label: 'Go to song radio',
+			icon: <RadioIcon />,
 			onClick: async () => {
 				const [source, type, id] = (await spotifyClientFetch(`/seed-to-playlist?uri=${item.type}:${item.id}`, true) as { mediaItems: { uri: string }[] }).mediaItems?.[0].uri.split(":")
 				router.push(`/${type}/${id}`)
@@ -139,6 +144,16 @@ export default function TrackNodeContextMenu({
 				toast.success('Link copied')
 			},
 		},
+		{
+			label: 'Open on Spotify',
+			icon: <ExternalLinkIcon />,
+			onClick: () => {
+				window.open(
+					`https://open.spotify.com/track/${item.id}`,
+					'_blank'
+				)
+			},
+		},
 	].filter((item) => !!item)
 
 	if (dropdown) {
@@ -147,7 +162,7 @@ export default function TrackNodeContextMenu({
 				<DropdownMenuTrigger title={`More options for ${item.name ?? item.title ?? 'song'}`}>
 					{children}
 				</DropdownMenuTrigger>
-				<DropdownMenuContent className='w-52 bg-subtle' align='end'>
+				<DropdownMenuContent className='min-w-52 w-fit bg-subtle whitespace-nowrap' align='end'>
 					{menuItems.map((item, index) => {
 						if (item?.type === 'separator')
 							return <DropdownMenuSeparator key={index} />
@@ -165,7 +180,7 @@ export default function TrackNodeContextMenu({
 									{item?.icon}
 									{item?.label}
 								</DropdownMenuSubTrigger>
-								<DropdownMenuSubContent className={cn('w-52 bg-subtle')}>
+							<DropdownMenuSubContent className={cn('min-w-52 w-fit bg-subtle whitespace-nowrap')}>
 									{item?.submenu?.map((c, index) => (
 										<DropdownMenuItem
 											key={index}
@@ -195,7 +210,7 @@ export default function TrackNodeContextMenu({
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger>{children}</ContextMenuTrigger>
-			<ContextMenuContent className='w-52 bg-subtle'>
+			<ContextMenuContent className='min-w-52 w-fit bg-subtle whitespace-nowrap'>
 				{menuItems.map((item, index) => {
 					if (item?.type === 'separator')
 						return <ContextMenuSeparator key={index} />
@@ -213,7 +228,7 @@ export default function TrackNodeContextMenu({
 								{item?.icon}
 								{item?.label}
 							</ContextMenuSubTrigger>
-							<ContextMenuSubContent className={cn('w-52 bg-subtle')}>
+							<ContextMenuSubContent className={cn('min-w-52 w-fit bg-subtle whitespace-nowrap')}>
 								{item?.submenu?.map((c, index) => (
 									<ContextMenuItem
 										key={index}

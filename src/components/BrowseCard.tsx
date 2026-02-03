@@ -1,5 +1,7 @@
 'use client'
 
+import AlbumNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/AlbumNodeContextMenu'
+import ArtistNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/ArtistNodeContextMenu'
 import PlaylistNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/PlaylistNodeContextMenu'
 import TrackNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/TrackNodeContextMenu'
 import { LibraryItemBase, LibraryRootItem } from '@/lib/parseSpotifyItems'
@@ -105,6 +107,18 @@ export default function BrowseCard({
 			<TrackNodeContextMenu item={item as LibraryRootItem & { type: 'track' }}>
 				{children}
 			</TrackNodeContextMenu>
+		)
+	if (item.type === 'album')
+		return (
+			<AlbumNodeContextMenu item={item as any}>
+				{children}
+			</AlbumNodeContextMenu>
+		)
+	if (item.type === 'artist')
+		return (
+			<ArtistNodeContextMenu item={item as any}>
+				{children}
+			</ArtistNodeContextMenu>
 		)
 
 	return children

@@ -172,6 +172,7 @@ const PlaylistNodeCompact = ({ node }: { node: LibraryRootItem }) => {
 					isDragging && 'opacity-50',
 				)}>
 				<div className='flex gap-1 items-center truncate'>
+					<img src={node.image} alt="" className='h-5 w-5 rounded-full mr-1' />
 					<span className='font-medium text-white truncate text-base leading-5'>
 						{node.title}
 					</span>

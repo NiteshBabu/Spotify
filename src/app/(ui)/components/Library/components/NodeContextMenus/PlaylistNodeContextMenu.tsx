@@ -39,6 +39,7 @@ import {
 	FileMusicIcon,
 	FolderIcon,
 	FolderInputIcon,
+	Link2Icon,
 	MinusCircleIcon,
 	MoveIcon,
 	PinIcon,
@@ -120,7 +121,7 @@ export default function PlaylistNodeContextMenu({
 			onClick: () => createFolderTriggerRef.current?.click(),
 		},
 		(isFollowing || item.isLiked) && {
-			label: isPinned ? 'Unpin playlist' : 'Pin playlist',
+			label: isPinned ? 'Unpin' : 'Pin',
 			icon: <PinIcon className={cn(isPinned && 'stroke-spotify')} />,
 			onClick: () => togglePin(isPinned ? 'unpin' : 'pin'),
 		},
@@ -141,7 +142,7 @@ export default function PlaylistNodeContextMenu({
 			type: 'separator',
 		},
 		!item.isLiked && {
-			label: isFollowing ? 'Unfollow playlist' : 'Follow playlist',
+			label: isFollowing ? 'Remove from your library' : 'Save to your library',
 			icon: isFollowing ? (
 				<XIcon className='stroke-spotify' />
 			) : (
@@ -159,6 +160,16 @@ export default function PlaylistNodeContextMenu({
 				toast.success('Link copied to clipboard', {
 					id: item.id,
 				})
+			},
+		},
+		item.source === 'external' && {
+			label: 'Open on Spotify',
+			icon: <Link2Icon />,
+			onClick: () => {
+				window.open(
+					`https://open.spotify.com/playlist/${item.id}`,
+					'_blank'
+				)
 			},
 		},
 		...(!item.isLiked && item.userId
@@ -211,7 +222,7 @@ export default function PlaylistNodeContextMenu({
 			<Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
 				<DropdownMenu>
 					<DropdownMenuTrigger>{children}</DropdownMenuTrigger>
-					<DropdownMenuContent className='w-52 bg-subtle'>
+					<DropdownMenuContent className='min-w-52 w-fit bg-subtle whitespace-nowrap'>
 						{menuItems.map((menuItem, index) => {
 							if (!menuItem) return
 							if (menuItem.type === 'separator')
@@ -261,7 +272,7 @@ export default function PlaylistNodeContextMenu({
 			<Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
 				<ContextMenu>
 					<ContextMenuTrigger>{children}</ContextMenuTrigger>
-					<ContextMenuContent className='w-52 bg-subtle'>
+					<ContextMenuContent className='min-w-52 w-fit bg-subtle whitespace-nowrap'>
 						{menuItems.map((menuItem, index) => renderMenuItem(menuItem, index))}
 					</ContextMenuContent>
 				</ContextMenu>

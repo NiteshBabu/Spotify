@@ -3,8 +3,10 @@ import { LibraryFolderItem } from '@/lib/parseSpotifyItems'
 import { cn } from '@/lib/utils'
 import { useLayoutStore } from '@/store/layout.store'
 import { useLibraryStore } from '@/store/library.store'
+import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
 import { formatDistanceToNow } from 'date-fns'
 import { FolderIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 interface FolderNodeProps {
   node: LibraryFolderItem
@@ -13,6 +15,8 @@ interface FolderNodeProps {
 export default function FolderNode({ node }: FolderNodeProps) {
   const { mode, openFolder } = useLibraryStore()
   const { libraryMode } = useLayoutStore()
+  const folderOpenRef = useRef<HTMLDivElement>(null)
+  const [isFolderDragOver, setIsFolderDragOver] = useState(false)
 
   const { ref: dragRef, isDragging } = useDraggableItem({
     id: node.id,
@@ -22,6 +26,37 @@ export default function FolderNode({ node }: FolderNodeProps) {
   })
 
   const { ref: dropRef, isOver } = useDropTarget(node.id, 'folder', node.title)
+
+  useEffect(() => {
+    const element = folderOpenRef.current
+    if (!element) return
+
+    let dragOverTimeout: NodeJS.Timeout | null = null
+
+    return dropTargetForElements({
+      element,
+      onDragEnter: () => {
+        setIsFolderDragOver(true)
+        dragOverTimeout = setTimeout(() => {
+          openFolder(node.id, node.title)
+        }, 800)
+      },
+      onDragLeave: () => {
+        setIsFolderDragOver(false)
+        if (dragOverTimeout) {
+          clearTimeout(dragOverTimeout)
+          dragOverTimeout = null
+        }
+      },
+      onDrop: () => {
+        setIsFolderDragOver(false)
+        if (dragOverTimeout) {
+          clearTimeout(dragOverTimeout)
+          dragOverTimeout = null
+        }
+      },
+    })
+  }, [node.id, node.title, openFolder])
 
   const handleClick = (e: React.MouseEvent) => {
     if (isDragging) {
@@ -34,6 +69,7 @@ export default function FolderNode({ node }: FolderNodeProps) {
   const setRefs = (element: HTMLDivElement | null) => {
     ; (dragRef as React.RefObject<HTMLDivElement | null>).current = element
       ; (dropRef as React.RefObject<HTMLDivElement | null>).current = element
+      ; (folderOpenRef as React.RefObject<HTMLDivElement | null>).current = element
   }
 
   if (['grid', 'grid-compact'].includes(mode))
@@ -93,7 +129,9 @@ export default function FolderNode({ node }: FolderNodeProps) {
 
 const FolderNodeGrid = ({ node }: { node: LibraryFolderItem }) => {
   const { mode } = useLibraryStore()
-  const { openFolder } = useLibraryStore()
+  const { openFolder, setIsDragNavigating } = useLibraryStore()
+  const folderOpenRef = useRef<HTMLDivElement>(null)
+  const [isFolderDragOver, setIsFolderDragOver] = useState(false)
 
   const { ref: dragRef, isDragging } = useDraggableItem({
     id: node.id,
@@ -103,6 +141,40 @@ const FolderNodeGrid = ({ node }: { node: LibraryFolderItem }) => {
   })
 
   const { ref: dropRef, isOver } = useDropTarget(node.id, 'folder', node.title)
+
+  // Drag-to-open functionality
+  useEffect(() => {
+    const element = folderOpenRef.current
+    if (!element) return
+
+    let dragOverTimeout: NodeJS.Timeout | null = null
+
+    return dropTargetForElements({
+      element,
+      onDragEnter: () => {
+        setIsFolderDragOver(true)
+        dragOverTimeout = setTimeout(() => {
+          setIsDragNavigating(true)
+          openFolder(node.id, node.title)
+        }, 800)
+      },
+      onDragLeave: () => {
+        setIsFolderDragOver(false)
+        if (dragOverTimeout) {
+          clearTimeout(dragOverTimeout)
+          dragOverTimeout = null
+        }
+      },
+      onDrop: () => {
+        setIsFolderDragOver(false)
+        setIsDragNavigating(false)
+        if (dragOverTimeout) {
+          clearTimeout(dragOverTimeout)
+          dragOverTimeout = null
+        }
+      },
+    })
+  }, [node.id, node.title, openFolder, setIsDragNavigating])
 
   const handleClick = (e: React.MouseEvent) => {
     if (isDragging) {
@@ -115,6 +187,7 @@ const FolderNodeGrid = ({ node }: { node: LibraryFolderItem }) => {
   const setRefs = (element: HTMLDivElement | null) => {
     ; (dragRef as React.RefObject<HTMLDivElement | null>).current = element
       ; (dropRef as React.RefObject<HTMLDivElement | null>).current = element
+      ; (folderOpenRef as React.RefObject<HTMLDivElement | null>).current = element
   }
 
   return (
@@ -151,7 +224,9 @@ const FolderNodeGrid = ({ node }: { node: LibraryFolderItem }) => {
 
 const FolderNodeCompact = ({ node }: { node: LibraryFolderItem }) => {
   const { libraryMode } = useLayoutStore()
-  const { openFolder } = useLibraryStore()
+  const { openFolder, setIsDragNavigating } = useLibraryStore()
+  const folderOpenRef = useRef<HTMLDivElement>(null)
+  const [isFolderDragOver, setIsFolderDragOver] = useState(false)
 
   const { ref: dragRef, isDragging } = useDraggableItem({
     id: node.id,
@@ -161,6 +236,40 @@ const FolderNodeCompact = ({ node }: { node: LibraryFolderItem }) => {
   })
 
   const { ref: dropRef, isOver } = useDropTarget(node.id, 'folder', node.title)
+
+  // Drag-to-open functionality
+  useEffect(() => {
+    const element = folderOpenRef.current
+    if (!element) return
+
+    let dragOverTimeout: NodeJS.Timeout | null = null
+
+    return dropTargetForElements({
+      element,
+      onDragEnter: () => {
+        setIsFolderDragOver(true)
+        dragOverTimeout = setTimeout(() => {
+          setIsDragNavigating(true)
+          openFolder(node.id, node.title)
+        }, 800)
+      },
+      onDragLeave: () => {
+        setIsFolderDragOver(false)
+        if (dragOverTimeout) {
+          clearTimeout(dragOverTimeout)
+          dragOverTimeout = null
+        }
+      },
+      onDrop: () => {
+        setIsFolderDragOver(false)
+        setIsDragNavigating(false)
+        if (dragOverTimeout) {
+          clearTimeout(dragOverTimeout)
+          dragOverTimeout = null
+        }
+      },
+    })
+  }, [node.id, node.title, openFolder, setIsDragNavigating])
 
   const handleClick = (e: React.MouseEvent) => {
     if (isDragging) {
@@ -173,6 +282,7 @@ const FolderNodeCompact = ({ node }: { node: LibraryFolderItem }) => {
   const setRefs = (element: HTMLDivElement | null) => {
     ; (dragRef as React.RefObject<HTMLDivElement | null>).current = element
       ; (dropRef as React.RefObject<HTMLDivElement | null>).current = element
+      ; (folderOpenRef as React.RefObject<HTMLDivElement | null>).current = element
   }
 
   return (

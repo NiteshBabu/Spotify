@@ -28,6 +28,7 @@ export interface LibraryAlbumItem extends LibraryBase {
 		b: string
 		hex: string
 	}
+	savedAt?: Date
 }
 export interface LibraryArtistItem extends LibraryBase {
 	type: 'artist'

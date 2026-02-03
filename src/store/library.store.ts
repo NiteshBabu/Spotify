@@ -13,6 +13,7 @@ interface LibraryState {
 	currentFolderId: string | null
 	currentFolderName: string
 	navigationStack: { id: string | null, name: string }[]
+	isDragNavigating: boolean
 
 	openFolder: (id: string, name: string) => void
 	goBack: () => void
@@ -21,6 +22,7 @@ interface LibraryState {
 	setFilter: (filter: LibraryFilter) => void
 	setSearch: (search: string) => void
 	setOrderBy: (orderBy: LibraryOrderBy) => void
+	setIsDragNavigating: (isDragNavigating: boolean) => void
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => ({
@@ -31,6 +33,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 	currentFolderId: null,
 	currentFolderName: 'Your Library',
 	navigationStack: [],
+	isDragNavigating: false,
 
 	openFolder: (id: string, name: string) => {
 		const { currentFolderId, currentFolderName } = get()
@@ -71,4 +74,6 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 		}),
 
 	setOrderBy: (orderBy) => set({ orderBy }),
+
+	setIsDragNavigating: (isDragNavigating) => set({ isDragNavigating }),
 }))

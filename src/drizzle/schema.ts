@@ -114,6 +114,8 @@ export const followedArtists = pgTable(
 	]
 )
 
+
+
 export const pinnedPlaylists = pgTable(
 	'pinned_playlists',
 	{
@@ -148,4 +150,24 @@ export const curatedItems = pgTable(
 		snapshot: jsonb('snapshot').notNull(),
 		last_synced: timestamp('last_synced', { withTimezone: true }).notNull().defaultNow()
 	}
+)
+
+export const albums = pgTable(
+	'albums',
+	{
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+
+		albumId: text('album_id').notNull(),
+
+		savedAt: timestamp('saved_at', { withTimezone: true })
+			.defaultNow()
+			.notNull(),
+	},
+	(table) => [
+		primaryKey({
+			columns: [table.userId, table.albumId],
+		}),
+	]
 )

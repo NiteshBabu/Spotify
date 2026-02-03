@@ -9,14 +9,13 @@ import { useLibraryStore } from '@/store/library.store'
 import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
 import { useUser } from '@clerk/nextjs'
 import {
-	ChevronDown,
 	ChevronLeft,
 	FolderIcon,
 	LibraryIcon,
 	Maximize2,
 	Minimize2,
 	PlusIcon,
-	SearchIcon,
+	SearchIcon
 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
@@ -229,20 +228,3 @@ export default function Library({
 	)
 }
 
-function FolderItem({ name, playlistCount }: any) {
-	return (
-		<div className='flex items-center gap-3 p-2 rounded-sm hover:bg-neutral-800 cursor-pointer'>
-			<div className='w-10 h-10 bg-neutral-800 rounded-sm flex items-center justify-center'>
-				<FolderIcon />
-			</div>
-			<div className='flex flex-col'>
-				<span className='font-medium'>{name}</span>
-				<span className='text-neutral-400 text-xs'>
-					{playlistCount} playlists
-				</span>
-			</div>
-
-			<ChevronDown size={16} className='ml-auto text-neutral-400' />
-		</div>
-	)
-}

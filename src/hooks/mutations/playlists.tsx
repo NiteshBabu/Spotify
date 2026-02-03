@@ -231,7 +231,7 @@ export function useInsertDeleteTrackInPlaylist() {
 				: removeFromPlaylist(playlistId, track)
 		},
 
-		onSuccess: (_data, { playlistId, action }) => {
+		onSuccess: (_data, { playlistId, action, track }) => {
 			queryClient.invalidateQueries({
 				queryKey: key,
 			})
@@ -248,25 +248,28 @@ export function useInsertDeleteTrackInPlaylist() {
 			const playlistEl = document.querySelector(
 				`#library-playlist-${playlistId} img`
 			)
-			if (!playlistEl) return
-			playlistEl.classList.add('scale-115', 'duration-300')
-			setTimeout(
-				() => playlistEl.classList.remove('scale-115', 'duration-300'),
-				300
-			)
+			if (playlistEl) {
+				playlistEl.classList.add('scale-115', 'duration-300')
+				setTimeout(
+					() => playlistEl.classList.remove('scale-115', 'duration-300'),
+					300
+				)
+			}
+			
 			const playlist = queryClient
 				.getQueryData<LibraryRootItem[]>(key)
 				?.find((p) => p.id === playlistId)
+			
 			toast.custom(() => (
-				<div className='flex playlist gap-3 items-center bg-white p-3 text-black rounded-sm font-semibold'>
+				<div className='flex gap-2 items-center bg-white p-3 text-black rounded-sm font-semibold'>
 					{playlist && (
 						<img src={playlist.image} className='w-8 aspect-square rounded-md' />
 					)}
 					{action === 'insert'
-						? 'Nice choice keep going!'
-						: "Didn't like it, we got plenty more!"}
+						? `Added to ${playlist?.name ?? 'playlist'}`
+						: `Removed from ${playlist?.name ?? 'playlist'}`}
 				</div>
-			))
+			), { id: `${playlistId}-${track.id}` })
 		},
 
 		onError: (err) => {
