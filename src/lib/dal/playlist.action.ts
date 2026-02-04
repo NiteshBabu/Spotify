@@ -322,15 +322,18 @@ export async function createPlaylist(parentId?: string | null) {
 	const userId = await requireUser()
 
 
-	const [existingPlaylists] = await db
-		.select({
-			count: sql<number>`count(*)`,
-		})
+	const existingPlaylists = await db
+		.select()
 		.from(playlists)
-		.where(eq(playlists.userId, userId!))
+		.where(and(
+			eq(playlists.userId, userId!),
+			eq(playlists.type, 'playlist'),
+			eq(playlists.source, 'local'),
+			eq(playlists.isLiked, 0)
+		))
 
 	const id = nanoid()
-	const name = `MyPlaylist#${existingPlaylists.count + 1}`
+	const name = `MyPlaylist#${existingPlaylists.length + 1}`
 
 	const [playlist] = await db
 		.insert(playlists)
