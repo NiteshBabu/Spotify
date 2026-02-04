@@ -3,8 +3,9 @@
 import { tracksMutation } from '@/hooks/mutations'
 import { ITrack } from '@/interfaces/track'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
-import { CheckCircle2Icon, HeartIcon, PlusCircleIcon } from 'lucide-react'
+import { HeartIcon, PlusCircleIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { CheckIcon } from './icons'
 
 export function LikeUnlikeButton({
 	track,
@@ -35,8 +36,8 @@ export function LikeUnlikeButton({
 			disabled={toggleLike.isPending}
 			className='cursor-pointer opacity-90 hover:scale-105 hover:opacity-100 duration-300'>
 			{isLiked ? (
-				<CheckCircle2Icon
-					className='fill-spotify stroke-subtle'
+				<CheckIcon
+					className='fill-spotify'
 					size={23}
 				/>
 			) : (

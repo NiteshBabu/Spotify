@@ -24,7 +24,7 @@ export default function RootLayout({
 							position='bottom-center'
 							offset={{ bottom: 150 }}
 							toastOptions={{
-								className: 'text-base! w-fit! ml-20',
+								className: 'text-base!',
 							}}
 						/>
 						{children}
