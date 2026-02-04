@@ -1,10 +1,11 @@
 'use client'
 
 import PlaylistNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/PlaylistNodeContextMenu'
+import { ShuffleIcon } from '@/components/icons'
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
-import { EllipsisIcon, ShuffleIcon } from 'lucide-react'
+import { EllipsisIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { PlaylistItem } from './PlaylistEditor'

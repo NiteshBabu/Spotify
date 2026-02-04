@@ -1,10 +1,11 @@
 'use client'
 
+import { CheckIcon } from '@/components/icons'
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { playlistsMutation } from '@/hooks/mutations'
 import { playlistsQuery } from '@/hooks/queries'
 import { LibraryRootItem } from '@/lib/parseSpotifyItems'
-import { CircleCheck, PlusCircleIcon } from 'lucide-react'
+import { PlusCircleIcon } from 'lucide-react'
 
 export const FollowUnfollow = ({
 	playlist,
@@ -22,7 +23,7 @@ export const FollowUnfollow = ({
 			title={`Unfollow ${playlist.title ?? ''}`}
 			onClick={() => followUnfollowPlaylistToggle.mutate()}
 			className='hover:scale-105'>
-			<CircleCheck size={40} className='fill-spotify stroke-background' />
+			<CheckIcon size={40} className='fill-spotify' />
 		</SpotifyButton>
 	) : (
 		<SpotifyButton

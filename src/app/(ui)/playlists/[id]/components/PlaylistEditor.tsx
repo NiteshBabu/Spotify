@@ -9,7 +9,7 @@ import { LibraryRootItem, LibraryTrackItem } from '@/lib/parseSpotifyItems'
 import { formatDurationHuman } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { useQueryClient } from '@tanstack/react-query'
-import { EllipsisIcon, MusicIcon, PenIcon, ShuffleIcon } from 'lucide-react'
+import { EllipsisIcon, MusicIcon, PenIcon } from 'lucide-react'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 
