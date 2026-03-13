@@ -1,6 +1,7 @@
 'use client'
 
 import PlaylistNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/PlaylistNodeContextMenu'
+import { ShuffleIcon } from '@/components/icons'
 import { SpotifyButton } from '@/components/ui/SpotifyButtons'
 import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'

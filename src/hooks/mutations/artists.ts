@@ -24,9 +24,11 @@ export function useFollowUnfollowToggle(id: string) {
 				queryKey: key,
 			})
 
-			const previous = queryClient.getQueryData<string[]>(key) ?? []
-			queryClient.setQueryData<string[]>(key, (old = []) =>
-				action === 'follow' ? [id, ...old] : old.filter((_id) => _id !== id)
+			const previous = queryClient.getQueryData<{ artistId: string }[]>(key) ?? []
+			queryClient.setQueryData<{ artistId: string }[]>(key, (old = []) =>
+				action === 'follow' 
+					? [{ artistId: id }, ...old] 
+					: old.filter((item) => item.artistId !== id)
 			)
 
 			return { previous, action }
@@ -47,6 +49,7 @@ export function useFollowUnfollowToggle(id: string) {
 		onSettled: () => {
 			queryClient.invalidateQueries({
 				queryKey: key,
+				refetchType: 'none',
 			})
 		},
 	})

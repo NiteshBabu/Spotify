@@ -7,6 +7,7 @@ import { IArtist } from '@/interfaces/artist'
 import { IPagination } from '@/interfaces/pagination'
 import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
+import { getFollowedArtists } from '@/lib/dal/artist.action'
 import { LibraryTrackItem, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import { EllipsisIcon } from 'lucide-react'
@@ -36,10 +37,13 @@ export interface IArtistExternal extends IArtist {
 export default async function Page({ params }: { params: { id: string } }) {
 	const { id } = await params
 
-	const [artist, topTracks] = await Promise.all([
+	const [artist, topTracks, followedArtists] = await Promise.all([
 		spotifyFetch<IArtist & IArtistExternal>(`/artists/${id}`),
 		spotifyFetch<{ tracks: ITrack[] }>(`/artists/${id}/top-tracks`),
+		getFollowedArtists().catch(() => []),
 	])
+
+	const isFollowing = followedArtists.some((item) => item.artistId === id)
 
 	return (
 		<>
@@ -72,7 +76,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 							)}
 						</p>
 						<div className='flex gap-4 items-center'>
-							<ArtistFollowUnfollow artist={artist} />
+							<ArtistFollowUnfollow artist={artist} initialIsFollowing={isFollowing} />
 							<ArtistNodeContextMenu item={artist} dropdown>
 								<EllipsisIcon size={30} />
 							</ArtistNodeContextMenu>

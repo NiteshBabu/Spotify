@@ -38,11 +38,14 @@ export default function Player() {
 			<div
 				className={`h-full flex flex-col min-h-full justify-between duration-300 bg-cover bg-center bg-no-repeat relative isolate  ${isPlayerCollapsed ? 'opacity-0 group-hover:opacity-60' : 'opacity-100'
 					}`}>
-				<img
-					src={music?.image}
-					alt=''
-					className='absolute -z-10 w-full h-full duration-300 object-cover'
-				/>
+				{
+					music?.image &&
+					<img
+						src={music.image}
+						alt=''
+						className='absolute -z-10 w-full h-full duration-300 object-cover'
+					/>
+				}
 				<div className='absolute inset-0 bg-linear-to-b from-black/60 to-transparent transition-opacity duration-300 group-hover:opacity-60 z-0' />
 
 				<div className='flex items-center px-3 py-4 -translate-x-5 group-hover:translate-x-0 duration-300 group-hover:gap-2 z-10 relative'>

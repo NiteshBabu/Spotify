@@ -5,7 +5,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 	return (
 		<>
 			<Header />
-			<main className='max-h-[calc(100vh-72px)] overflow-hidden'>
+			<main>
 				<HomepagePanels>{children}</HomepagePanels>
 			</main>
 		</>

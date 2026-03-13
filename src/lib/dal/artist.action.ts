@@ -2,7 +2,7 @@
 
 import { followedArtists } from '@/drizzle/schema'
 import { db } from '@/lib/db'
-import { and, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { requireUser } from '../auth/requiredUser'
 
 export async function followArtist(artistId: string) {
@@ -40,4 +40,5 @@ export async function getFollowedArtists() {
 		.select()
 		.from(followedArtists)
 		.where(eq(followedArtists.userId, userId!))
+		.orderBy(desc(followedArtists.followedAt))
 }
