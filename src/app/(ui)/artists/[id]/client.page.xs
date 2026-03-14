@@ -129,7 +129,7 @@ export default function ArtistPage() {
 							key={index}
 							item={{
 								...parseSpotifyItem(album)!,
-								subtitles: [{ text: album.release_date.split('-')[0] }],
+								subtitles: [{ text: album.release_date?.split('-')[0] ?? '' }],
 							}}
 						/>
 					))}

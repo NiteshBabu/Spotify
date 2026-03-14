@@ -10,7 +10,7 @@ export default function RelatedEntity({ entity }: { entity: ISimpleArtist[] }) {
 	const relatedAlbumsQueries = useQueries({
 		queries:
 			entity?.map((artist) => ({
-				queryFn: async () => await spotifyFetch(`/artists/${artist.id}/albums`),
+				queryFn: async () => await spotifyFetch(`artists/${artist.id}/albums`),
 				queryKey: ['spotify', 'album', artist],
 				enabled: !!artist.id,
 			})) ?? [],
@@ -32,7 +32,7 @@ export default function RelatedEntity({ entity }: { entity: ISimpleArtist[] }) {
 								item={
 									{
 										...parseSpotifyItem(item),
-										subtitles: item.release_date.split('-')[0],
+										subtitles: item.release_date?.split('-')[0] ?? '',
 									} as LibraryItemBase
 								}
 							/>

@@ -17,7 +17,7 @@ export function TrackTopSection({ track }: TrackTopSectionProps) {
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-50'
 					style={{
-						backgroundImage: `url(${track.album.images[0].url})`,
+						backgroundImage: `url(${track.album?.images?.[0]?.url || ''})`,
 					}}
 				/>
 
@@ -26,7 +26,7 @@ export function TrackTopSection({ track }: TrackTopSectionProps) {
 				<section className='relative z-10 h-full flex items-end px-8 py-10 space-y-12'>
 					<div className='flex gap-8 items-end'>
 						<img
-							src={track.album.images[0].url}
+							src={track.album?.images?.[0]?.url || ''}
 							alt={track.name}
 							className='rounded-sm shadow-lg object-cover w-60 h-60'
 						/>
@@ -40,7 +40,7 @@ export function TrackTopSection({ track }: TrackTopSectionProps) {
 							</h1>
 
 							<p className='text-lg mt-1 text-neutral-300'>
-								{track.artists.map((a: IArtist) => (
+								{track.artists?.map((a: IArtist) => (
 									<Link
 										href={`/artists/${a.id}`}
 										className="after:content-[','] last:after:content-[''] font-secondary hover:underline"

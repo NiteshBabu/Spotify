@@ -75,8 +75,9 @@ export function parseSpotifyItem(
 	type?: string,
 ): LibraryItemBase | null {
 	if (!item || Object.keys(item).length === 0) return null
-	const detectedType =
+	const detectedType = (
 		type ?? item.type ?? (item.icons ? 'category' : undefined)
+	)?.toLowerCase()
 
 	switch (detectedType) {
 		case 'playlist':
@@ -104,6 +105,8 @@ export function parseSpotifyItem(
 					},
 				],
 			}
+		case 'single':
+		case 'compilation':
 		case 'album':
 			return {
 				id: item.id,

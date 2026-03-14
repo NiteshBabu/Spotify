@@ -178,7 +178,7 @@ export default function TrackPage() {
 										key={index}
 										item={{
 											...parseSpotifyItem(item)!,
-											subtitles: [{ text: item.release_date.split('-')[0] }],
+											subtitles: [{ text: item.release_date?.split('-')[0] ?? '' }],
 										}}
 									/>
 								))}

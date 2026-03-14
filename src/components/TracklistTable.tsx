@@ -119,7 +119,7 @@ const TrackRow = ({
 			<div role='cell' className='flex gap-3 items-center min-w-0'>
 				{!pathname.includes('albums') && (
 					<img
-						src={t.album.images[0].url}
+						src={t.album?.images?.[0]?.url || ''}
 						alt={t.name}
 						className='w-10 h-10 rounded-md'
 					/>
@@ -132,7 +132,7 @@ const TrackRow = ({
 						{t.name}
 					</p>
 					<div className='flex flex-wrap gap-1 text-sm opacity-80 group-hover:opacity-100'>
-						{t.artists.map((artist: IArtist, i: number) => (
+						{t.artists?.map((artist: IArtist, i: number) => (
 							<Link
 								key={artist.id}
 								href={`/artists/${artist.id}`}
@@ -144,7 +144,7 @@ const TrackRow = ({
 					</div>
 				</div>
 			</div>
-			{!pathname.includes('albums') && (
+			{!pathname.includes('albums') && t.album && (
 				<div
 					role='cell'
 					className='text-sm opacity-80 group-hover:opacity-100 line-clamp-2'>

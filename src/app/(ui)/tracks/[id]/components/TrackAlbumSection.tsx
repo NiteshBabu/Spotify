@@ -37,7 +37,7 @@ export function TrackAlbumSection({
 				</h2>
 				<div className='rounded-xl'>
 					<TracklistTable
-						tracks={album?.tracks.items.map((t) => ({
+						tracks={album?.tracks?.items?.map((t) => ({
 							...t,
 							album,
 						}))}

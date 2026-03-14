@@ -1,35 +1,11 @@
-import { toast } from 'sonner'
+/**
+ * Spotify Client (Backward Compatibility Layer)
+ * 
+ * This file now re-exports from the new provider abstraction layer.
+ * Existing imports will continue to work without changes.
+ * 
+ * All functionality has been moved to: src/lib/providers/music.client.ts
+ */
 
-export async function spotifyClientFetch<T>(
-	path: string,
-	external = false,
-): Promise<T> {
-	let res
-	if (!external) {
-		res = await fetch(`/api/spotify${path}`)
-	} else {
-		res = await fetch(`/api/spotify/external${path}`)
-	}
+export { musicClientFetch as spotifyClientFetch } from './providers/music.client';
 
-	if (!res.ok) {
-		if (res.status === 429) {
-			const data = await res.json().catch(() => ({}))
-			const retryAfter = res.headers.get('Retry-After')
-			const message =
-				data.message ||
-				`Too many requests. Please try again in ${retryAfter || 'a few'} seconds.`
-
-			toast.error('Rate Limit Exceeded', {
-				id: 'spotify-rate-limit-error',
-				description: message,
-				duration: 5000,
-			})
-
-			throw new Error('RATE_LIMIT_EXCEEDED')
-		}
-
-		throw new Error(`Spotify API error: ${res.status}`)
-	}
-
-	return res.json() as Promise<T>
-}

@@ -46,7 +46,7 @@ export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
         <div
           className='absolute inset-0 bg-cover bg-center brightness-50'
           style={{
-            backgroundImage: `url(${album.images[0].url})`,
+            backgroundImage: `url(${album?.images?.[0]?.url || ''})`,
           }}
         />
         <div className='absolute bottom-0 left-0 right-0 h-32 bg-linear-to-b from-transparent to-background'></div>
@@ -54,7 +54,7 @@ export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
         <section className='relative z-10 h-full flex items-end px-8 py-10 space-y-12'>
           <div className='flex gap-8 items-end'>
             <img
-              src={album.images[0].url}
+              src={album?.images?.[0]?.url || ''}
               className='w-60 h-60 rounded-md shadow-[0_8px_8px_rgba(0,0,0,.3)]'
               alt={album.name}
             />
@@ -69,7 +69,7 @@ export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
               </h1>
 
               <div className='text-lg text-neutral-300 mt-1'>
-                {album.artists.map((a: ISimpleArtist, index) => (
+                {album?.artists?.map((a: ISimpleArtist, index) => (
                   <Link
                     href={`/artists/${a.id}`}
                     className="after:content-[','] last:after:content-[''] text-lg font-semibold font-secondary hover:underline"
@@ -79,7 +79,7 @@ export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
                 ))}{' '}
                 • {album.total_tracks} songs •{' '}
                 {formatDurationHuman(
-                  album.tracks.items.reduce(
+                  album?.tracks?.items?.reduce(
                     (totalDuration, track) =>
                       totalDuration + track.duration_ms,
                     0

@@ -1,10 +1,15 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
+import { getCurrentProvider } from '@/lib/providers/config'
+import { getAdapter, musicExternalFetch, musicFetch } from '@/lib/providers/music.server'
 import { getClientIdentifier, rateLimiters } from '@/lib/rateLimit'
-import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import { extractColorFromImageUrl } from '@/lib/utils.server'
 import { Elysia } from 'elysia'
+
+// Backward compatibility aliases
+const spotifyFetch = musicFetch
+const spotifyExternalFetch = musicExternalFetch
 
 const POP_ID = '0JQ5DAqbMKFAEu5QlAkwvU'
 const CHILL_ID = '0JQ5DAqbMKFFtlLYUHv8bT'
@@ -99,7 +104,14 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 
 	// Playlist detail
 	.get('/playlist/:id', async ({ params }) => {
-		return await spotifyFetch(`playlists/${params.id}`)
+		const provider = getCurrentProvider()
+		
+		if (provider === 'spotify') {
+			return await spotifyFetch(`playlists/${params.id}`)
+		} else {
+			// RapidAPI returns Spotify-compatible format for playlists
+			return await musicFetch(`playlist?id=${params.id}`)
+		}
 	})
 	.get('/playlists', async ({ query }) => {
 		return await spotifyFetch(`playlists?id=${query.ids}`)
@@ -107,13 +119,43 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 
 	// Album detail
 	.get('/albums/:id', async ({ params }) => {
-		return await spotifyFetch(`albums/${params.id}?market=US`)
+		const provider = getCurrentProvider()
+		
+		if (provider === 'spotify') {
+			return await spotifyFetch(`albums/${params.id}?market=US`)
+		} else {
+			// RapidAPI uses albums?ids= endpoint which returns { albums: [...] }
+			const response: any = await musicFetch(`albums?ids=${params.id}`)
+			
+			// Extract the first album from the albums array
+			if (response && response.albums && Array.isArray(response.albums) && response.albums.length > 0) {
+				return response.albums[0]
+			}
+			
+			throw new Error('Album not found')
+		}
 	})
 	// Track detail
 	.get('/tracks/:id', async ({ params }) => {
-		const track = await spotifyFetch(`tracks/${params.id}?market=US`)
-		return {
-			...track,
+		const provider = getCurrentProvider()
+		
+		if (provider === 'spotify') {
+			const track = await spotifyFetch(`tracks/${params.id}?market=US`)
+			return {
+				...track,
+			}
+		} else {
+			// For RapidAPI, we'll use search to get track details
+			// This is a workaround since there's no direct track endpoint
+			const rawData = await musicFetch(`search?q=${params.id}&type=multi&limit=1`)
+			const adapter = getAdapter()
+			const transformed = adapter.transformSearchResults(rawData)
+			
+			// Return first track from search or fetch from album if we have the track
+			if (transformed.tracks?.items?.[0]) {
+				return transformed.tracks.items[0]
+			}
+			throw new Error('Track not found')
 		}
 	})
 	// Tracks detail
@@ -122,15 +164,59 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		return await spotifyFetch(`tracks?ids=${ids}`)
 	})
 	.get('/artists/:id', async ({ params }) => {
-		return await spotifyFetch(`artists/${params.id}?market=US`)
+		const provider = getCurrentProvider()
+		
+		if (provider === 'spotify') {
+			return await spotifyFetch(`artists/${params.id}?market=US`)
+		} else {
+			const rawData = await musicFetch(`artist_overview?id=${params.id}`)
+			const adapter = getAdapter()
+			return adapter.transformArtist(rawData.data.artist)
+		}
 	})
 	.get('/artists/:id/albums', async ({ params }) => {
-		return await spotifyFetch(
-			`artists/${params.id}/albums?include_groups=album,single&limit=50&market=US`,
-		)
+		const provider = getCurrentProvider()
+		
+		if (provider === 'spotify') {
+			return await spotifyFetch(
+				`artists/${params.id}/albums?include_groups=album,single&limit=50&market=US`,
+			)
+		} else {
+			// Use dedicated Artist_albums and Artist_singles endpoints for RapidAPI
+			const [albumsData, singlesData] = await Promise.all([
+				musicFetch(`artist_albums?id=${params.id}&limit=50&offset=0`),
+				musicFetch(`artist_singles?id=${params.id}&limit=50&offset=0`)
+			])
+			const adapter = getAdapter()
+			
+			// Extract albums from the response
+			// Structure: data.artist.discography.albums.items[].releases.items[]
+			const albumItems = albumsData.data?.artist?.discography?.albums?.items || []
+			const albums = albumItems.flatMap((item: any) => 
+				(item.releases?.items || []).map((release: any) => adapter.transformAlbum(release))
+			)
+			
+			// Extract singles
+			const singleItems = singlesData.data?.artist?.discography?.singles?.items || []
+			const singles = singleItems.flatMap((item: any) => 
+				(item.releases?.items || []).map((release: any) => adapter.transformAlbum(release))
+			)
+			
+			return {
+				items: [...albums, ...singles]
+			}
+		}
 	})
 	.get('/artists/:id/top-tracks', async ({ params }) => {
-		return await spotifyFetch(`artists/${params.id}/top-tracks?market=US`)
+		const provider = getCurrentProvider()
+		
+		if (provider === 'spotify') {
+			return await spotifyFetch(`artists/${params.id}/top-tracks?market=US`)
+		} else {
+			// RapidAPI uses artist_top_tracks endpoint (returns Spotify format)
+			const rawData = await musicFetch(`artist_top_tracks?id=${params.id}&market=US`)
+			return rawData
+		}
 	})
 	.get('/artists', async ({ query }) => {
 		const { ids } = query
@@ -163,16 +249,38 @@ export const spotifyRoutes = new Elysia({ prefix: '/api/spotify' })
 		}
 	})
 	.get('/search', async ({ query, request }) => {
-		const { q } = query
-		return await spotifyFetch(
-			`search?${new URLSearchParams({
-				q,
-				type: 'track,artist,album,playlist',
-				limit: '30',
-				market: 'US'
-			}).toString()}`,
-		)
-
+		try {
+			const { q } = query
+			const provider = getCurrentProvider()
+			
+			if (provider === 'spotify') {
+				// Spotify API format
+				return await spotifyFetch(
+					`search?${new URLSearchParams({
+						q,
+						type: 'track,artist,album,playlist',
+						limit: '30',
+						market: 'US'
+					}).toString()}`,
+				)
+			} else {
+				// RapidAPI format
+				const rawData = await musicFetch(
+					`search?${new URLSearchParams({
+						q,
+						type: 'multi',
+						limit: '30',
+					}).toString()}`,
+				)
+				
+				// Transform using adapter
+				const adapter = getAdapter()
+				return adapter.transformSearchResults(rawData)
+			}
+		} catch (error) {
+			console.error('Search error:', error)
+			throw error
+		}
 	})
 
 const spotifyExternalRoutes = new Elysia({

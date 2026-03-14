@@ -24,7 +24,7 @@ export default function SearchPage() {
 						<TopResult data={data} query={q} />
 					</div>
 					<div className='w-full'>
-						<Songs tracks={data?.tracks!} />
+						<Songs tracks={data?.tracks! as any} />
 					</div>
 				</div>
 				<Albums albums={data?.albums} />

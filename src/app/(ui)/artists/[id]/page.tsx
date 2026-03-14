@@ -51,7 +51,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-60'
 					style={{
-						backgroundImage: `url(${artist?.images[0].url})`,
+						backgroundImage: `url(${artist?.images?.[0]?.url || ''})`,
 					}}></div>
 				<div className='absolute bottom-0 left-0 right-0 h-50 bg-linear-to-b from-transparent to-background'></div>
 
@@ -68,7 +68,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 						</h1>
 						<p className='text-neutral-300 mt-4'>
 							<span className='font-bold'>
-								{artist?.followers.total.toLocaleString()}
+								{artist?.followers?.total?.toLocaleString() ?? '0'}
 							</span>{' '}
 							followers{' '}
 							{artist?.genres?.length! > 0 && (
@@ -88,7 +88,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 				<div
 					className='absolute inset-0 bg-cover bg-top brightness-[.4] blur-[159px] z-0 h-[10rem]'
 					style={{
-						backgroundImage: `url(${artist?.images[0].url})`,
+						backgroundImage: `url(${artist?.images?.[0]?.url || ''})`,
 					}}></div>
 				<div className='z-10 relative'>
 					<h2 className='text-2xl font-bold mb-4'>Popular</h2>
@@ -125,12 +125,12 @@ export async function ArtistPage({ id }: { id: string }) {
 			<section className='px-8 mt-12'>
 				<h2 className='text-2xl font-bold mb-4'>Discography</h2>
 				<HorizontalScroller>
-					{albums?.items.map((album: IAlbum) => (
+					{albums?.items?.map((album: IAlbum) => (
 						<BrowseCard
 							key={album.id}
 							item={{
 								...parseSpotifyItem(album)!,
-								subtitles: [{ text: album.release_date.split('-')[0] }],
+								subtitles: [{ text: album.release_date?.split('-')[0] ?? '' }],
 							}}
 						/>
 					))}
@@ -148,7 +148,7 @@ export async function ArtistPage({ id }: { id: string }) {
 				</section>
 			)} */}
 
-			{extras && (
+			{extras?.data?.artist && (
 				<>
 					<section className='px-8 mt-12'>
 						<h2 className='text-2xl font-bold mb-4'>
@@ -183,7 +183,7 @@ export async function ArtistPage({ id }: { id: string }) {
 					<section className='px-8 mt-12'>
 						<h2 className='text-2xl font-bold mb-4'>Discovered on</h2>
 						<HorizontalScroller>
-							{extras.data.artist.relatedContent.discoveredOn?.items.map(
+					{extras.data.artist.relatedContent.discoveredOn?.items?.map(
 								(
 									playlist: IPlaylist & {
 										images: { items: { sources: { url: string }[] }[] }

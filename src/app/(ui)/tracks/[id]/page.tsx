@@ -17,13 +17,17 @@ export default async function TrackPage({
 		<div>
 			<TrackTopSection track={track} />
 
-			<TrackAlbumSection
-				albumId={track.album.id}
-				albumName={track.album.name}
-				albumImage={track.album.images[0].url}
-			/>
+			{track.album && (
+				<TrackAlbumSection
+					albumId={track.album.id}
+					albumName={track.album.name}
+					albumImage={track.album.images?.[0]?.url || ''}
+				/>
+			)}
 
-			<MoreByArtists artists={track.artists} />
+			{track.artists && track.artists.length > 0 && track.artists.some(artist => artist?.id) && (
+				<MoreByArtists artists={track.artists} />
+			)}
 		</div>
 	)
 }

@@ -65,7 +65,7 @@ export default function Player() {
 						</Link>
 					</SpotifyMarquee>
 					{music && (
-						<TrackNodeContextMenu item={music} dropdown>
+						<TrackNodeContextMenu item={music as any} dropdown>
 							<EllipsisIcon
 								className={`opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer ${isPlayerCollapsed && 'opacity-0!'
 									}`}

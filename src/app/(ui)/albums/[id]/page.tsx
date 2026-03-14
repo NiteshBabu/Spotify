@@ -12,9 +12,9 @@ import { AlbumTopSection } from './components/AlbumTopSection'
 export default async function Page({ params }: { params: { id: string } }) {
 	const { id } = await params
 
-	const album = await spotifyFetch<IAlbum>(`/albums/${id}`)
+	const album = await spotifyFetch<IAlbum>(`albums/${id}`)
 
-	const tracks = album?.tracks.items as (ITrack &
+	const tracks = (album?.tracks?.items || []) as (ITrack &
 		LibraryTrackItem & { type: 'track' })[]
 
 	return (
@@ -25,11 +25,16 @@ export default async function Page({ params }: { params: { id: string } }) {
 				<div
 					className='absolute inset-0 bg-cover bg-top brightness-[.4] blur-[159px] z-0 h-[10rem]'
 					style={{
-						backgroundImage: `url(${album?.images[0].url})`,
+						backgroundImage: `url(${album?.images?.[0]?.url || ''})`,
 					}}></div>
 				<div className='z-10 relative'>
 					<TracklistTable
-						tracks={tracks.map(t => ({ ...t, album: { images: [{ url: album.images[0].url }] } }))}
+						tracks={tracks.map(t => ({ 
+							...t, 
+							album: { 
+								images: album?.images?.[0]?.url ? [{ url: album.images[0].url }] : [] 
+							} 
+						}))}
 					/>
 				</div>
 			</section>
@@ -51,7 +56,7 @@ async function RelatedAlbums({ album }: { album: IAlbum }) {
 
 	const relatedAlbums = await Promise.all(
 		artists.map((artist) =>
-			spotifyFetch<IPagination<IAlbum>>(`/artists/${artist.id}/albums`)
+			spotifyFetch<IPagination<IAlbum>>(`artists/${artist.id}/albums`)
 		)
 	)
 
@@ -75,7 +80,7 @@ async function RelatedAlbums({ album }: { album: IAlbum }) {
 										key={index}
 										item={{
 											...parseSpotifyItem(item)!,
-											subtitles: [{ text: item.release_date.split('-')[0] }],
+											subtitles: [{ text: item.release_date?.split('-')[0] ?? '' }],
 										}}
 									/>
 								))}
