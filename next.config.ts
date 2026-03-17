@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
 			{
 				hostname: 'i.scdn.co',
 			},
+			{
+				hostname: 'lh3.googleusercontent.com',
+			},
 		],
 	},
 	typescript: {

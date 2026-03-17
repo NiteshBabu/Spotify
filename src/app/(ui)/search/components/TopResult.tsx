@@ -65,7 +65,7 @@ function TopResult({
 	})
 	const isFollowing = !!(top?.id && followedArtists?.includes(top.id))
 
-	const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(top?.id)
+	const followUnfollowToggle = artistsMutation.useFollowUnfollowToggle(top?.id || '')
 
 	return (
 		top && (
@@ -106,7 +106,7 @@ function TopResult({
 						</div>
 						<div className='grid'>
 							<Link
-								href={top.href}
+								href={top.href || '#'}
 								className='text-3xl font-bold text-white line-clamp-1 hover:underline'>
 								{top.title}
 							</Link>

@@ -2,8 +2,8 @@ import BrowseCard from '@/components/BrowseCard'
 import HorizontalScroller from '@/components/HorizontalScroller'
 import { getPlaylist } from '@/lib/dal/playlist.action'
 import { getRecentlyPlayed } from '@/lib/dal/track.action'
+import { musicExternalFetch as spotifyExternalFetch } from '@/lib/music.server'
 import { parseSpotifyItem } from '@/lib/parseSpotifyItems'
-import { spotifyExternalFetch } from '@/lib/spotify.server'
 import { auth } from '@clerk/nextjs/server'
 
 async function ListenMore() {

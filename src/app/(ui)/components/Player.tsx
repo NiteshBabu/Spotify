@@ -148,8 +148,50 @@ const NowPlaying = ({
 					<LikeUnlikeButton track={music} isLiked={isLiked ?? false} />
 				</div>
 			</div>
-			<SpotifyPlayer id={music.id} />
+			<MusicPlayer id={music.id} />
 		</div>
+	)
+}
+
+/**
+ * Detect music provider based on ID format
+ * - YouTube video IDs are typically 11 characters
+ * - Spotify track IDs are typically 22 characters
+ */
+const detectProvider = (id: string): 'youtube' | 'spotify' => {
+	if (!id) return 'spotify'
+	// YouTube video IDs are 11 characters long
+	if (id.length === 11) return 'youtube'
+	// Spotify track IDs are 22 characters long
+	if (id.length === 22) return 'spotify'
+	// Default to spotify for other cases
+	return 'spotify'
+}
+
+const MusicPlayer = ({ id }: { id: string }) => {
+	const provider = detectProvider(id)
+	
+	if (provider === 'youtube') {
+		return <YouTubePlayer id={id} />
+	}
+	
+	return <SpotifyPlayer id={id} />
+}
+
+const YouTubePlayer = ({ id }: { id: string }) => {
+	// Using direct streaming via youtubei.js
+	// return <YouTubeStreamingPlayer videoId={id} />
+	
+	// Or fallback to iframe if needed:
+	return (
+		<iframe
+			className='h-90 w-[99%] overflow-clip'
+			data-testid='embed-iframe'
+			src={`https://www.youtube.com/embed/${id}?autoplay=1&enablejsapi=1`}
+			frameBorder='0'
+			allowFullScreen={true}
+			allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+			loading='lazy'></iframe>
 	)
 }
 

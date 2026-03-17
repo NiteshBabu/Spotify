@@ -8,8 +8,8 @@ import { IPagination } from '@/interfaces/pagination'
 import { IPlaylist } from '@/interfaces/playlists'
 import { ITrack } from '@/interfaces/track'
 import { getFollowedArtists } from '@/lib/dal/artist.action'
+import { musicExternalFetch as spotifyExternalFetch, musicFetch as spotifyFetch } from '@/lib/music.server'
 import { LibraryTrackItem, parseSpotifyItem } from '@/lib/parseSpotifyItems'
-import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import { EllipsisIcon } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense } from 'react'
@@ -51,7 +51,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-60'
 					style={{
-						backgroundImage: `url(${artist?.images[0].url})`,
+					backgroundImage: `url(${artist?.images?.[0]?.url || ''})`,
 					}}></div>
 				<div className='absolute bottom-0 left-0 right-0 h-50 bg-linear-to-b from-transparent to-background'></div>
 
@@ -88,7 +88,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 				<div
 					className='absolute inset-0 bg-cover bg-top brightness-[.4] blur-[159px] z-0 h-[10rem]'
 					style={{
-						backgroundImage: `url(${artist?.images[0].url})`,
+						backgroundImage: `url(${artist?.images?.[0]?.url || ''})`,
 					}}></div>
 				<div className='z-10 relative'>
 					<h2 className='text-2xl font-bold mb-4'>Popular</h2>

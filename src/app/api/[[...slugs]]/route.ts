@@ -1,8 +1,8 @@
 import { IAlbum } from '@/interfaces/albums'
 import { IArtist } from '@/interfaces/artist'
 import { ITrack } from '@/interfaces/track'
+import { musicExternalFetch as spotifyExternalFetch, musicFetch as spotifyFetch } from '@/lib/music.server'
 import { getClientIdentifier, rateLimiters } from '@/lib/rateLimit'
-import { spotifyExternalFetch, spotifyFetch } from '@/lib/spotify.server'
 import { extractColorFromImageUrl } from '@/lib/utils.server'
 import { Elysia } from 'elysia'
 

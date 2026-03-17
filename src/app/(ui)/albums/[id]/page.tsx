@@ -4,8 +4,8 @@ import TracklistTable from '@/components/TracklistTable'
 import { IAlbum } from '@/interfaces/albums'
 import { IPagination } from '@/interfaces/pagination'
 import { ITrack } from '@/interfaces/track'
+import { musicFetch as spotifyFetch } from '@/lib/music.server'
 import { LibraryTrackItem, parseSpotifyItem } from '@/lib/parseSpotifyItems'
-import { spotifyFetch } from '@/lib/spotify.server'
 import { Suspense } from 'react'
 import { AlbumTopSection } from './components/AlbumTopSection'
 
@@ -14,8 +14,20 @@ export default async function Page({ params }: { params: { id: string } }) {
 
 	const album = await spotifyFetch<IAlbum>(`/albums/${id}`)
 
-	const tracks = album?.tracks.items as (ITrack &
+	// Safety check for album data
+	if (!album) {
+		return (
+			<div className='p-8 text-center'>
+				<h1 className='text-4xl font-bold mb-4'>Album Not Found</h1>
+				<p className='text-neutral-400'>The requested album could not be found.</p>
+			</div>
+		)
+	}
+
+	const tracks = (album?.tracks?.items || []) as (ITrack &
 		LibraryTrackItem & { type: 'track' })[]
+	
+	const albumImage = album?.images?.[0]?.url || 'https://via.placeholder.com/300x300.png?text=Album'
 
 	return (
 		<>
@@ -25,11 +37,11 @@ export default async function Page({ params }: { params: { id: string } }) {
 				<div
 					className='absolute inset-0 bg-cover bg-top brightness-[.4] blur-[159px] z-0 h-[10rem]'
 					style={{
-						backgroundImage: `url(${album?.images[0].url})`,
+						backgroundImage: `url(${albumImage})`,
 					}}></div>
 				<div className='z-10 relative'>
 					<TracklistTable
-						tracks={tracks.map(t => ({ ...t, album: { images: [{ url: album.images[0].url }] } }))}
+						tracks={tracks.map(t => ({ ...t, album: { images: [{ url: albumImage }] } }))}
 					/>
 				</div>
 			</section>

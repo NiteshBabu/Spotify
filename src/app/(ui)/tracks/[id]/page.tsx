@@ -1,5 +1,5 @@
 import { ITrack } from '@/interfaces/track'
-import { spotifyFetch } from '@/lib/spotify.server'
+import { musicFetch as spotifyFetch } from '@/lib/music.server'
 import { MoreByArtists } from './components/MoreByArtists'
 import { TrackAlbumSection } from './components/TrackAlbumSection'
 import { TrackTopSection } from './components/TrackTopSection'

@@ -2,8 +2,8 @@
 
 import BrowseCard from '@/components/BrowseCard'
 import { ISimpleArtist } from '@/interfaces/artist'
+import { musicFetch as spotifyFetch } from '@/lib/music.server'
 import { LibraryItemBase, parseSpotifyItem } from '@/lib/parseSpotifyItems'
-import { spotifyFetch } from '@/lib/spotify.server'
 import { useQueries } from '@tanstack/react-query'
 
 export default function RelatedEntity({ entity }: { entity: ISimpleArtist[] }) {
