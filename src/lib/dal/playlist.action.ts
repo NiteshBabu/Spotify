@@ -13,8 +13,8 @@ import { nanoid } from 'nanoid'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireUser } from '../auth/requiredUser'
+import { musicExternalFetch, musicFetch } from '../music.server'
 import { LibraryItemBase, parseSpotifyItem } from '../parseSpotifyItems'
-import { spotifyExternalFetch, spotifyFetch } from '../spotify.server'
 import { tryFetch } from '../utils'
 import { getUser } from './user.action'
 
@@ -384,8 +384,8 @@ export async function getPlaylist(playlistId: string) {
 		let externalPlaylist
 		try {
 			externalPlaylist = await tryFetch(
-				() => spotifyFetch(`playlists/${playlistId}`),
-				() => spotifyExternalFetch(`playlist?id=${playlistId}`),
+				() => musicFetch(`playlists/${playlistId}`),
+				() => musicExternalFetch(`playlist?id=${playlistId}`),
 			)
 		} catch (e) {
 			console.warn(e)
@@ -668,8 +668,8 @@ export async function getCuratedItems() {
 	if (curatedItemsRows.length < topPlaylists.length) {
 		await Promise.all(topPlaylists.map(async (id) => {
 			const externalPlaylist = await tryFetch(
-				() => spotifyFetch(`playlists/${id}`),
-				() => spotifyExternalFetch(`playlist?id=${id}`),
+				() => musicFetch(`playlists/${id}`),
+				() => musicExternalFetch(`playlist?id=${id}`),
 			)
 			const parsedItem = parseSpotifyItem(externalPlaylist)
 			if (parsedItem) {

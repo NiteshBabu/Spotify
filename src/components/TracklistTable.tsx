@@ -121,7 +121,7 @@ const TrackRow = ({
 					<img
 						src={t.album.images[0].url}
 						alt={t.name}
-						className='w-10 h-10 rounded-md'
+						className='w-10 h-10 rounded-md object-cover'
 					/>
 				)}
 

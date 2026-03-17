@@ -107,8 +107,8 @@ const NowPlaying = ({
 	const isLiked = likedSongs?.some((l) => l.trackId === music?.id)
 
 	return (
-		<div className='px-3 relative z-10 min-w-[350px]'>
-			<div className='flex justify-between items-center mb-4 leading-tight'>
+		<div className='relative z-10 min-w-[350px]'>
+			<div className='px-3 flex justify-between items-center mb-4 leading-tight'>
 				<div className='grid'>
 					<SpotifyMarquee>
 						<Link
@@ -160,38 +160,34 @@ const NowPlaying = ({
  */
 const detectProvider = (id: string): 'youtube' | 'spotify' => {
 	if (!id) return 'spotify'
-	// YouTube video IDs are 11 characters long
 	if (id.length === 11) return 'youtube'
-	// Spotify track IDs are 22 characters long
 	if (id.length === 22) return 'spotify'
-	// Default to spotify for other cases
 	return 'spotify'
 }
 
 const MusicPlayer = ({ id }: { id: string }) => {
 	const provider = detectProvider(id)
-	
+
 	if (provider === 'youtube') {
 		return <YouTubePlayer id={id} />
 	}
-	
+
 	return <SpotifyPlayer id={id} />
 }
 
 const YouTubePlayer = ({ id }: { id: string }) => {
-	// Using direct streaming via youtubei.js
-	// return <YouTubeStreamingPlayer videoId={id} />
-	
-	// Or fallback to iframe if needed:
 	return (
-		<iframe
-			className='h-90 w-[99%] overflow-clip'
-			data-testid='embed-iframe'
-			src={`https://www.youtube.com/embed/${id}?autoplay=1&enablejsapi=1`}
-			frameBorder='0'
-			allowFullScreen={true}
-			allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
-			loading='lazy'></iframe>
+		<div className="relative h-[380px]">
+			<iframe
+				className='absolute bottom-0 w-full h-full'
+				data-testid='embed-iframe'
+				src={`https://www.youtube.com/embed/${id}?autoplay=1&enablejsapi=1`}
+				frameBorder='0'
+				allowFullScreen={true}
+				allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+				loading='lazy'
+			/>
+		</div>
 	)
 }
 

@@ -53,7 +53,7 @@ function convertYouTubeTrackToSpotify(ytTrack: any): ITrack {
         width: thumb.width || 0,
         height: thumb.height || 0,
       }))
-      .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
+      .sort((a: any, b: any) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
     : [{
         url: 'https://via.placeholder.com/300x300.png?text=Track',
         width: 300,
@@ -362,19 +362,69 @@ export async function youtubeFetch<T = any>(
 
   try {
     // Handle different endpoint types
+    // Handle bulk tracks fetch: tracks?ids=id1,id2,id3
+    if (endpoint.startsWith('tracks?')) {
+      const url = new URL(`http://dummy.com/${endpoint}`)
+      const ids = url.searchParams.get('ids')?.split(',').filter(Boolean) || []
+      
+      if (ids.length === 0) {
+        return { tracks: [] } as T
+      }
+
+      // Fetch each track individually
+      const trackPromises = ids.map(async (id) => {
+        try {
+          const videoId = id.trim()
+          
+          // Use regular YouTube API (more reliable for basic info)
+          const info = await yt.getInfo(videoId)
+          
+          if (!info?.basic_info) {
+            console.error(`❌ No basic_info for ${videoId}`)
+            return null
+          }
+
+          const title = info.basic_info.title || ''
+          const author = info.basic_info.author || ''
+          const channelId = info.basic_info.channel_id || ''
+          const duration = info.basic_info.duration || 0
+          const thumbnails = info.basic_info.thumbnail || []
+
+          const trackData = {
+            id: videoId,
+            video_id: videoId,
+            title: title || 'Unknown Track',
+            artists: author ? [{
+              name: author,
+              channel_id: channelId,
+              id: channelId,
+            }] : [],
+            duration: { seconds: duration },
+            thumbnails: Array.isArray(thumbnails) ? thumbnails : [],
+            album: author ? {
+              name: author,
+              id: channelId,
+            } : undefined,
+          }
+          
+          return convertYouTubeTrackToSpotify(trackData)
+        } catch (err) {
+          console.error(`❌ Error fetching ${id}:`, err instanceof Error ? err.message : String(err))
+          return null
+        }
+      })
+
+      const tracks = (await Promise.all(trackPromises)).filter(Boolean)
+      
+      return { tracks } as T
+    }
+    
     if (endpoint.startsWith('search')) {
       const url = new URL(`http://dummy.com/${endpoint}`)
       const searchQuery = url.searchParams.get('q') || 'willow'
 
-      console.log('Performing YouTube Music search for:', searchQuery)
-
       // Search without filter to get all types
       const searchResult = await yt.music.search(searchQuery)
-      
-      console.log('YouTube search results:', JSON.stringify({
-        hasContents: !!searchResult.contents,
-        sectionsCount: searchResult.contents?.length || 0,
-      }, null, 2))
       
       // Parse search results from sections
       let topResult: any = null
@@ -424,15 +474,6 @@ export async function youtubeFetch<T = any>(
           }
         })
       }
-      
-      console.log('Parsed results:', JSON.stringify({
-        hasTopResult: !!topResult,
-        topResultTitle: topResult?.title,
-        songsCount: songs.length,
-        artistsCount: artists.length,
-        albumsCount: albums.length,
-        playlistsCount: playlists.length,
-      }, null, 2))
 
       result = {
         // Top result (if available)
@@ -649,16 +690,78 @@ export async function youtubeFetch<T = any>(
           display_name: '',
         },
         tracks: {
-          items: (playlist.items || []).map((item: any) => ({
-            track: convertYouTubeTrackToSpotify({
-              id: item.id,
-              video_id: item.id,
-              title: item.title?.text || '',
-              artists: item.artists || [],
-              duration: item.duration,
-              thumbnails: item.thumbnails,
-            }),
-          })),
+          items: (playlist.items || []).map((item: any) => {
+            // Properly extract title - YouTube.js returns complex objects
+            let trackTitle = ''
+            if (typeof item.title === 'string') {
+              trackTitle = item.title
+            } else if (item.title?.text) {
+              trackTitle = item.title.text
+            } else if (item.title?.runs?.[0]?.text) {
+              trackTitle = item.title.runs[0].text
+            }
+            
+            // Extract artist names properly - handle complex YouTube.js structure
+            let artists: any[] = []
+            
+            // YouTube Music playlists store artists in the `authors` field
+            if (item.authors && Array.isArray(item.authors) && item.authors.length > 0) {
+              artists = item.authors.map((author: any) => ({
+                name: author.name || '',
+                id: author.id || author.channel_id || '',
+                channel_id: author.id || author.channel_id || '',
+              }))
+            }
+            // Fallback: Try the artists array if it exists
+            else if (item.artists && Array.isArray(item.artists) && item.artists.length > 0) {
+              artists = item.artists.map((artist: any) => {
+                let artistName = ''
+                if (typeof artist.name === 'string') {
+                  artistName = artist.name
+                } else if (artist.name?.text) {
+                  artistName = artist.name.text
+                } else if (artist.name?.runs?.[0]?.text) {
+                  artistName = artist.name.runs[0].text
+                }
+                
+                return {
+                  name: artistName,
+                  id: artist.channel_id || artist.id || '',
+                  channel_id: artist.channel_id || artist.id || '',
+                }
+              })
+            }
+            // Last resort: Try flex_columns
+            else if (item.flex_columns && Array.isArray(item.flex_columns)) {
+              const artistColumn = item.flex_columns[1]
+              if (artistColumn?.title?.runs) {
+                artistColumn.title.runs.forEach((run: any) => {
+                  if (run.navigation_endpoint?.browse_endpoint?.browse_id) {
+                    artists.push({
+                      name: run.text || '',
+                      id: run.navigation_endpoint.browse_endpoint.browse_id,
+                      channel_id: run.navigation_endpoint.browse_endpoint.browse_id,
+                    })
+                  }
+                })
+              }
+            }
+            
+            return {
+              track: convertYouTubeTrackToSpotify({
+                id: item.id,
+                video_id: item.id,
+                title: trackTitle,
+                artists: artists,
+                duration: item.duration,
+                thumbnails: item.thumbnails,
+                album: item.album ? {
+                  name: item.album.name || item.album.text || '',
+                  id: item.album.id || '',
+                } : undefined,
+              })
+            }
+          }),
           total: playlist.items?.length || 0,
         },
         type: 'playlist',
@@ -1028,19 +1131,6 @@ export async function youtubeFetch<T = any>(
           // Get thumbnails
           const thumbnails = song.thumbnail?.thumbnails || song.thumbnails || []
           
-          // Parse duration if present
-          const durationText = song.flex_columns?.find((col: any) => 
-            col.title?.accessibility?.label?.includes('minute') || 
-            col.title?.accessibility?.label?.includes('second')
-          )?.title?.text || ''
-          
-          console.log('Parsing song:', JSON.stringify({
-            videoId,
-            title,
-            artistCount: artists.length,
-            thumbnailCount: thumbnails.length,
-          }))
-          
           const convertedTrack = convertYouTubeTrackToSpotify({
             id: videoId,
             video_id: videoId,
@@ -1356,7 +1446,6 @@ export async function youtubeFetch<T = any>(
       } as T
     }
     
-    // Default fallback
     return {} as T
   }
 }
@@ -1366,6 +1455,6 @@ export async function youtubeExternalFetch<T = any>(
   options?: any,
 ): Promise<T> {
   // For now, we'll use the same implementation
-  // You can add external YouTube API calls here if needed
+  // We can add external YouTube API calls here if needed
   return youtubeFetch<T>(endpoint, options)
 }

@@ -61,7 +61,7 @@ function Songs({
 								{track.artists.map((item) => (
 									<Link
 										className='opacity-80 text-sm comma hover:underline hover:opacity-100'
-										href={`/artist/${item.id}`}
+										href={`/artists/${item.id}`}
 										key={item.id}>
 											{item.name}
 										</Link>

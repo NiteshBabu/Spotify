@@ -8,60 +8,83 @@ interface YouTubeStreamingPlayerProps {
 }
 
 /**
- * YouTube Streaming Player using youtubei.js
- * Provides HTML5 audio player with direct streaming URLs
+ * YouTube Streaming Player using DASH.js and youtubei.js
+ * Provides adaptive audio streaming with DASH manifest
  * Benefits:
- * - Audio-only streaming (smaller bandwidth)
+ * - Adaptive bitrate streaming
+ * - Better buffering and quality control
  * - Full playback control
  * - Custom UI
  * - No YouTube branding
  */
 export default function YouTubeStreamingPlayer({ videoId }: YouTubeStreamingPlayerProps) {
-	const audioRef = useRef<HTMLAudioElement>(null)
-	const [streamUrl, setStreamUrl] = useState<string | null>(null)
+	const videoRef = useRef<HTMLVideoElement>(null)
+	const playerRef = useRef<any>(null)
 	const [loading, setLoading] = useState(true)
 	const [error, setError] = useState<string | null>(null)
 
 	useEffect(() => {
 		if (!videoId) return
 
-		const fetchStreamUrl = async () => {
+		const initializeDashPlayer = async () => {
 			setLoading(true)
 			setError(null)
 
 			try {
+				// Fetch DASH manifest from API
 				const response = await fetch(`/api/youtube/stream/${videoId}`)
 				
 				if (!response.ok) {
-					throw new Error(`Failed to get stream: ${response.statusText}`)
+					throw new Error(`Failed to get manifest: ${response.statusText}`)
 				}
 
 				const data = await response.json()
 				
-				if (data.url) {
-					setStreamUrl(data.url)
-				} else {
-					throw new Error('No stream URL returned')
+				if (!data.manifest) {
+					throw new Error('No manifest returned')
+				}
+
+				// Import dashjs dynamically
+				const dashjs = await import('dashjs')
+
+				// Convert manifest to data URI
+				const uri = "data:application/dash+xml;charset=utf-8;base64," + btoa(data.manifest)
+
+				if (videoRef.current) {
+					// Create and initialize DASH player
+					const player = dashjs.MediaPlayer().create()
+					player.initialize(videoRef.current, uri, true)
+					playerRef.current = player
+
+					// Set up player settings
+					player.updateSettings({
+						streaming: {
+							abr: {
+								autoSwitchBitrate: {
+									audio: true
+								}
+							}
+						}
+					})
 				}
 			} catch (err) {
-				console.error('Error fetching YouTube stream:', err)
+				console.error('Error initializing DASH player:', err)
 				setError(err instanceof Error ? err.message : 'Failed to load stream')
 			} finally {
 				setLoading(false)
 			}
 		}
 
-		fetchStreamUrl()
-	}, [videoId])
+		initializeDashPlayer()
 
-	useEffect(() => {
-		if (streamUrl && audioRef.current) {
-			// Auto-play when stream URL is ready
-			audioRef.current.play().catch(err => {
-				console.warn('Auto-play prevented:', err)
-			})
+		// Cleanup
+		return () => {
+			if (playerRef.current) {
+				playerRef.current.destroy()
+				playerRef.current = null
+			}
 		}
-	}, [streamUrl])
+	}, [videoId])
 
 	if (loading) {
 		return (
@@ -72,33 +95,33 @@ export default function YouTubeStreamingPlayer({ videoId }: YouTubeStreamingPlay
 	}
 
 	if (error) {
+		// Fallback to YouTube iframe embed when DASH streaming fails
 		return (
-			<div className='h-90 w-full flex items-center justify-center bg-red-900/20 rounded p-4'>
-				<div className='text-center'>
-					<p className='text-red-400 mb-2'>Failed to load audio stream</p>
-					<p className='text-sm text-red-300/60'>{error}</p>
-					<p className='text-xs text-gray-400 mt-2'>Falling back to YouTube embed...</p>
-				</div>
-			</div>
+			<iframe
+				className='h-90 w-[99%] overflow-clip'
+				data-testid='embed-iframe'
+				src={`https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1`}
+				frameBorder='0'
+				allowFullScreen={true}
+				allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+				loading='lazy'
+			/>
 		)
 	}
 
 	return (
 		<div className='h-90 w-full'>
-			{streamUrl && (
-				<audio
-					ref={audioRef}
-					src={streamUrl}
-					controls
-					autoPlay
-					className='w-full h-full bg-black/40 rounded'
-					controlsList='nodownload'
-					onError={(e) => {
-						console.error('Audio playback error:', e)
-						setError('Playback failed')
-					}}
-				/>
-			)}
+			<video
+				ref={videoRef}
+				controls
+				autoPlay
+				className='w-full h-full bg-black/40 rounded'
+				controlsList='nodownload'
+				onError={(e) => {
+					console.error('Video playback error:', e)
+					setError('Playback failed')
+				}}
+			/>
 		</div>
 	)
 }

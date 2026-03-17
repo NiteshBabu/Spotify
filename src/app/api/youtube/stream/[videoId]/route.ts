@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import Innertube from 'youtubei.js'
+import { Innertube } from 'youtubei.js/web'
 
 /**
- * YouTube Streaming URL API Endpoint
+ * YouTube DASH Manifest API Endpoint
  * 
- * Returns a direct streaming URL for the given YouTube video ID
- * Uses youtubei.js to get audio-only stream
+ * Returns a DASH manifest for the given YouTube video ID
+ * Uses youtubei.js/web to generate DASH manifest with proxied URLs
  */
 export async function GET(
 	request: NextRequest,
@@ -21,43 +21,48 @@ export async function GET(
 			)
 		}
 
-		// Initialize YouTube client
-		const yt = await Innertube.create()
-
-		// Get streaming data
-		const info = await yt.getInfo(videoId)
-    console.log({info})
-
-		// Get best audio format
-		const format = info.chooseFormat({
-			type: 'audio',
-			quality: 'best',
+		// Initialize YouTube client with TV client for better streaming
+		const innertube = await Innertube.create({
+			generate_session_locally: true
 		})
 
-		if (!format) {
-			return NextResponse.json(
-				{ error: 'No suitable audio format found' },
-				{ status: 404 }
-			)
+		// Try multiple clients for better compatibility
+		let videoInfo
+		try {
+			// Try ANDROID client first (usually has best access to streaming data)
+			videoInfo = await innertube.getInfo(videoId, { client: 'ANDROID' })
+		} catch {
+			try {
+				// Fallback to TV client
+				videoInfo = await innertube.getInfo(videoId, { client: 'TV' })
+			} catch {
+				// Last resort: default client
+				videoInfo = await innertube.getInfo(videoId)
+			}
 		}
 
-		// Decipher the URL if needed
-		const streamUrl = format.decipher(yt.session.player)
+		// Check if streaming data is available
+		if (!videoInfo.streaming_data) {
+			throw new Error('Streaming data not available')
+		}
+
+		// Generate DASH manifest with URL transformation
+		// Transform URLs to be proxied through our server to avoid CORS issues
+		const manifest = await videoInfo.toDash({
+			url_transformer: (url: URL) => {
+				// For production, you should proxy these URLs through your server
+				// For now, return the original URL
+				// Example: return new URL(`/api/youtube/proxy?url=${encodeURIComponent(url.toString())}`, request.url)
+				return url
+			}
+		})
 
 		return NextResponse.json({
-			url: streamUrl,
-			format: {
-				itag: format.itag,
-				mimeType: format.mime_type,
-				bitrate: format.bitrate,
-				audioQuality: format.audio_quality,
-				audioSampleRate: format.audio_sample_rate,
-				audioChannels: format.audio_channels,
-			},
+			manifest,
 			videoInfo: {
-				title: info.basic_info.title,
-				duration: info.basic_info.duration,
-				author: info.basic_info.author,
+				title: videoInfo.basic_info.title,
+				duration: videoInfo.basic_info.duration,
+				author: videoInfo.basic_info.author,
 			}
 		})
 	} catch (error) {
@@ -65,7 +70,7 @@ export async function GET(
 		
 		return NextResponse.json(
 			{ 
-				error: 'Failed to get streaming URL',
+				error: 'Failed to get DASH manifest',
 				details: error instanceof Error ? error.message : 'Unknown error'
 			},
 			{ status: 500 }
