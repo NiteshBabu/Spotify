@@ -65,7 +65,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 			direction='vertical'
 			autoSaveId='homepage-wrapper'
 			className='min-h-screen'>
-			<Panel defaultSize={85}>
+			<Panel defaultSize={100}>
 				<PanelGroup direction='horizontal' autoSaveId='homepage'>
 					<Panel
 						ref={libraryRef}
@@ -103,7 +103,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 				</PanelGroup>
 			</Panel>
 
-			<Panel defaultSize={16}>
+			{/* <Panel defaultSize={16}>
 				<iframe
 					className='w-full h-[80px] rounded-none'
 					data-testid='embed-iframe'
@@ -115,7 +115,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 					}}
 					allow='autoplay;clipboard-write; encrypted-media; fullscreen; picture-in-picture'
 					loading='lazy'></iframe>
-			</Panel>
+			</Panel> */}
 		</PanelGroup>
 	)
 }

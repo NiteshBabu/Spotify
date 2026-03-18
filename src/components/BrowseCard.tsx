@@ -44,7 +44,7 @@ export default function BrowseCard({
 						src={item.image}
 						alt={item.title}
 						className={cn(
-							'object-cover',
+							'object-cover h-full w-full',
 							item.type === 'artist' && 'rounded-full'
 						)}
 					/>

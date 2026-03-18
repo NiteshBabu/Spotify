@@ -50,6 +50,7 @@ async function PlaylistPage({ id }: { id: string }) {
 			.join(',')
 		if (trackIds) {
 			const { tracks: _tracks } = await spotifyFetch(`tracks?ids=${trackIds}`)
+			console.log({tracks})
 			tracks = _tracks
 				.map((t: ITrack) => ({
 					...t,

@@ -31,34 +31,34 @@ async function getYouTubeClient(): Promise<Innertube> {
  */
 function convertYouTubeTrackToSpotify(ytTrack: any): ITrack {
   // Handle multiple thumbnail formats YouTube might return
-  let thumbnails = ytTrack.thumbnails 
-    || ytTrack.thumbnail?.contents 
-    || ytTrack.thumbnail?.thumbnails 
-    || ytTrack.thumbnail 
+  let thumbnails = ytTrack.thumbnails
+    || ytTrack.thumbnail?.contents
+    || ytTrack.thumbnail?.thumbnails
+    || ytTrack.thumbnail
     || []
-  
+
   // Ensure thumbnails is always an array
   if (!Array.isArray(thumbnails)) {
     thumbnails = thumbnails.contents || thumbnails.thumbnails || []
   }
-  
+
   const bestThumbnail = thumbnails[thumbnails.length - 1] || {}
-  
+
   // Use a special albumalbum ID prefix for tracks without a real album
   const albumId = ytTrack.album?.id || `track-album-${ytTrack.id || ytTrack.video_id || ''}`
-  
+
   const images = thumbnails.length > 0
     ? thumbnails.map((thumb: any) => ({
-        url: thumb.url,
-        width: thumb.width || 0,
-        height: thumb.height || 0,
-      }))
+      url: thumb.url,
+      width: thumb.width || 0,
+      height: thumb.height || 0,
+    }))
       .sort((a: any, b: any) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
     : [{
-        url: 'https://via.placeholder.com/300x300.png?text=Track',
-        width: 300,
-        height: 300,
-      }]
+      url: 'https://via.placeholder.com/300x300.png?text=Track',
+      width: 300,
+      height: 300,
+    }]
 
   return {
     album: {
@@ -76,7 +76,7 @@ function convertYouTubeTrackToSpotify(ytTrack: any): ITrack {
       href: '',
       id: albumId,
       images: images,
-      name: ytTrack.album?.name || ytTrack.title || '',
+      name: ytTrack.album?.name || 'Unknown Album',
       release_date: ytTrack.year || new Date().getFullYear().toString(),
       release_date_precision: 'year' as const,
       total_tracks: 1,
@@ -117,21 +117,21 @@ function convertYouTubeTrackToSpotify(ytTrack: any): ITrack {
  */
 function parseSubscriberCount(subscriberText: string): number {
   if (!subscriberText || subscriberText === '0') return 0
-  
+
   const text = subscriberText.trim().toUpperCase()
   const match = text.match(/([\d.]+)([MK]?)/)
-  
+
   if (!match) return 0
-  
+
   const number = parseFloat(match[1])
   const suffix = match[2]
-  
+
   if (suffix === 'M') {
     return Math.floor(number * 1000000)
   } else if (suffix === 'K') {
     return Math.floor(number * 1000)
   }
-  
+
   return Math.floor(number)
 }
 
@@ -140,12 +140,12 @@ function parseSubscriberCount(subscriberText: string): number {
  */
 function convertYouTubeArtistToSpotify(ytArtist: any): IArtist {
   // Handle multiple thumbnail formats YouTube might return
-  let thumbnails = ytArtist.thumbnails 
-    || ytArtist.thumbnail?.contents 
-    || ytArtist.thumbnail?.thumbnails 
-    || ytArtist.thumbnail 
+  let thumbnails = ytArtist.thumbnails
+    || ytArtist.thumbnail?.contents
+    || ytArtist.thumbnail?.thumbnails
+    || ytArtist.thumbnail
     || []
-  
+
   // Ensure thumbnails is always an array
   if (!Array.isArray(thumbnails)) {
     thumbnails = thumbnails.contents || thumbnails.thumbnails || []
@@ -154,18 +154,18 @@ function convertYouTubeArtistToSpotify(ytArtist: any): IArtist {
   // Ensure at least one placeholder image if no thumbnails
   const images = thumbnails.length > 0
     ? thumbnails.map((thumb: any) => ({
-        url: thumb.url,
-        height: thumb.height || 0,
-        width: thumb.width || 0,
-      }))
+      url: thumb.url,
+      height: thumb.height || 0,
+      width: thumb.width || 0,
+    }))
       .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
     : [
-        {
-          url: 'https://via.placeholder.com/300x300.png?text=No+Image',
-          height: 300,
-          width: 300,
-        },
-      ]
+      {
+        url: 'https://via.placeholder.com/300x300.png?text=No+Image',
+        height: 300,
+        width: 300,
+      },
+    ]
 
   return {
     external_urls: { spotify: '' },
@@ -191,29 +191,29 @@ function convertYouTubeAlbumToSpotify(ytAlbum: any): IAlbum {
   // Check if thumbnail is already an array or if it's nested
   let thumbnails = Array.isArray(ytAlbum.thumbnail)
     ? ytAlbum.thumbnail
-    : (ytAlbum.thumbnails 
-      || ytAlbum.thumbnail?.contents 
-      || ytAlbum.thumbnail?.thumbnails 
+    : (ytAlbum.thumbnails
+      || ytAlbum.thumbnail?.contents
+      || ytAlbum.thumbnail?.thumbnails
       || [])
-  
+
   // Ensure thumbnails is always an array
   if (!Array.isArray(thumbnails)) {
     thumbnails = thumbnails.contents || thumbnails.thumbnails || []
   }
-  
+
   // Map thumbnails to images format, or use placeholder
   const images = thumbnails.length > 0
     ? thumbnails.map((thumb: any) => ({
-        url: thumb.url,
-        width: thumb.width || 0,
-        height: thumb.height || 0,
-      }))
+      url: thumb.url,
+      width: thumb.width || 0,
+      height: thumb.height || 0,
+    }))
       .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
     : [{
-        url: 'https://via.placeholder.com/300x300.png?text=Album',
-        width: 300,
-        height: 300,
-      }]
+      url: 'https://via.placeholder.com/300x300.png?text=Album',
+      width: 300,
+      height: 300,
+    }]
 
   return {
     album_type: ytAlbum.type === 'playlist' ? 'compilation' : 'album' as any,
@@ -251,7 +251,7 @@ export async function youtubeFetch<T = any>(
 ): Promise<T> {
   // Detect Spotify IDs (22-character alphanumeric strings) and return early fallback
   const spotifyIdPattern = /^[a-zA-Z0-9]{22}$/
-  
+
   // Extract ID from endpoint
   let idToCheck: string | null = null
   if (endpoint.match(/^\/?artists\/(.+)/)) {
@@ -264,11 +264,11 @@ export async function youtubeFetch<T = any>(
     const parts = endpoint.split('/')
     idToCheck = parts[parts.length - 1].split('?')[0]
   }
-  
+
   // If this looks like a Spotify ID, return placeholder data immediately
   if (idToCheck && spotifyIdPattern.test(idToCheck)) {
     console.warn(`Detected Spotify ID format (${idToCheck}), returning placeholder data`)
-    
+
     if (endpoint.match(/^\/?artists\//)) {
       return {
         id: idToCheck,
@@ -366,47 +366,53 @@ export async function youtubeFetch<T = any>(
     if (endpoint.startsWith('tracks?')) {
       const url = new URL(`http://dummy.com/${endpoint}`)
       const ids = url.searchParams.get('ids')?.split(',').filter(Boolean) || []
-      
+
       if (ids.length === 0) {
         return { tracks: [] } as T
       }
-
-      // Fetch each track individually
+      // Fetch each track individually using YouTube Music API
       const trackPromises = ids.map(async (id) => {
         try {
           const videoId = id.trim()
-          
-          // Use regular YouTube API (more reliable for basic info)
-          const info = await yt.getInfo(videoId)
-          
+
+          // Use YouTube Music API for proper music metadata including album info
+          const info = await yt.music.getInfo(videoId)
+
           if (!info?.basic_info) {
             console.error(`❌ No basic_info for ${videoId}`)
             return null
           }
+          console.log(info)
 
           const title = info.basic_info.title || ''
-          const author = info.basic_info.author || ''
-          const channelId = info.basic_info.channel_id || ''
-          const duration = info.basic_info.duration || 0
           const thumbnails = info.basic_info.thumbnail || []
+          const duration = info.basic_info.duration || 0
+
+          // Get artist info from the appropriate location
+          let artists: any[] = []
+          if (info.basic_info?.channel) {
+            artists = [{
+              name: info.basic_info.channel.name || info.basic_info.author || '',
+              id: info.basic_info.channel.id || info.basic_info.channel_id || '',
+              channel_id: info.basic_info.channel.id || info.basic_info.channel_id || '',
+            }]
+          } else if (info.basic_info?.author) {
+            artists = [{
+              name: info.basic_info.author,
+              id: info.basic_info.channel_id || '',
+              channel_id: info.basic_info.channel_id || '',
+            }]
+          }
 
           const trackData = {
             id: videoId,
             video_id: videoId,
-            title: title || 'Unknown Track',
-            artists: author ? [{
-              name: author,
-              channel_id: channelId,
-              id: channelId,
-            }] : [],
+            title: title,
+            artists: artists,
             duration: { seconds: duration },
-            thumbnails: Array.isArray(thumbnails) ? thumbnails : [],
-            album: author ? {
-              name: author,
-              id: channelId,
-            } : undefined,
+            thumbnails: (Array.isArray(thumbnails) ? thumbnails : (thumbnails as any)?.thumbnails) || [],
           }
-          
+
           return convertYouTubeTrackToSpotify(trackData)
         } catch (err) {
           console.error(`❌ Error fetching ${id}:`, err instanceof Error ? err.message : String(err))
@@ -415,41 +421,41 @@ export async function youtubeFetch<T = any>(
       })
 
       const tracks = (await Promise.all(trackPromises)).filter(Boolean)
-      
+
       return { tracks } as T
     }
-    
+
     if (endpoint.startsWith('search')) {
       const url = new URL(`http://dummy.com/${endpoint}`)
       const searchQuery = url.searchParams.get('q') || 'willow'
 
       // Search without filter to get all types
       const searchResult = await yt.music.search(searchQuery)
-      
+
       // Parse search results from sections
       let topResult: any = null
       const songs: any[] = []
       const artists: any[] = []
       const albums: any[] = []
       const playlists: any[] = []
-      
+
       if (searchResult.contents) {
         searchResult.contents.forEach((section: any) => {
           if (!section.contents) return
-          
+
           // MusicCardShelf is usually the "Top result" section
           if (section.type === 'MusicCardShelf' && !topResult) {
             // First item in card shelf is the top result
             topResult = section.contents[0]
           }
-          
+
           // MusicShelf contains all other results
           if (section.type === 'MusicShelf') {
             section.contents.forEach((item: any) => {
               // Determine item type based on various properties
               const itemType = item.item_type || item.type
               const subtitle = item.subtitle || ''
-              
+
               if (itemType === 'song' || item.duration || (item.album && item.artists)) {
                 songs.push(item)
               } else if (itemType === 'artist' || item.subscribers) {
@@ -501,7 +507,7 @@ export async function youtubeFetch<T = any>(
             title: topResult.title,
             artists: topResult.artists || [],
             thumbnail: topResult.thumbnail,
-            thumbnails: topResult.thumbnail?.contents || topResult.thumbnail?.thumbnails|| topResult.thumbnails,
+            thumbnails: topResult.thumbnail?.contents || topResult.thumbnail?.thumbnails || topResult.thumbnails,
             year: topResult.year,
           }) : null,
         } : null,
@@ -555,20 +561,20 @@ export async function youtubeFetch<T = any>(
             } else if (playlist.thumbnails && Array.isArray(playlist.thumbnails)) {
               playlistThumbs = playlist.thumbnails
             }
-            
+
             const images = playlistThumbs.length > 0
               ? playlistThumbs.map((t: any) => ({
-                  url: t.url,
-                  width: t.width || 0,
-                  height: t.height || 0,
-                }))
+                url: t.url,
+                width: t.width || 0,
+                height: t.height || 0,
+              }))
                 .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
               : [{
-                  url: 'https://via.placeholder.com/300x300.png?text=Playlist',
-                  width: 300,
-                  height: 300,
-                }]
-            
+                url: 'https://via.placeholder.com/300x300.png?text=Playlist',
+                width: 300,
+                height: 300,
+              }]
+
             return {
               id: playlist.id,
               name: playlist.title,
@@ -584,8 +590,9 @@ export async function youtubeFetch<T = any>(
       }
     } else if (endpoint.startsWith('browse/new-releases')) {
       // Get trending music from YouTube Music
-      const explore = await yt.music.getExplore()
-      const sections = explore?.sections || []
+      const explore = await yt.music.search("Top 50 Global", { type: 'playlist'})
+      const sections = explore || []  
+      console.log('YouTube Music Explore Sections:', sections)
 
       const releases = sections
         .flatMap((section: any) => section.contents || [])
@@ -606,7 +613,7 @@ export async function youtubeFetch<T = any>(
               width: t.width || 0,
               height: t.height || 0,
             }))
-            .sort((a, b) => (b.width * b.height) - (a.width * a.height)), // Sort largest first
+              .sort((a, b) => (b.width * b.height) - (a.width * a.height)), // Sort largest first
             name: item.title?.text || item.title || '',
             release_date: new Date().toISOString().split('T')[0],
             release_date_precision: 'day',
@@ -638,7 +645,7 @@ export async function youtubeFetch<T = any>(
               width: t.width,
               height: t.height,
             }))
-            .sort((a, b) => (b.width * b.height) - (a.width * a.height)), // Sort largest first
+              .sort((a, b) => (b.width * b.height) - (a.width * a.height)), // Sort largest first
             owner: { display_name: '' },
             tracks: { total: 0 },
             type: 'playlist',
@@ -674,18 +681,40 @@ export async function youtubeFetch<T = any>(
       const playlistHeader: any = playlist.header
       const playlistTitle = playlistHeader?.title?.text || playlistHeader?.title || ''
       const playlistDesc = playlistHeader?.description?.text || playlistHeader?.description || ''
-      const playlistThumbs = playlistHeader?.thumbnails || []
+
+      // Extract thumbnails - handle multiple possible locations like albums
+      const headerThumbnail = playlistHeader?.thumbnail
+      let playlistThumbs: any[] = []
+
+      if (Array.isArray(headerThumbnail)) {
+        playlistThumbs = headerThumbnail
+      } else if (headerThumbnail?.thumbnails) {
+        playlistThumbs = headerThumbnail.thumbnails
+      } else if (headerThumbnail?.contents) {
+        playlistThumbs = headerThumbnail.contents
+      } else if (playlistHeader?.thumbnails) {
+        playlistThumbs = playlistHeader.thumbnails
+      }
+
+      // Ensure at least one placeholder image
+      const images = playlistThumbs.length > 0
+        ? playlistThumbs.map((t: any) => ({
+          url: t.url,
+          width: t.width || 0,
+          height: t.height || 0,
+        }))
+          .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
+        : [{
+          url: 'https://via.placeholder.com/300x300.png?text=Playlist',
+          width: 300,
+          height: 300,
+        }]
 
       result = {
         id: playlistId,
         name: playlistTitle,
         description: playlistDesc,
-        images: playlistThumbs.map((t: any) => ({
-          url: t.url,
-          width: t.width,
-          height: t.height,
-        }))
-        .sort((a, b) => (b.width * b.height) - (a.width * a.height)), // Sort largest first
+        images: images,
         owner: {
           display_name: '',
         },
@@ -700,10 +729,10 @@ export async function youtubeFetch<T = any>(
             } else if (item.title?.runs?.[0]?.text) {
               trackTitle = item.title.runs[0].text
             }
-            
+
             // Extract artist names properly - handle complex YouTube.js structure
             let artists: any[] = []
-            
+
             // YouTube Music playlists store artists in the `authors` field
             if (item.authors && Array.isArray(item.authors) && item.authors.length > 0) {
               artists = item.authors.map((author: any) => ({
@@ -723,7 +752,7 @@ export async function youtubeFetch<T = any>(
                 } else if (artist.name?.runs?.[0]?.text) {
                   artistName = artist.name.runs[0].text
                 }
-                
+
                 return {
                   name: artistName,
                   id: artist.channel_id || artist.id || '',
@@ -746,7 +775,7 @@ export async function youtubeFetch<T = any>(
                 })
               }
             }
-            
+
             return {
               track: convertYouTubeTrackToSpotify({
                 id: item.id,
@@ -769,18 +798,18 @@ export async function youtubeFetch<T = any>(
     } else if (endpoint.match(/^\/?albums\/(.+)/)) {
       const parts = endpoint.split('/')
       const albumId = parts[parts.length - 1].split('?')[0]
-      
+
       // Handle special case: track-album- prefix (fake album for standalone tracks)
       if (albumId.startsWith('track-album-')) {
         const trackId = albumId.replace('track-album-', '')
-        
+
         // Fetch the track info and create a single-track album
         try {
           const info = await yt.music.getInfo(trackId)
           const title = info.basic_info?.title || ''
           const thumbnails = info.basic_info?.thumbnail || []
           const duration = info.basic_info?.duration || 0
-          
+
           let artists: any[] = []
           if (info.basic_info?.channel) {
             artists = [{
@@ -795,7 +824,7 @@ export async function youtubeFetch<T = any>(
               channel_id: info.basic_info.channel_id || '',
             }]
           }
-          
+
           const track = convertYouTubeTrackToSpotify({
             id: trackId,
             video_id: trackId,
@@ -804,15 +833,15 @@ export async function youtubeFetch<T = any>(
             duration: { seconds: duration },
             thumbnails: (Array.isArray(thumbnails) ? thumbnails : (thumbnails as any)?.thumbnails) || [],
           })
-          
+
           // Ensure images array has at least a placeholder
           const imagesArray = ((Array.isArray(thumbnails) ? thumbnails : (thumbnails as any)?.thumbnails) || []).map((t: any) => ({
             url: t.url,
             width: t.width || 0,
             height: t.height || 0,
           }))
-          .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
-          
+            .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
+
           if (imagesArray.length === 0) {
             imagesArray.push({
               url: 'https://via.placeholder.com/300x300.png?text=No+Image',
@@ -820,7 +849,7 @@ export async function youtubeFetch<T = any>(
               height: 300,
             })
           }
-          
+
           result = {
             album_type: 'single',
             artists: artists.map((a: any) => ({
@@ -882,30 +911,30 @@ export async function youtubeFetch<T = any>(
           // Extract thumbnails from header.thumbnail (singular, not plural!)
           const headerThumbnail = albumHeader?.thumbnail
           let imagesArray: any[] = []
-          
+
           if (Array.isArray(headerThumbnail)) {
             imagesArray = headerThumbnail.map((t: any) => ({
               url: t.url,
               width: t.width || 0,
               height: t.height || 0,
             }))
-            .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
+              .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
           } else if (headerThumbnail?.thumbnails) {
             imagesArray = headerThumbnail.thumbnails.map((t: any) => ({
               url: t.url,
               width: t.width || 0,
               height: t.height || 0,
             }))
-            .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
+              .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
           } else if (headerThumbnail?.contents) {
             imagesArray = headerThumbnail.contents.map((t: any) => ({
               url: t.url,
               width: t.width || 0,
               height: t.height || 0,
             }))
-            .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
+              .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
           }
-          
+
           // Fallback to track thumbnails if album has none
           if (imagesArray.length === 0 && items[0]?.thumbnail) {
             const trackThumbnail = items[0].thumbnail
@@ -915,17 +944,17 @@ export async function youtubeFetch<T = any>(
                 width: t.width || 0,
                 height: t.height || 0,
               }))
-              .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
+                .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
             } else if (trackThumbnail?.thumbnails) {
               imagesArray = trackThumbnail.thumbnails.map((t: any) => ({
                 url: t.url,
                 width: t.width || 0,
                 height: t.height || 0,
               }))
-              .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
+                .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
             }
           }
-          
+
           // Ensure at least one placeholder image
           if (imagesArray.length === 0) {
             imagesArray = [{
@@ -934,15 +963,15 @@ export async function youtubeFetch<T = any>(
               height: 300,
             }]
           }
-          
+
           // Extract artist info from strapline_text_one
           const artists: any[] = []
           if (albumHeader?.strapline_text_one) {
             const strapline = albumHeader.strapline_text_one
             const artistName = strapline.text || ''
-            const artistId = strapline.runs?.[0]?.endpoint?.payload?.browseId || 
-                           strapline.endpoint?.payload?.browseId || ''
-            
+            const artistId = strapline.runs?.[0]?.endpoint?.payload?.browseId ||
+              strapline.endpoint?.payload?.browseId || ''
+
             if (artistName) {
               artists.push({
                 external_urls: { spotify: '' },
@@ -954,7 +983,7 @@ export async function youtubeFetch<T = any>(
               })
             }
           }
-          
+
           // Extract year from subtitle (e.g., "Album • 2024")
           const subtitleText = albumHeader?.subtitle?.text || ''
           const yearMatch = subtitleText.match(/\d{4}/)
@@ -1015,62 +1044,42 @@ export async function youtubeFetch<T = any>(
     } else if (endpoint.match(/^\/?tracks\/(.+)/)) {
       const parts = endpoint.split('/')
       const trackId = parts[parts.length - 1].split('?')[0]
-      
-      // Try to get info from YouTube Music first
-      try {
-        const info = await yt.music.getInfo(trackId)
-        
-        // Extract metadata
-        const title = info.basic_info?.title || ''
-        const thumbnails = info.basic_info?.thumbnail || []
-        const duration = info.basic_info?.duration || 0
-        
-        // Get artist info from the appropriate location
-        let artists: any[] = []
-        if (info.basic_info?.channel) {
-          artists = [{
-            name: info.basic_info.channel.name || info.basic_info.author || '',
-            id: info.basic_info.channel.id || info.basic_info.channel_id || '',
-            channel_id: info.basic_info.channel.id || info.basic_info.channel_id || '',
-          }]
-        } else if (info.basic_info?.author) {
-          artists = [{
-            name: info.basic_info.author,
-            id: info.basic_info.channel_id || '',
-            channel_id: info.basic_info.channel_id || '',
-          }]
-        }
-        
-        result = convertYouTubeTrackToSpotify({
-          id: trackId,
-          video_id: trackId,
-          title: title,
-          artists: artists,
-          duration: { seconds: duration },
-          thumbnails: (Array.isArray(thumbnails) ? thumbnails : (thumbnails as any)?.thumbnails) || [],
-        })
-      } catch (error) {
-        console.error('Error fetching track from YouTube Music:', error)
-        // Fallback to basic info
-        const info = await yt.getBasicInfo(trackId)
+      console.log(`Fetching track info for ID: ${trackId}`)
+      const info = await yt.music.getInfo(trackId)
 
-        result = convertYouTubeTrackToSpotify({
-          id: trackId,
-          video_id: trackId,
-          title: info.basic_info?.title || '',
-          artists: info.basic_info?.author ? [{
-            name: info.basic_info.author,
-            id: info.basic_info.channel_id,
-            channel_id: info.basic_info.channel_id,
-          }] : [],
-          duration: { seconds: info.basic_info?.duration || 0 },
-          thumbnails: info.basic_info?.thumbnail,
-        })
+      // Extract metadata
+      const title = info.basic_info?.title || ''
+      const thumbnails = info.basic_info?.thumbnail || []
+      const duration = info.basic_info?.duration || 0
+
+      // Get artist info from the appropriate location
+      let artists: any[] = []
+      if (info.basic_info?.channel) {
+        artists = [{
+          name: info.basic_info.channel.name || info.basic_info.author || '',
+          id: info.basic_info.channel.id || info.basic_info.channel_id || '',
+          channel_id: info.basic_info.channel.id || info.basic_info.channel_id || '',
+        }]
+      } else if (info.basic_info?.author) {
+        artists = [{
+          name: info.basic_info.author,
+          id: info.basic_info.channel_id || '',
+          channel_id: info.basic_info.channel_id || '',
+        }]
       }
+
+      result = convertYouTubeTrackToSpotify({
+        id: trackId,
+        video_id: trackId,
+        title: title,
+        artists: artists,
+        duration: { seconds: duration },
+        thumbnails: (Array.isArray(thumbnails) ? thumbnails : (thumbnails as any)?.thumbnails) || [],
+      })
     } else if (endpoint.match(/^\/?artists\/(.+)\/albums/)) {
       const parts = endpoint.split('/')
       const artistId = parts[parts.length - 2]
-      
+
       const artist = await yt.music.getArtist(artistId)
 
       // Get both Albums and Singles sections
@@ -1078,12 +1087,12 @@ export async function youtubeFetch<T = any>(
         const titleText = ((s.header?.title?.text || s.title?.text || s.title) || '').toLowerCase()
         return titleText.includes('album')
       })
-      
+
       const singlesSection = artist.sections?.find((s: any) => {
         const titleText = ((s.header?.title?.text || s.title?.text || s.title) || '').toLowerCase()
         return titleText.includes('single') || titleText.includes('ep')
       })
-      
+
       const albums = [...(albumsSection?.contents || []), ...(singlesSection?.contents || [])]
 
       result = {
@@ -1102,36 +1111,53 @@ export async function youtubeFetch<T = any>(
       const artistId = parts[parts.length - 2]
       const artist = await yt.music.getArtist(artistId)
 
-      const topSection = artist.sections?.find((s: any) => {
-        const titleText = (s.title?.text || s.title || '').toLowerCase()
-        return titleText.includes('song') || titleText.includes('top')
-      })
+      // Get artist name for search
+      const artistHeader: any = artist.header
+      const artistName = artistHeader?.title?.text || artistHeader?.title || 'Unknown Artist'
 
-      const songs = topSection?.contents || []
+      // Since YouTube Music no longer provides a dedicated songs section on artist pages,
+      // we search for the artist's songs to get top tracks
+      const searchResult = await yt.music.search(`${artistName}`, { type: 'song' })
+
+      // Extract songs from search results
+      let songs: any[] = []
+      if (searchResult.contents) {
+        searchResult.contents.forEach((section: any) => {
+          if (section.type === 'MusicShelf' && section.contents) {
+            songs.push(...section.contents)
+          }
+        })
+      }
+
+      // Take top 10 songs
+      songs = songs.slice(0, 10)
 
       result = {
         tracks: songs.map((song: any) => {
-          // YouTube returns MusicResponsiveListItem with nested structure
-          // Extract the actual data from flex_columns
-          const titleColumn = song.flex_columns?.[0]
-          const videoId = titleColumn?.title?.runs?.[0]?.endpoint?.payload?.videoId || song.id || ''
-          const title = titleColumn?.title?.text || song.title?.text || song.title || ''
-          
-          // Extract artist info from flex_columns
-          const artistColumn = song.flex_columns?.[1]
-          const artistRuns = artistColumn?.title?.runs || []
-          const artists = artistRuns
-            .filter((run: any) => run.endpoint?.payload?.browseId)
-            .map((run: any) => ({
-              name: run.text,
-              id: run.endpoint.payload.browseId,
-              channel_id: run.endpoint.payload.browseId,
-            }))
-          
+          // Extract video ID
+          const videoId = song.id || ''
+
+          // Extract title
+          let title = ''
+          if (typeof song.title === 'string') {
+            title = song.title
+          } else if (song.title?.text) {
+            title = song.title.text
+          } else if (song.title?.runs?.[0]?.text) {
+            title = song.title.runs[0].text
+          }
+
+          // Extract artists
+          const artists = (song.artists || []).map((artist: any) => ({
+            name: artist.name || '',
+            id: artist.id || artist.channel_id || '',
+            channel_id: artist.id || artist.channel_id || '',
+          }))
+
           // Get thumbnails
-          const thumbnails = song.thumbnail?.thumbnails || song.thumbnails || []
-          
-          const convertedTrack = convertYouTubeTrackToSpotify({
+          const thumbnails = song.thumbnails || song.thumbnail?.thumbnails || song.thumbnail?.contents || []
+
+          return convertYouTubeTrackToSpotify({
             id: videoId,
             video_id: videoId,
             title: title,
@@ -1139,11 +1165,9 @@ export async function youtubeFetch<T = any>(
             duration: song.duration,
             thumbnails: thumbnails,
           })
-          
-          return convertedTrack
         }),
       }
-      
+
     } else if (endpoint.match(/^\/?artists\/(.+)/)) {
       const parts = endpoint.split('/')
       const artistId = parts[parts.length - 1].split('?')[0]
@@ -1152,27 +1176,27 @@ export async function youtubeFetch<T = any>(
       // Try to find thumbnails in different locations
       const artistHeader: any = artist.header
       const artistName = artistHeader?.title?.text || artistHeader?.title || 'Unknown Artist'
-      
+
       // Check multiple possible locations for thumbnails
       let thumbnails: any[] = []
-      
+
       // 1. Check header.thumbnail or header.thumbnails
       if (artistHeader?.thumbnail?.thumbnails) {
         thumbnails = artistHeader.thumbnail.thumbnails
       } else if (artistHeader?.thumbnails) {
         thumbnails = artistHeader.thumbnails
       }
-      
+
       // 2. Check top-level  
       if (thumbnails.length === 0 && (artist as any).thumbnail?.thumbnails) {
         thumbnails = (artist as any).thumbnail.thumbnails
       }
-      
+
       // 3. Check top-level thumbnails
       if (thumbnails.length === 0 && (artist as any).thumbnails) {
         thumbnails = (artist as any).thumbnails
       }
-      
+
       // If still no thumbnails, search for the artist to get thumbnails and subscriber info
       let searchResultArtist: any = null
       if (thumbnails.length === 0) {
@@ -1187,7 +1211,7 @@ export async function youtubeFetch<T = any>(
           console.error('Error searching for artist thumbnails:', searchError)
         }
       }
-      
+
       // If we still don't have subscriber info, search specifically for it
       if (!searchResultArtist) {
         try {
@@ -1197,7 +1221,7 @@ export async function youtubeFetch<T = any>(
           console.error('Error searching for artist info:', searchError)
         }
       }
-      
+
       // Extract subscriber/monthly audience count from search result subtitle
       let subscriberText = '0'
       if (searchResultArtist?.subtitle?.text) {
@@ -1208,10 +1232,10 @@ export async function youtubeFetch<T = any>(
       }
 
       const subscriberCount = subscriberText
-        || artistHeader?.subscriber_count?.text 
-        || artistHeader?.subscriptionButton?.subscribeButtonRenderer?.subscriberCountText?.text 
+        || artistHeader?.subscriber_count?.text
+        || artistHeader?.subscriptionButton?.subscribeButtonRenderer?.subscriberCountText?.text
         || artistHeader?.subscription_button?.subscriber_count_text?.text
-        || (artist as any).subscribers 
+        || (artist as any).subscribers
         || searchResultArtist?.subscribers
         || '0'
 
@@ -1229,7 +1253,7 @@ export async function youtubeFetch<T = any>(
         // Extract artist ID from query parameter
         const url = new URL(`http://dummy.com/${endpoint}`)
         const artistId = url.searchParams.get('id') || ''
-        
+
         if (!artistId) {
           console.warn('No artist ID provided for artist_overview')
           return {
@@ -1245,78 +1269,78 @@ export async function youtubeFetch<T = any>(
             },
           } as T
         }
-        
+
         const artist = await yt.music.getArtist(artistId)
-      
-      // Extract related artists (Fans might also like)
-      const relatedArtistsSection = artist.sections?.find((s: any) => {
-        const title = (s.header?.title?.text || s.title?.text || s.title || '').toLowerCase()
-        return title.includes('fans') || title.includes('similar') || title.includes('also like') || title.includes('you might also like')
-      })
-      
-      const relatedArtists = (relatedArtistsSection?.contents || []).map((item: any) => {
-        // Check if thumbnail is already an array or if it's nested
-        const thumbnails = Array.isArray(item.thumbnail) 
-          ? item.thumbnail 
-          : (item.thumbnail?.thumbnails || item.thumbnails || [])
-        const sources = thumbnails.length > 0
-          ? thumbnails.map((t: any) => ({ url: t.url, width: t.width, height: t.height }))
-            .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
-          : [{ url: 'https://via.placeholder.com/300x300.png?text=No+Artist+Image', width: 300, height: 300 }]
-        
-        return {
-          id: item.id || item.browseId || item.endpoint?.browseEndpoint?.browseId || '',
-          profile: {
-            name: item.title?.text || item.title || item.name || item.text || '',
-          },
-          visuals: {
-            avatarImage: {
-              sources
-            },
-          },
-        }
-      })
-      
-      // Extract playlists from various sections
-      const playlistSections = artist.sections?.filter((s: any) => {
-        const title = (s.header?.title?.text || s.title?.text || s.title || '').toLowerCase()
-        return title.includes('playlist') || title.includes('appear') || title.includes('featuring') || title.includes('featured')
-      }) || []
-      
-      const featuringPlaylists: any[] = []
-      const discoveredOnPlaylists: any[] = []
-      
-      playlistSections.forEach((section: any) => {
-        const sectionTitle = (section.header?.title?.text || section.title?.text || section.title || '').toLowerCase()
-        const playlists = (section.contents || []).map((item: any) => {
+
+        // Extract related artists (Fans might also like)
+        const relatedArtistsSection = artist.sections?.find((s: any) => {
+          const title = (s.header?.title?.text || s.title?.text || s.title || '').toLowerCase()
+          return title.includes('fans') || title.includes('similar') || title.includes('also like') || title.includes('you might also like')
+        })
+
+        const relatedArtists = (relatedArtistsSection?.contents || []).map((item: any) => {
           // Check if thumbnail is already an array or if it's nested
-          const thumbnails = Array.isArray(item.thumbnail) 
-            ? item.thumbnail 
+          const thumbnails = Array.isArray(item.thumbnail)
+            ? item.thumbnail
             : (item.thumbnail?.thumbnails || item.thumbnails || [])
-          const sources = thumbnails.length > 0 
+          const sources = thumbnails.length > 0
             ? thumbnails.map((t: any) => ({ url: t.url, width: t.width, height: t.height }))
               .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
-            : [{ url: 'https://via.placeholder.com/300x300.png?text=No+Image', width: 300, height: 300 }]
-          
+            : [{ url: 'https://via.placeholder.com/300x300.png?text=No+Artist+Image', width: 300, height: 300 }]
+
           return {
-            id: item.id || item.playlistId || item.endpoint?.browseEndpoint?.browseId || '',
-            name: item.title?.text || item.title || item.text || '',
-            description: item.description?.text || item.description || item.subtitle?.text || item.subtitle || '',
-            images: {
-              items: [{
+            id: item.id || item.browseId || item.endpoint?.browseEndpoint?.browseId || '',
+            profile: {
+              name: item.title?.text || item.title || item.name || item.text || '',
+            },
+            visuals: {
+              avatarImage: {
                 sources
-              }],
+              },
             },
           }
         })
-        
-        if (sectionTitle.includes('appear') || sectionTitle.includes('featuring') || sectionTitle.includes('featured')) {
-          featuringPlaylists.push(...playlists)
-        } else {
-          discoveredOnPlaylists.push(...playlists)
-        }
-      })
-      
+
+        // Extract playlists from various sections
+        const playlistSections = artist.sections?.filter((s: any) => {
+          const title = (s.header?.title?.text || s.title?.text || s.title || '').toLowerCase()
+          return title.includes('playlist') || title.includes('appear') || title.includes('featuring') || title.includes('featured')
+        }) || []
+
+        const featuringPlaylists: any[] = []
+        const discoveredOnPlaylists: any[] = []
+
+        playlistSections.forEach((section: any) => {
+          const sectionTitle = (section.header?.title?.text || section.title?.text || section.title || '').toLowerCase()
+          const playlists = (section.contents || []).map((item: any) => {
+            // Check if thumbnail is already an array or if it's nested
+            const thumbnails = Array.isArray(item.thumbnail)
+              ? item.thumbnail
+              : (item.thumbnail?.thumbnails || item.thumbnails || [])
+            const sources = thumbnails.length > 0
+              ? thumbnails.map((t: any) => ({ url: t.url, width: t.width, height: t.height }))
+                .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
+              : [{ url: 'https://via.placeholder.com/300x300.png?text=No+Image', width: 300, height: 300 }]
+
+            return {
+              id: item.id || item.playlistId || item.endpoint?.browseEndpoint?.browseId || '',
+              name: item.title?.text || item.title || item.text || '',
+              description: item.description?.text || item.description || item.subtitle?.text || item.subtitle || '',
+              images: {
+                items: [{
+                  sources
+                }],
+              },
+            }
+          })
+
+          if (sectionTitle.includes('appear') || sectionTitle.includes('featuring') || sectionTitle.includes('featured')) {
+            featuringPlaylists.push(...playlists)
+          } else {
+            discoveredOnPlaylists.push(...playlists)
+          }
+        })
+
         result = {
           data: {
             artist: {
@@ -1352,7 +1376,7 @@ export async function youtubeFetch<T = any>(
     return result as T
   } catch (error) {
     console.error('YouTube fetch error:', error)
-    
+
     // Return appropriate fallback data based on endpoint
     if (endpoint.match(/^\/?artists\/.+\/albums/)) {
       return { items: [] } as T
@@ -1445,7 +1469,7 @@ export async function youtubeFetch<T = any>(
         playlists: { items: [] },
       } as T
     }
-    
+
     return {} as T
   }
 }

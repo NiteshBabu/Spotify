@@ -70,7 +70,7 @@ export function usePlaylistTracks(ids: string) {
 export function useFeatured() {
 	return useQuery({
 		queryKey: ['spotify', 'new-releases'],
-		queryFn: () => spotifyClientFetch<IAlbum[]>('/new-releases'),
+		queryFn: () => spotifyClientFetch<IAlbum[]>('/new-releases?category=pop'),
 		select: (d: IAlbum[]) =>
 			d
 				.map((item) => parseSpotifyItem(item))
