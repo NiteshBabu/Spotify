@@ -194,3 +194,42 @@
 		@apply after:content-[','] last:after:content-[""];
 	}
 }
+
+/* Playing animation for active tracks */
+@keyframes playing-bar {
+	0%, 100% {
+		transform: scaleY(0.3);
+	}
+	50% {
+		transform: scaleY(1);
+	}
+}
+
+.animate-playing-bar-1 {
+	animation: playing-bar 0.8s ease-in-out infinite;
+	animation-delay: 0s;
+	transform-origin: bottom;
+}
+
+.animate-playing-bar-2 {
+	animation: playing-bar 0.8s ease-in-out infinite;
+	animation-delay: 0.2s;
+	transform-origin: bottom;
+}
+
+.animate-playing-bar-3 {
+	animation: playing-bar 0.8s ease-in-out infinite;
+	animation-delay: 0.4s;
+	transform-origin: bottom;
+}
+
+.animate-playing-bar-4 {
+	animation: playing-bar 0.8s ease-in-out infinite;
+	animation-delay: 0.6s;
+	transform-origin: bottom;
+}
+.animate-playing-bar-5 {
+	animation: playing-bar 0.8s ease-in-out infinite;
+	animation-delay: 0.6s;
+	transform-origin: bottom;
+}
