@@ -46,10 +46,8 @@ export default function PlayerControls() {
   const [sliderValue, setSliderValue] = useState(currentTime)
   const [seekTarget, setSeekTarget] = useState<number | null>(null)
 
-  // Update slider value from currentTime when not dragging
   useEffect(() => {
     if (!isDragging) {
-      // If we're seeking, wait for currentTime to get close to target
       if (seekTarget !== null) {
         if (Math.abs(currentTime - seekTarget) < 1) {
           setSeekTarget(null)
@@ -81,9 +79,14 @@ export default function PlayerControls() {
     toggleRepeat()
   }
 
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newVolume = parseInt(e.target.value)
-    setVolume(newVolume)
+  const handleVolumeChange = (value: number[]) => {
+    const newVolume = value[0]
+    if (newVolume === 0) {
+      setMuted(true)
+    } else {
+      setMuted(false)
+      setVolume(newVolume)
+    }
   }
 
   const toggleMute = () => {
@@ -133,9 +136,8 @@ export default function PlayerControls() {
 
   return (
     <div className='bg-linear-to-b from-black/95 to-black border-t border-white/10 backdrop-blur-lg z-50'>
-      <div className='flex items-center justify-between gap-4'>
-        {/* Left: Track Info */}
-        <div className='flex items-end gap-4 w-[30%] min-w-0'>
+      <div className='flex items-center justify-between gap-4 px-4'>
+        <div className='flex items-center gap-4 w-[30%] min-w-0'>
           {music.image && (
             <img
               src={music.image}
@@ -143,7 +145,7 @@ export default function PlayerControls() {
               className='w-20 h-20 rounded-md object-cover shrink-0'
             />
           )}
-          <div className='min-w-0 flex-1 flex gap-8'>
+          <div className='min-w-0 flex-1 flex gap-5'>
             <div className=''>
               <Link
                 href={music.href || '#'}
@@ -168,61 +170,62 @@ export default function PlayerControls() {
           </div>
         </div>
 
-        {/* Center: Playback Controls & Progress */}
         <div className='flex flex-col items-center w-[40%] max-w-3xl'>
-          {/* Controls */}
-          <div className='flex items-center gap-4 mb-2'>
+          <div className='flex items-center gap-5 mb-2'>
             <button
               onClick={handleShuffle}
               disabled={queue.length === 0}
-              className={`transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${
-                isShuffled ? 'text-green-500' : 'text-white/60 hover:text-white'
-              }`}
+              className={`transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer relative ${isShuffled ? 'text-green-500' : 'text-white/60 hover:text-white'
+                }`}
               title={isShuffled ? 'Shuffle on' : 'Shuffle off'}>
-              <ShuffleIcon size={16} />
+              <ShuffleIcon size={18} />
+              {isShuffled && (
+                <span className='absolute -bottom-1 left-1/2 translate-y-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-spotify'></span>
+              )}
             </button>
 
             <button
               onClick={handlePrevious}
               disabled={queue.length === 0}
-              className='text-white/60 hover:text-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
+              className='text-white/60 hover:text-white hover:scale-105 transition-colors disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed'
               title='Previous'>
-              <SkipBackIcon size={20} />
+              <SkipBackIcon size={18} />
             </button>
 
             <button
               onClick={handlePlayPause}
-              className='bg-white text-black rounded-full p-2 hover:scale-105 transition-all shadow-lg'
+              className='bg-white text-black rounded-full p-2 hover:scale-105 transition-all shadow-lg cursor-pointer'
               title={isPlaying ? 'Pause' : 'Play'}>
               {isPlaying ? (
-                <PauseIcon size={20} fill='currentColor' />
+                <PauseIcon size={18} fill='currentColor' />
               ) : (
-                <PlayIcon size={20} fill='currentColor' className='translate-x-px' />
+                <PlayIcon size={18} fill='currentColor' className='translate-x-px' />
               )}
             </button>
 
             <button
               onClick={handleNext}
               disabled={queue.length === 0 || (currentIndex >= queue.length - 1 && repeatMode !== 'all')}
-              className='text-white/60 hover:text-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
+              className='text-white/60 hover:text-white hover:scale-105 transition-colors disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed'
               title='Next'>
-              <SkipForwardIcon size={20} />
+              <SkipForwardIcon size={18} />
             </button>
 
             <button
               onClick={handleRepeat}
-              className={`transition-colors ${
-                repeatMode !== 'off' ? 'text-green-500' : 'text-white/60 hover:text-white'
-              }`}
+              className={`transition-colors cursor-pointer relative ${repeatMode !== 'off' ? 'text-green-500' : 'text-white/60 hover:text-white'
+                }`}
               title={`Repeat ${repeatMode}`}>
-              <Repeat2Icon size={16} />
+              <Repeat2Icon size={18} />
               {repeatMode === 'one' && (
-                <span className='absolute -mt-2 ml-1 text-[10px] font-bold'>1</span>
+                <span className='absolute -mt-2 ml-2 text-[10px] font-bold'>1</span>
+              )}
+              {repeatMode !== 'off' && (
+                <span className='absolute -bottom-1 left-1/2 translate-y-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-spotify'></span>
               )}
             </button>
           </div>
 
-          {/* Progress Bar & Time */}
           <div className='flex items-center gap-2 w-full'>
             <span className='text-xs text-white/60 w-10 text-right'>
               {formatTime(isDragging ? sliderValue : currentTime)}
@@ -242,32 +245,23 @@ export default function PlayerControls() {
           </div>
         </div>
 
-        {/* Right: Volume Controls */}
         <div className='flex items-center gap-3 w-[30%] justify-end'>
           <button
             onClick={toggleMute}
-            className='text-white/60 hover:text-white transition-colors'>
+            className='text-white/60 hover:text-white transition-colors cursor-pointer'>
             {isMuted || volume === 0 ? (
-              <VolumeXIcon size={20} />
+              <VolumeXIcon size={18} />
             ) : (
-              <Volume2Icon size={20} />
+              <Volume2Icon size={18} />
             )}
           </button>
-          <input
-            type='range'
-            min='0'
-            max='100'
-            step='1'
-            value={isMuted ? 0 : volume}
-            onChange={handleVolumeChange}
-            className='w-24 h-1 bg-white/20 rounded-lg appearance-none cursor-pointer
-							[&::-webkit-slider-thumb]:appearance-none
-							[&::-webkit-slider-thumb]:w-3
-							[&::-webkit-slider-thumb]:h-3
-							[&::-webkit-slider-thumb]:rounded-full
-							[&::-webkit-slider-thumb]:bg-white
-							[&::-webkit-slider-thumb]:cursor-pointer
-							hover:[&::-webkit-slider-thumb]:bg-green-500'
+          <Slider
+            value={[isMuted ? 0 : volume]}
+            max={100}
+            step={1}
+            onValueChange={handleVolumeChange}
+            formatValue={(val) => `${Math.round(val)}%`}
+            className='w-24 cursor-pointer'
           />
         </div>
       </div>

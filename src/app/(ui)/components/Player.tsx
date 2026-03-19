@@ -253,7 +253,7 @@ const YouTubePlayer = ({ id }: { id: string }) => {
 	return (
 		<div
 			ref={containerRef}
-			className='h-90 w-[99%] overflow-clip opacity-0'
+			className='h-90 w-[99%] overflow-clip'
 			data-testid='youtube-embed'
 		/>
 	)

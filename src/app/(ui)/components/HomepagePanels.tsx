@@ -66,7 +66,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 			<PanelGroup
 				direction='vertical'
 				autoSaveId='homepage-wrapper'
-				className='min-h-screen'>
+				className='min-h-[calc(100vh-4rem)] h-[calc(100vh-4rem)]'>
 				<Panel maxSize={90}>
 					<PanelGroup direction='horizontal' autoSaveId='homepage'>
 						<Panel

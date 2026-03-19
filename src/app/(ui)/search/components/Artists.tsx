@@ -16,7 +16,7 @@ function Artists({
 				<h2 className='text-2xl font-bold mb-4'>Artists</h2>
 				<HorizontalScroller>
 					{artists.items.slice(0, 8).map((artist) => (
-						<BrowseCard item={parseSpotifyItem(artist)} updateSearchHistory />
+						<BrowseCard key={artist.id} item={parseSpotifyItem(artist)} updateSearchHistory />
 					))}
 				</HorizontalScroller>
 			</section>

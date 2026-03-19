@@ -148,7 +148,7 @@ export default function PlaylistNodeContextMenu({
 			) : (
 				<PlusCircleIcon />
 			),
-			onClick: followUnfollowPlaylistToggle,
+			onClick: () => followUnfollowPlaylistToggle.mutate(),
 		},
 		{
 			label: 'Share',

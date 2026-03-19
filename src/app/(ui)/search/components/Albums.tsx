@@ -16,7 +16,7 @@ function Albums({
 				<h2 className='text-2xl font-bold mb-4'>Albums</h2>
 				<HorizontalScroller>
 					{albums.items.slice(0, 8).map((album) => (
-						<BrowseCard item={parseSpotifyItem(album)} updateSearchHistory />
+						<BrowseCard key={album.id} item={parseSpotifyItem(album)} updateSearchHistory />
 					))}
 				</HorizontalScroller>
 			</section>

@@ -180,7 +180,7 @@ const TrackRow = ({
 			)}
 
 			{showLikes && (
-				<div role='cell' className='text-center'>
+				<div role='cell' className='grid place-content-center'>
 					<LikeUnlikeButton track={t} isLiked={Boolean(t.likedAt)} />
 				</div>
 			)}

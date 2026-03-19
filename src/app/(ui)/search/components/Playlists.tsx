@@ -10,7 +10,7 @@ function Playlists({ playlists }: { playlists?: IPlaylist[] }) {
 				<h2 className='text-2xl font-bold mb-4'>Playlists</h2>
 				<HorizontalScroller>
 					{playlists.slice(0, 8).map((playlist) => (
-						<BrowseCard item={parseSpotifyItem(playlist)} updateSearchHistory />
+						<BrowseCard key={playlist.id} item={parseSpotifyItem(playlist)} updateSearchHistory />
 					))}
 				</HorizontalScroller>
 			</section>
