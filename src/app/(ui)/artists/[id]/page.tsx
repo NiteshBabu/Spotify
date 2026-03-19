@@ -114,11 +114,19 @@ export default async function Page({ params }: { params: { id: string } }) {
 }
 
 export async function ArtistPage({ id }: { id: string }) {
-	const [artist, albums, extras] = await Promise.all([
+	// Fetch artist and albums data
+	const [artist, albums] = await Promise.all([
 		spotifyFetch<IArtist>(`/artists/${id}`),
 		spotifyFetch<IPagination<IAlbum>>(`/artists/${id}/albums`),
-		spotifyExternalFetch(`artist_overview?id=${id}`),
 	])
+	
+	// Try to fetch extras (artist_overview) but don't fail if not available
+	let extras = null
+	try {
+		extras = await spotifyExternalFetch(`artist_overview?id=${id}`)
+	} catch (error) {
+		console.log('Artist overview not available:', error)
+	}
 
 	return (
 		<>

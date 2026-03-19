@@ -12,6 +12,7 @@ import {
 } from 'react-resizable-panels'
 import Library from './Library/Library'
 import Player from './Player'
+import PlayerControls from './PlayerControls'
 
 export default function HomepagePanels({ children }: { children: ReactNode }) {
 	const isMounted = useIsMounted()
@@ -61,61 +62,52 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 	if (!isMounted) return <div className='h-screen w-full' />
 
 	return (
-		<PanelGroup
-			direction='vertical'
-			autoSaveId='homepage-wrapper'
-			className='min-h-screen'>
-			<Panel defaultSize={85}>
-				<PanelGroup direction='horizontal' autoSaveId='homepage'>
-					<Panel
-						ref={libraryRef}
-						defaultSize={20}
-						minSize={10}
-						maxSize={libraryMode === 'normal' ? 20 : undefined}
-						className='bg-background rounded-sm pl-4 pt-4'>
-						<Library onToggleExpand={toggleLibrary} />
-					</Panel>
+		<>
+			<PanelGroup
+				direction='vertical'
+				autoSaveId='homepage-wrapper'
+				className='min-h-screen'>
+				<Panel maxSize={90}>
+					<PanelGroup direction='horizontal' autoSaveId='homepage'>
+						<Panel
+							ref={libraryRef}
+							defaultSize={20}
+							minSize={10}
+							maxSize={libraryMode === 'normal' ? 20 : undefined}
+							className='bg-background rounded-sm pl-4 pt-4'>
+							<Library onToggleExpand={toggleLibrary} />
+						</Panel>
 
-					{libraryMode === 'normal' && <PanelResizeHandle />}
+						{libraryMode === 'normal' && <PanelResizeHandle />}
 
-					<Panel ref={contentRef} defaultSize={75} minSize={0}>
-						<div className='overflow-y-auto pb-52 bg-background mx-2 h-screen rounded-sm relative'>
-							{children}
-						</div>
-					</Panel>
+						<Panel ref={contentRef} defaultSize={75} minSize={0}>
+							<div className='overflow-y-auto pb-24 bg-background mx-2 h-screen rounded-sm relative'>
+								{children}
+							</div>
+						</Panel>
 
-					<PanelResizeHandle />
+						<PanelResizeHandle />
 
-					<Panel
-						ref={playerRef}
-						collapsible
-						collapsedSize={3}
-						defaultSize={isPlayerCollapsed ? 3 : 20}
-						maxSize={20}
-						minSize={3}
-						onCollapse={collapsePlayer}
-						onExpand={expandPlayer}
-						className={`${
-							isPlayerCollapsed ? 'hover:-translate-x-1 translate-x-1' : ''
-						} bg-background rounded-sm relative duration-300 group overflow-hidden`}>
-						<Player />
-					</Panel>
-				</PanelGroup>
-			</Panel>
+						<Panel
+							ref={playerRef}
+							collapsible
+							collapsedSize={3}
+							defaultSize={isPlayerCollapsed ? 3 : 20}
+							maxSize={20}
+							minSize={3}
+							onCollapse={collapsePlayer}
+							onExpand={expandPlayer}
+							className={`${isPlayerCollapsed ? 'hover:-translate-x-1 translate-x-1' : ''
+								} bg-background rounded-sm relative duration-300 group overflow-hidden`}>
+							<Player />
+						</Panel>
+					</PanelGroup>
+				</Panel>
+				<Panel maxSize={10}>
+					<PlayerControls />
+				</Panel>
+			</PanelGroup>
 
-			<Panel defaultSize={16}>
-				<iframe
-					className='w-full h-[80px] rounded-none'
-					data-testid='embed-iframe'
-					src={`https://open.spotify.com/embed/track/${music?.id}?theme=0`}
-					frameBorder='0'
-					allowFullScreen={true}
-					style={{
-						borderRadius: 0,
-					}}
-					allow='autoplay;clipboard-write; encrypted-media; fullscreen; picture-in-picture'
-					loading='lazy'></iframe>
-			</Panel>
-		</PanelGroup>
+		</>
 	)
 }

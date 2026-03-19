@@ -20,7 +20,7 @@ export default async function TrackPage({
 			<TrackAlbumSection
 				albumId={track.album.id}
 				albumName={track.album.name}
-				albumImage={track.album.images[0].url}
+				albumImage={track.album?.images?.[0]?.url || 'https://placehold.co/300x300.png?text=Album'}
 			/>
 
 			<MoreByArtists artists={track.artists} />

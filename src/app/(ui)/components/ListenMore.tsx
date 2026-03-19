@@ -10,24 +10,29 @@ async function ListenMore() {
 
   const { userId } = await auth()
 
-  if (!userId) return
+  if (!userId) return null
 
-  const recentlyPlayed = await getRecentlyPlayed()
+  try {
+    const recentlyPlayed = await getRecentlyPlayed()
 
-  const seededPlaylistsId = await
-    spotifyExternalFetch(`seed_to_playlist?uri=spotify:artist:${recentlyPlayed[1].trackSnapshot.subtitles?.[1].href?.split("/")[2]}`)
-  const seededPlaylists = await getPlaylist(seededPlaylistsId.mediaItems[0].uri.split(":")[2])
+    const seededPlaylistsId = await
+      spotifyExternalFetch(`seed_to_playlist?uri=spotify:artist:${recentlyPlayed[1].trackSnapshot.subtitles?.[1].href?.split("/")[2]}`)
+    const seededPlaylists = await getPlaylist(seededPlaylistsId.mediaItems[0].uri.split(":")[2])
 
-  console.log({ seededPlaylists })
-  return (
-    <div className='relative group'>
+    console.log({ seededPlaylists })
+    return (
+      <div className='relative group'>
 
-      <HorizontalScroller>
+        <HorizontalScroller>
 
-        <BrowseCard item={parseSpotifyItem(seededPlaylists.playlist)} key={seededPlaylists.playlist?.id} />
-      </HorizontalScroller>
-    </div>
-  )
+          <BrowseCard item={parseSpotifyItem(seededPlaylists.playlist)} key={seededPlaylists.playlist?.id} />
+        </HorizontalScroller>
+      </div>
+    )
+  } catch (error) {
+    console.log('seed_to_playlist not available:', error)
+    return null
+  }
 }
 
 export default ListenMore

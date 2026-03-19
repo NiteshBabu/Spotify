@@ -41,7 +41,7 @@ function Songs({
 							>
 								<div className='relative w-10 h-10 shrink-0'>
 									<img
-										src={track.album.images?.[0].url}
+									src={track.album?.images?.[0]?.url || 'https://placehold.co/40x40.png?text=Track'}
 										alt={track.name}
 										className='rounded-sm object-cover'
 									/>

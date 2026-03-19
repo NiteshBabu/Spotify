@@ -16,10 +16,11 @@ function Featured() {
 	}, [featured])
 
 	useEffect(() => {
-		if (!shuffledFeatured?.[0]?.color?.hex) return
+		const firstItem = shuffledFeatured?.[0] as any
+		if (!firstItem?.color?.hex) return
 		document.documentElement.style.setProperty(
 			'--bg-color',
-			shuffledFeatured[0].color.hex,
+			firstItem.color.hex,
 		)
 	}, [shuffledFeatured])
 
@@ -27,7 +28,10 @@ function Featured() {
 		<section className='@container'>
 			<div className='relative z-10 grid @sm:grid-cols-2 @xl:grid-cols-3 @5xl:grid-cols-4 gap-3 @md:gap-4'>
 				{!isPending
-					? shuffledFeatured.map((album) => (
+					? shuffledFeatured.map((album) => {
+						const albumWithColor = album as any
+						const firstFeatured = featured?.[0] as any
+						return (
 						<Link
 							key={album.id}
 							href={`/albums/${album.id}`}
@@ -40,13 +44,13 @@ function Featured() {
 							onMouseEnter={() =>
 								document.documentElement.style.setProperty(
 									'--bg-color',
-									album.color.hex,
+									albumWithColor.color?.hex || '#1a1a1a',
 								)
 							}
 							onMouseLeave={() =>
 								document.documentElement.style.setProperty(
 									'--bg-color',
-									featured?.[0]?.color.hex,
+									firstFeatured?.color?.hex || '#1a1a1a',
 								)
 							}>
 							<img
@@ -70,7 +74,8 @@ function Featured() {
 								/>
 							</div>
 						</Link>
-					))
+						)
+					})
 					: Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} />)}
 			</div>
 			<div className='pointer-events-none absolute inset-0 h-1/3 bg-linear-to-b from-(--bg-color)/60 to-transparent transition-colors duration-700' />

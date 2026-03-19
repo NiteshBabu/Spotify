@@ -68,6 +68,9 @@ export const sortTimeByType: Record<
 export async function getFirstTrack(
 	node: LibraryItemBase
 ): Promise<(LibraryItemBase & { type: 'track' }) | null> {
+	// Helper to check if ID is a valid Spotify ID (22 characters)
+	const isSpotifyId = (id: string) => id && id.length === 22
+
 	switch (node.type) {
 		case 'track':
 			return parseSpotifyItem(node) as LibraryItemBase & { type: 'track' }
@@ -78,12 +81,14 @@ export async function getFirstTrack(
 			const first = playlist.tracks?.[0]
 			const trackId = first?.trackId ?? first?.id
 
-			if (!trackId) return null
+			if (!trackId || !isSpotifyId(trackId)) return null
 
 			const track = await spotifyClientFetch<ITrack>(`/tracks/${trackId}`)
 			return parseSpotifyItem(track) as LibraryItemBase & { type: 'track' }
 		}
 		case 'album': {
+			if (!isSpotifyId(node.id)) return null
+			
 			const album = await spotifyClientFetch<IAlbum>(`/albums/${node.id}`)
 			const first = album.tracks.items[0]
 			return parseSpotifyItem({
@@ -96,6 +101,8 @@ export async function getFirstTrack(
 			}) as LibraryItemBase & { type: 'track' }
 		}
 		case 'artist': {
+			if (!isSpotifyId(node.id)) return null
+			
 			const { tracks }: { tracks: ITrack[] } = await spotifyClientFetch(
 				`/artists/${node.id}/top-tracks`
 			)

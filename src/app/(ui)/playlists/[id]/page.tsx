@@ -5,7 +5,7 @@ import { ITrack } from '@/interfaces/track'
 import { getPlaylist } from '@/lib/dal/playlist.action'
 import { getLikedSongs } from '@/lib/dal/track.action'
 import { LibraryRootItem, LibraryTrackItem } from '@/lib/parseSpotifyItems'
-import { spotifyFetch } from '@/lib/spotify.server'
+import { spotifyClientFetch } from '@/lib/spotify.client'
 import { extractColorFromImageUrl } from '@/lib/utils.server'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
@@ -49,7 +49,7 @@ async function PlaylistPage({ id }: { id: string }) {
 			?.map((t) => t.trackId)
 			.join(',')
 		if (trackIds) {
-			const { tracks: _tracks } = await spotifyFetch(`tracks?ids=${trackIds}`)
+			const { tracks: _tracks } = await spotifyClientFetch(`tracks?ids=${trackIds}`)
 			tracks = _tracks
 				.map((t: ITrack) => ({
 					...t,

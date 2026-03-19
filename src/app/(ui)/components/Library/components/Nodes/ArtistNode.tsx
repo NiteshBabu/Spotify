@@ -123,7 +123,7 @@ export function ArtistNodeCompact({ node }: { node: LibraryArtistItem }) {
 		<Link href={`/${node.type}s/${node.id}`}>
 			<div className='grid grid-cols-[minmax(300px,3fr)_1fr_1fr] items-center gap-3 p-1.5 rounded-sm group hover:bg-subtle cursor-pointer duration-300'>
 				<div className='flex gap-1 items-center truncate'>
-					<img src={node.image} alt="" className='h-5 w-5 rounded-full mr-1' />
+					<img src={node.image} alt="" className='h-5 w-5 object-cover rounded-full mr-1' />
 					{/* <UserIcon className='shrink-0 mr-1 text-spotify' size={20} /> */}
 					<span className='font-medium text-white text-base leading-5 truncate'>
 						{node.title}

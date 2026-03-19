@@ -94,8 +94,8 @@ const ListLayout = ({
 					</div>
 				)}
 				<div className='overflow-y-auto flex-1 scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent space-y-1 -ml-2 pb-36'>
-					{items.map((item) => (
-						<Node key={item.id} node={item} folders={folders} />
+					{items.map((item, index) => (
+						<Node key={item.id || `item-${index}`} node={item} folders={folders} />
 					))}
 				</div>
 			</div>
@@ -157,8 +157,8 @@ const GridLayout = ({
 							? 'grid-cols-[repeat(auto-fill,minmax(160px,1fr))]'
 							: 'grid-cols-[repeat(auto-fill,minmax(100px,1fr))]'
 					)}>
-					{items.map((item) => (
-						<Node key={item.id} node={item} folders={folders} />
+					{items.map((item, index) => (
+						<Node key={item.id || `item-${index}`} node={item} folders={folders} />
 					))}
 				</div>
 			</div>

@@ -57,7 +57,7 @@ export default function TrackPage() {
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-50'
 					style={{
-						backgroundImage: `url(${track?.album.images[0].url})`,
+						backgroundImage: `url(${track?.album?.images?.[0]?.url || 'https://placehold.co/300x300.png?text=Album'})`,
 					}}
 				/>
 
@@ -67,7 +67,7 @@ export default function TrackPage() {
 					<div className='flex gap-8 items-end'>
 						<SkeletonWrapper isFetching={trackIsFetching}>
 							<img
-								src={track?.album.images[0].url}
+								src={track?.album?.images?.[0]?.url || 'https://placehold.co/300x300.png?text=Album'}
 								alt={track?.name}
 								className='rounded-sm shadow-lg object-cover w-60 h-60'
 							/>

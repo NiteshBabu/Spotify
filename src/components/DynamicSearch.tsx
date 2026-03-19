@@ -81,7 +81,7 @@ export function DynamicSearch({ playlist }: { playlist: LibraryRootItem }) {
 														href={`/tracks/${track.id}`}
 														className='flex items-center gap-3 flex-1'>
 														<img
-															src={track.album.images[0]?.url}
+															src={track.album?.images?.[0]?.url || 'https://placehold.co/40x40.png?text=Track'}
 															className='w-13 h-13 rounded-md'
 														/>
 														<div>

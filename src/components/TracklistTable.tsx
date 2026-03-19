@@ -12,6 +12,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMemo } from 'react'
 import { LikeUnlikeButton } from './LikeUnlikeButton'
+import { PlayingAnimation } from './PlayingAnimation'
 
 const DEFAULT_GRID =
 	'grid grid-cols-[30px_minmax(0,4fr)_minmax(0,2fr)_48px_30px_30px] gap-4'
@@ -27,6 +28,7 @@ function TracklistTable({
 }) {
 	const pathname = usePathname()
 	const { data: liked } = tracksQuery.useLikedSongs()
+	const { setMusic } = useMusicPlayer()
 	const GRID = !pathname.includes('albums')
 		? DEFAULT_GRID
 		: 'grid grid-cols-[30px_minmax(0,4fr)_48px_30px_30px] gap-4'
@@ -43,6 +45,14 @@ function TracklistTable({
 			})),
 		[likedMap, _tracks]
 	)
+
+	const handlePlayTrack = (track: ITrack & LibraryItemBase & { type: 'track' }, index: number) => {
+		if (tracks) {
+			setMusic(track, tracks as any[], index)
+		} else {
+			setMusic(track)
+		}
+	}
 
 	if (!isFetching && !_tracks) return null
 	const rows: ((ITrack & (LibraryItemBase & { type: 'track' })) | undefined)[] =
@@ -75,6 +85,7 @@ function TracklistTable({
 								track={row}
 								idx={idx}
 								showLikes={showLikes}
+								onPlay={() => handlePlayTrack(row, idx)}
 							/>
 						</TrackNodeContextMenu>
 					)
@@ -90,38 +101,49 @@ const TrackRow = ({
 	track: t,
 	idx,
 	showLikes,
+	onPlay,
 }: {
 	track: ITrack & (LibraryItemBase & { type: 'track' })
 	idx: number
 	showLikes: boolean
+	onPlay: () => void
 }) => {
-	const { setMusic } = useMusicPlayer()
 	const router = useRouter()
 	const pathname = usePathname()
+	const { music, isPlaying } = useMusicPlayer()
 	const GRID = !pathname.includes('albums')
 		? DEFAULT_GRID
 		: 'grid grid-cols-[30px_minmax(0,4fr)_48px_30px_30px] gap-4'
+
+	const isCurrentTrack = music?.id === t.id && isPlaying
+
 	return (
 		<div
 			role='row'
 			className={`${GRID} group py-2 hover:bg-subtle transition items-center rounded-md`}
-			onDoubleClick={() => setMusic(t)}>
+			onDoubleClick={onPlay}>
 			<div role='cell' className='text-white/60 text-center relative'>
-				<span className='group-hover:opacity-0'>{idx + 1}</span>
-				<button
-					className='absolute inset-0 mx-auto opacity-0 group-hover:opacity-100 w-[15px] cursor-pointer'
-					title={`Play ${t.name}`}
-					onClick={() => setMusic(t)}>
-					<Play className=' fill-white stroke-0 w-[15px]' />
-				</button>
+				{isCurrentTrack ? (
+					<PlayingAnimation className='mx-auto' />
+				) : (
+					<>
+						<span className='group-hover:opacity-0'>{idx + 1}</span>
+						<button
+							className='absolute inset-0 mx-auto opacity-0 group-hover:opacity-100 w-[15px] cursor-pointer'
+							title={`Play ${t.name}`}
+							onClick={onPlay}>
+							<Play className=' fill-white stroke-0 w-[15px]' />
+						</button>
+					</>
+				)}
 			</div>
 
 			<div role='cell' className='flex gap-3 items-center min-w-0'>
 				{!pathname.includes('albums') && (
 					<img
-						src={t.album.images[0].url}
+						src={t.album?.images?.[0]?.url || 'https://placehold.co/60x40.png?text=Song'}
 						alt={t.name}
-						className='w-10 h-10 rounded-md'
+						className='w-15 h-10 rounded-md object-contain'
 					/>
 				)}
 
