@@ -141,7 +141,7 @@ export default function QueueButton() {
 					<ListMusic size={20} />
 				</button>
 			</SheetTrigger>
-			<SheetContent className="w-full sm:max-w-md overflow-hidden flex flex-col">
+			<SheetContent side={'left'} className="w-full sm:max-w-md overflow-hidden flex flex-col">
 				<SheetHeader>
 					<SheetTitle className="text-white">Queue</SheetTitle>
 				</SheetHeader>

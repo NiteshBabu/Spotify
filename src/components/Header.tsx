@@ -25,10 +25,12 @@ export default function Header() {
 					<SpotifyLogo className='h-8 w-8 fill-white' />
 				</Link>
 
-				<BackForwardButtons />
+				<div className='hidden md:block'>
+					<BackForwardButtons />
+				</div>
 			</div>
 
-			<div className='flex max-w-[550px] flex-1 items-center gap-2'>
+			<div className='hidden md:flex max-w-[550px] flex-1 items-center gap-2'>
 				<Link
 					href='/'
 					onClick={goHome}

@@ -57,13 +57,15 @@ export default function Player() {
 				<div className='absolute inset-0 bg-linear-to-b from-black/60 to-transparent transition-opacity duration-300 group-hover:opacity-60 z-0' />
 
 				<div className='flex items-center px-3 py-4 -translate-x-5 group-hover:translate-x-0 duration-300 group-hover:gap-2 z-10 relative'>
-					<button
-						title='Minimise Player'
-						className={`opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer ${isPlayerCollapsed && 'opacity-0!'
-							}`}
-						onClick={() => collapsePlayer()}>
-						<PanelRightCloseIcon />
-					</button>
+					
+						<button
+							title='Minimise Player'
+							className={`opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer ${isPlayerCollapsed && 'opacity-0!'
+								}`}
+							onClick={() => collapsePlayer()}>
+							<PanelRightCloseIcon />
+						</button>
+					
 					<SpotifyMarquee>
 						<Link
 							title={music?.title}
@@ -115,7 +117,7 @@ const NowPlaying = ({
 	const isLiked = likedSongs?.some((l) => l.trackId === music?.id)
 
 	return (
-		<div className='relative z-10 min-w-[350px]'>
+		<div className='relative z-10 min-w-87.5'>
 			<div className='px-3 flex justify-between items-center mb-4 leading-tight'>
 				<div className='grid'>
 					<SpotifyMarquee>

@@ -1,9 +1,10 @@
 'use client'
 
+import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { useIsMounted } from '@/hooks/useIsMounted'
 import { useLayoutStore } from '@/store/layout.store'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
-import { ReactNode, useEffect, useRef } from 'react'
+import { ReactNode, useEffect, useRef, useState } from 'react'
 import {
 	ImperativePanelHandle,
 	Panel,
@@ -11,12 +12,14 @@ import {
 	PanelResizeHandle,
 } from 'react-resizable-panels'
 import Library from './Library/Library'
+import MobilePlayer from './MobilePlayer'
 import Player from './Player'
 import PlayerControls from './PlayerControls'
 
 export default function HomepagePanels({ children }: { children: ReactNode }) {
 	const isMounted = useIsMounted()
 	const { music } = useMusicPlayer()
+	const [isMobilePlayerOpen, setIsMobilePlayerOpen] = useState(false)
 
 	const {
 		libraryMode,
@@ -74,39 +77,46 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 							defaultSize={20}
 							minSize={10}
 							maxSize={libraryMode === 'normal' ? 20 : undefined}
-							className='bg-background rounded-sm pl-4 pt-4'>
+							className='hidden md:block bg-background rounded-sm pl-4 pt-4'>
 							<Library onToggleExpand={toggleLibrary} />
 						</Panel>
 
-						{libraryMode === 'normal' && <PanelResizeHandle />}
+						{libraryMode === 'normal' && <PanelResizeHandle className='hidden md:block' />}
 
 						<Panel ref={contentRef} defaultSize={75} minSize={0}>
-							<div className='overflow-y-auto pb-54 bg-background mx-2 h-screen rounded-sm relative'>
-								{children}
-							</div>
-						</Panel>
+						<div className='overflow-y-auto pb-32 md:pb-54 bg-background md:mx-2 h-full rounded-sm relative'>
+							{children}
+						</div>
+					</Panel>
 
-						<PanelResizeHandle />
+					<PanelResizeHandle className='hidden md:block' />
 
-						<Panel
-							ref={playerRef}
-							collapsible
-							collapsedSize={3}
-							defaultSize={isPlayerCollapsed ? 3 : 20}
-							maxSize={20}
-							minSize={3}
-							onCollapse={collapsePlayer}
-							onExpand={expandPlayer}
-							className={`${isPlayerCollapsed ? 'hover:-translate-x-1 translate-x-1' : ''
-								} bg-background rounded-sm relative duration-300 group overflow-hidden`}>
-							<Player />
-						</Panel>
-					</PanelGroup>
+					<Panel
+						ref={playerRef}
+						collapsible
+						collapsedSize={3}
+						defaultSize={isPlayerCollapsed ? 3 : 20}
+						maxSize={20}
+						minSize={3}
+						onCollapse={collapsePlayer}
+						onExpand={expandPlayer}
+						className={`hidden md:block ${isPlayerCollapsed ? 'hover:-translate-x-1 translate-x-1' : ''
+							} bg-background rounded-sm relative duration-300 group overflow-hidden`}>
+						<Player />
+					</Panel>
+				</PanelGroup>
 				</Panel>
 				<Panel maxSize={10}>
-					<PlayerControls />
+					<PlayerControls onOpenMobilePlayer={() => setIsMobilePlayerOpen(true)} />
 				</Panel>
 			</PanelGroup>
+
+			{/* Mobile Player Sheet */}
+			<Sheet open={isMobilePlayerOpen} onOpenChange={setIsMobilePlayerOpen}>
+			<SheetContent side='bottom' className='h-[90vh] p-0 border-white/10 md:hidden overflow-hidden'>
+				<MobilePlayer onClose={() => setIsMobilePlayerOpen(false)} />
+				</SheetContent>
+			</Sheet>
 		</>
 	)
 }
