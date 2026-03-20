@@ -49,8 +49,8 @@ export const ExternalPlaylistTop = ({
 	return (
 		<>
 			<div className='relative z-10'>
-				<div className='flex gap-6 px-8 pt-10'>
-					<div className='w-60 h-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm flex items-center justify-center group aspect-square overflow-hidden'>
+			<div className='flex gap-4 md:gap-6 px-4 md:px-8 pt-6 md:pt-10'>
+				<div className='w-32 h-32 md:w-60 md:h-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm flex items-center justify-center group aspect-square overflow-hidden'>
 						<img
 							src={playlist.image}
 							alt='playlist image'
@@ -58,12 +58,12 @@ export const ExternalPlaylistTop = ({
 						/>
 					</div>
 
-					<div className='flex flex-col gap-2 justify-end'>
-						<span className='text-xs'>Public Playlist</span>
-						<h1 className='text-5xl font-bold'>{playlist.title}</h1>
+				<div className='flex flex-col gap-1 md:gap-2 justify-end'>
+					<span className='text-xs'>Public Playlist</span>
+					<h1 className='text-2xl md:text-5xl font-bold'>{playlist.title}</h1>
 
-						<div className='flex gap-2 items-baseline'>
-							<p className='opacity-60 text-sm'>
+					<div className='flex gap-1 md:gap-2 items-baseline flex-wrap'>
+							<p className='opacity-60 text-xs md:text-sm'>
 								{tracks.length <= 1
 									? `${tracks.length} song`
 									: `${tracks.length} songs`}

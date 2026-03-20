@@ -65,14 +65,14 @@ export default function BrowseCard({
 				<Link
 					href={item.href ?? '#'}
 					className={cn(
-						'text-md text-white line-clamp-2',
+						'text-sm md:text-md text-white line-clamp-1 md:line-clamp-2',
 						item.type === 'track' && 'line-clamp-1'
 					)}>
 					{item.title}
 				</Link>
 				<div
 					className={cn(
-						'text-md line-clamp-2',
+						'text-sm md:text-md line-clamp-2',
 						item.type === 'track' && 'line-clamp-1'
 					)}>
 					{item.subtitles &&
@@ -80,12 +80,12 @@ export default function BrowseCard({
 							s.href ? (
 								<Link
 									key={s.href}
-									className="text-sm hover:underline inline after:content-[','] last:after:content-['']"
+									className="text-xs md:text-sm line-clamp-1 hover:underline inline after:content-[','] last:after:content-['']"
 									href={s.href ?? '#'}>
 									{s.text}
 								</Link>
 							) : (
-								<span className='opacity-60 text-sm' key={`${item.id}-subtitle-${index}`}>
+								<span className='opacity-60 text-xs md:text-sm line-clamp-1' key={`${item.id}-subtitle-${index}`}>
 									{s.text}
 								</span>
 							)

@@ -75,8 +75,8 @@ export function PlaylistEditor({
 	return (
 		<>
 			<div className='relative z-10'>
-				<div className='flex gap-6 px-8 pt-10'>
-					<div className='h-60 w-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm overflow-hidden flex items-center justify-center shrink-0'>
+			<div className='flex gap-4 md:gap-6 px-4 md:px-8 pt-6 md:pt-10'>
+				<div className='h-32 w-32 md:h-60 md:w-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm overflow-hidden flex items-center justify-center shrink-0'>
 						{playlist.image ? (
 							<img src={playlist.image} alt='' />
 						) : (
@@ -149,10 +149,10 @@ export function PlaylistEditor({
 						<div className='flex gap-2 items-baseline'>
 							<Link
 								href='/profile'
-								className='hover:underline w-[15ch] truncate'>
-								{user?.username ?? user?.email}
-							</Link>
-							<p className='opacity-60 text-sm'>
+							className='hover:underline w-[15ch] truncate text-xs md:text-sm font-bold'>
+							{user?.username ?? user?.email}
+						</Link>
+						<p className='opacity-60 text-xs md:text-sm'>
 								{tracks.length <= 1
 									? `${tracks.length} song`
 									: `${tracks.length} songs`}

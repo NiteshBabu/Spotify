@@ -53,28 +53,28 @@ export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
         />
         <div className='absolute bottom-0 left-0 right-0 h-32 bg-linear-to-b from-transparent to-background'></div>
 
-        <section className='relative z-10 h-full flex items-end px-8 py-10 space-y-12'>
-          <div className='flex gap-8 items-end'>
+        <section className='relative z-10 h-full flex items-end px-4 md:px-8 py-6 md:py-10 space-y-12'>
+          <div className='flex gap-4 md:gap-8 items-end'>
             <img
               src={albumImage}
-              className='w-60 h-60 rounded-md shadow-[0_8px_8px_rgba(0,0,0,.3)]'
+              className='w-32 h-32 md:w-60 md:h-60 rounded-md shadow-[0_8px_8px_rgba(0,0,0,.3)]'
               alt={album.name}
             />
 
             <div className='flex flex-col justify-end'>
-              <p className='uppercase text-sm font-secondary text-neutral-400'>
+              <p className='uppercase text-xs md:text-sm font-secondary text-neutral-400'>
                 {album.album_type}
               </p>
 
-              <h1 className='text-6xl font-bold mt-2 font-secondary'>
+              <h1 className='text-2xl md:text-6xl font-bold mt-1 md:mt-2 font-secondary'>
                 {album.name}
               </h1>
 
-              <div className='text-lg text-neutral-300 mt-1'>
+              <div className='text-xs md:text-lg text-neutral-300 mt-1'>
                 {(album?.artists || []).map((a: ISimpleArtist, index) => (
                   <Link
                     href={`/artists/${a.id}`}
-                    className="after:content-[','] last:after:content-[''] text-lg font-semibold font-secondary hover:underline"
+                    className="after:content-[','] last:after:content-[''] text-xs md:text-lg font-semibold font-secondary hover:underline"
                     key={index}>
                     {a.name}
                   </Link>
@@ -95,8 +95,8 @@ export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
       </div>
 
       <div ref={sentinelRef} className='h-px m-0' />
-      <section className={cn('px-8 pt-5 z-50 sticky top-0 transition-colors duration-100', isSticky && 'bg-spotify py-2')}>
-        <div className='flex gap-5 items-center'>
+      <section className={cn('px-4 md:px-8 pt-3 md:pt-5 z-50 sticky top-0 transition-colors duration-100', isSticky && 'bg-spotify py-2')}>
+        <div className='flex gap-3 md:gap-5 items-center'>
           <AlbumPlayButton tracks={tracks} />
           <AlbumShuffleButton tracks={tracks} />
           <AlbumSaveUnsave albumId={album.id} />

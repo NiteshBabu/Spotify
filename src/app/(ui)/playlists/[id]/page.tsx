@@ -74,7 +74,7 @@ async function PlaylistPage({ id }: { id: string }) {
 				<PlaylistTopSection playlistItem={{ ...playlist, color, tracks }} />
 			)}
 			{!(playlist.source === 'external') && (
-				<div className='grid gap-3 px-8'>
+				<div className='grid gap-3 px-4 md:px-8'>
 					<h2 className='text-xl'>Let's find something for your playlist</h2>
 					{playlist && playlist.playlist && (
 						<DynamicSearch playlist={playlist.playlist as LibraryRootItem} />
@@ -82,7 +82,7 @@ async function PlaylistPage({ id }: { id: string }) {
 				</div>
 			)}
 
-			<div className='px-8 relative z-10'>
+			<div className='px-4 md:px-8 relative z-10'>
 				{tracks && tracks.length > 0 ?
 					<TracklistTable tracks={tracks} /> : <p className='text-center font-bold'>Songs will appear here</p>
 				}
