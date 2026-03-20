@@ -2,7 +2,7 @@ import type { IAlbum } from '@/interfaces/albums'
 import type { IArtist } from '@/interfaces/artist'
 import type { ITrack } from '@/interfaces/track'
 import { LRUCache } from 'lru-cache'
-import Innertube, { UniversalCache } from 'youtubei.js'
+import Innertube, { Platform, UniversalCache, type Types } from 'youtubei.js'
 
 // Cache for YouTube API responses
 const globalCache = new LRUCache<string, any>({
@@ -16,6 +16,23 @@ let youtubeClient: Innertube | null = null
 async function getYouTubeClient(): Promise<Innertube> {
   if (youtubeClient) {
     return youtubeClient
+  }
+
+  // Set up custom JavaScript interpreter for URL deciphering
+  Platform.shim.eval = async (data: Types.BuildScriptResult, env: Record<string, Types.VMPrimative>) => {
+    const properties = []
+
+    if (env.n) {
+      properties.push(`n: exportedVars.nFunction("${env.n}")`)
+    }
+
+    if (env.sig) {
+      properties.push(`sig: exportedVars.sigFunction("${env.sig}")`)
+    }
+
+    const code = `${data.output}\nreturn { ${properties.join(', ')} }`
+
+    return new Function(code)()
   }
 
   youtubeClient = await Innertube.create({
@@ -55,7 +72,7 @@ function convertYouTubeTrackToSpotify(ytTrack: any): ITrack {
     }))
       .sort((a: any, b: any) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
     : [{
-      url: 'https://via.placeholder.com/300x300.png?text=Track',
+      url: 'https://placehold.co/300x300.png?text=Track',
       width: 300,
       height: 300,
     }]
@@ -161,7 +178,7 @@ function convertYouTubeArtistToSpotify(ytArtist: any): IArtist {
       .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
     : [
       {
-        url: 'https://via.placeholder.com/300x300.png?text=No+Image',
+        url: 'https://placehold.co/300x300.png?text=No+Image',
         height: 300,
         width: 300,
       },
@@ -210,7 +227,7 @@ function convertYouTubeAlbumToSpotify(ytAlbum: any): IAlbum {
     }))
       .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
     : [{
-      url: 'https://via.placeholder.com/300x300.png?text=Album',
+      url: 'https://placehold.co/300x300.png?text=Album',
       width: 300,
       height: 300,
     }]
@@ -274,7 +291,7 @@ export async function youtubeFetch<T = any>(
         id: idToCheck,
         name: 'Artist from Spotify (not available on YouTube Music)',
         images: [{
-          url: 'https://via.placeholder.com/300x300.png?text=Spotify+Only',
+          url: 'https://placehold.co/300x300.png?text=Spotify+Only',
           height: 300,
           width: 300,
         }],
@@ -296,7 +313,7 @@ export async function youtubeFetch<T = any>(
         external_urls: { spotify: '' },
         href: '',
         images: [{
-          url: 'https://via.placeholder.com/300x300.png?text=Spotify+Only',
+          url: 'https://placehold.co/300x300.png?text=Spotify+Only',
           height: 300,
           width: 300,
         }],
@@ -382,7 +399,6 @@ export async function youtubeFetch<T = any>(
             console.error(`❌ No basic_info for ${videoId}`)
             return null
           }
-          console.log(info)
 
           const title = info.basic_info.title || ''
           const thumbnails = info.basic_info.thumbnail || []
@@ -570,7 +586,7 @@ export async function youtubeFetch<T = any>(
               }))
                 .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
               : [{
-                url: 'https://via.placeholder.com/300x300.png?text=Playlist',
+                url: 'https://placehold.co/300x300.png?text=Playlist',
                 width: 300,
                 height: 300,
               }]
@@ -590,9 +606,8 @@ export async function youtubeFetch<T = any>(
       }
     } else if (endpoint.startsWith('browse/new-releases')) {
       // Get trending music from YouTube Music
-      const explore = await yt.music.search("Top 50 Global", { type: 'playlist'})
-      const sections = explore || []  
-      console.log('YouTube Music Explore Sections:', sections)
+      const explore = await yt.music.search("Top 50 Global", { type: 'playlist' })
+      const sections = explore || []
 
       const releases = sections
         .flatMap((section: any) => section.contents || [])
@@ -705,7 +720,7 @@ export async function youtubeFetch<T = any>(
         }))
           .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
         : [{
-          url: 'https://via.placeholder.com/300x300.png?text=Playlist',
+          url: 'https://placehold.co/300x300.png?text=Playlist',
           width: 300,
           height: 300,
         }]
@@ -844,7 +859,7 @@ export async function youtubeFetch<T = any>(
 
           if (imagesArray.length === 0) {
             imagesArray.push({
-              url: 'https://via.placeholder.com/300x300.png?text=No+Image',
+              url: 'https://placehold.co/300x300.png?text=No+Image',
               width: 300,
               height: 300,
             })
@@ -886,7 +901,7 @@ export async function youtubeFetch<T = any>(
             href: '',
             id: albumId,
             images: [{
-              url: 'https://via.placeholder.com/300x300.png?text=No+Image',
+              url: 'https://placehold.co/300x300.png?text=No+Image',
               width: 300,
               height: 300,
             }],
@@ -958,7 +973,7 @@ export async function youtubeFetch<T = any>(
           // Ensure at least one placeholder image
           if (imagesArray.length === 0) {
             imagesArray = [{
-              url: 'https://via.placeholder.com/300x300.png?text=Album',
+              url: 'https://placehold.co/300x300.png?text=Album',
               width: 300,
               height: 300,
             }]
@@ -984,7 +999,6 @@ export async function youtubeFetch<T = any>(
             }
           }
 
-          // Extract year from subtitle (e.g., "Album • 2024")
           const subtitleText = albumHeader?.subtitle?.text || ''
           const yearMatch = subtitleText.match(/\d{4}/)
           const releaseYear = yearMatch ? yearMatch[0] : new Date().getFullYear().toString()
@@ -1002,16 +1016,63 @@ export async function youtubeFetch<T = any>(
             release_date_precision: 'year',
             total_tracks: items.length,
             tracks: {
-              items: items.map((item: any) =>
-                convertYouTubeTrackToSpotify({
+              items: items.map((item: any) => {
+                let trackArtists: any[] = []
+                
+                // YouTube Music stores artists in the `authors` field
+                if (item.authors && Array.isArray(item.authors) && item.authors.length > 0) {
+                  trackArtists = item.authors.map((author: any) => ({
+                    name: author.name || '',
+                    id: author.id || author.channel_id || '',
+                    channel_id: author.id || author.channel_id || '',
+                  }))
+                }
+                else if (item.artists && Array.isArray(item.artists) && item.artists.length > 0) {
+                  trackArtists = item.artists.map((artist: any) => {
+                    let artistName = ''
+                    if (typeof artist.name === 'string') {
+                      artistName = artist.name
+                    } else if (artist.name?.text) {
+                      artistName = artist.name.text
+                    } else if (artist.name?.runs?.[0]?.text) {
+                      artistName = artist.name.runs[0].text
+                    }
+
+                    return {
+                      name: artistName,
+                      id: artist.channel_id || artist.id || '',
+                      channel_id: artist.channel_id || artist.id || '',
+                    }
+                  })
+                }
+                else if (item.flex_columns && Array.isArray(item.flex_columns) && item.flex_columns.length > 1) {
+                  const artistColumn = item.flex_columns[1]
+                  if (artistColumn?.title?.runs) {
+                    artistColumn.title.runs.forEach((run: any) => {
+                      if (run.navigation_endpoint?.browse_endpoint?.browse_id) {
+                        trackArtists.push({
+                          name: run.text || '',
+                          id: run.navigation_endpoint.browse_endpoint.browse_id,
+                          channel_id: run.navigation_endpoint.browse_endpoint.browse_id,
+                        })
+                      }
+                    })
+                  }
+                }
+
+                if (trackArtists.length === 0) {
+                  trackArtists = artists
+                }
+
+                return convertYouTubeTrackToSpotify({
                   id: item.id,
                   video_id: item.id,
                   title: item.title,
-                  artists: item.artists || [],
+                  artists: trackArtists,
                   duration: item.duration,
                   thumbnails: item.thumbnail,
                 })
-              ),
+              }),
             },
             type: 'album',
             uri: `youtube:album:${albumId}`,
@@ -1027,7 +1088,7 @@ export async function youtubeFetch<T = any>(
             href: '',
             id: albumId,
             images: [{
-              url: 'https://via.placeholder.com/300x300.png?text=Album+Not+Found',
+              url: 'https://placehold.co/300x300.png?text=Album+Not+Found',
               width: 300,
               height: 300,
             }],
@@ -1046,6 +1107,11 @@ export async function youtubeFetch<T = any>(
       const trackId = parts[parts.length - 1].split('?')[0]
       console.log(`Fetching track info for ID: ${trackId}`)
       const info = await yt.music.getInfo(trackId)
+      const format = info.streaming_data?.formats?.[0]
+      console.log(info.streaming_data?.dash_manifest_url)
+      const playableUrl = await format?.decipher(yt.session.player)
+
+      console.log(playableUrl)
 
       // Extract metadata
       const title = info.basic_info?.title || ''
@@ -1286,7 +1352,7 @@ export async function youtubeFetch<T = any>(
           const sources = thumbnails.length > 0
             ? thumbnails.map((t: any) => ({ url: t.url, width: t.width, height: t.height }))
               .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
-            : [{ url: 'https://via.placeholder.com/300x300.png?text=No+Artist+Image', width: 300, height: 300 }]
+            : [{ url: 'https://placehold.co/300x300.png?text=No+Artist+Image', width: 300, height: 300 }]
 
           return {
             id: item.id || item.browseId || item.endpoint?.browseEndpoint?.browseId || '',
@@ -1320,7 +1386,7 @@ export async function youtubeFetch<T = any>(
             const sources = thumbnails.length > 0
               ? thumbnails.map((t: any) => ({ url: t.url, width: t.width, height: t.height }))
                 .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
-              : [{ url: 'https://via.placeholder.com/300x300.png?text=No+Image', width: 300, height: 300 }]
+              : [{ url: 'https://placehold.co/300x300.png?text=No+Image', width: 300, height: 300 }]
 
             return {
               id: item.id || item.playlistId || item.endpoint?.browseEndpoint?.browseId || '',
@@ -1393,7 +1459,7 @@ export async function youtubeFetch<T = any>(
         id: artistId,
         images: [
           {
-            url: 'https://via.placeholder.com/300x300.png?text=No+Artist+Image',
+            url: 'https://placehold.co/300x300.png?text=No+Artist+Image',
             height: 300,
             width: 300,
           },

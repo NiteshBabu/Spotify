@@ -24,10 +24,9 @@ export default async function Page({ params }: { params: { id: string } }) {
 		)
 	}
 
-	const tracks = (album?.tracks?.items || []) as (ITrack &
-		LibraryTrackItem & { type: 'track' })[]
+	const tracks = (album?.tracks?.items || []) as (ITrack & LibraryTrackItem & { type: 'track' })[]
 	
-	const albumImage = album?.images?.[0]?.url || 'https://via.placeholder.com/300x300.png?text=Album'
+	const albumImage = album?.images?.[0]?.url || 'https://placehold.co/300x300.png?text=Album'
 
 	return (
 		<>
@@ -40,9 +39,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 						backgroundImage: `url(${albumImage})`,
 					}}></div>
 				<div className='z-10 relative'>
-					<TracklistTable
-						tracks={tracks.map(t => ({ ...t, album: { images: [{ url: albumImage }] } }))}
-					/>
+					<TracklistTable tracks={tracks} />
 				</div>
 			</section>
 

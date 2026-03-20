@@ -251,11 +251,14 @@ const YouTubePlayer = ({ id }: { id: string }) => {
 	}, [id])
 
 	return (
-		<div
-			ref={containerRef}
-			className='h-90 w-[99%] overflow-clip'
-			data-testid='youtube-embed'
-		/>
+		<>
+			{/* <YouTubeStreamingPlayer videoId={id} /> */}
+			<div
+				ref={containerRef}
+				className='h-90 w-[99%] overflow-clip'
+				data-testid='youtube-embed'
+			/>
+		</>
 	)
 }
 

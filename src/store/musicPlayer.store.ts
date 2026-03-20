@@ -32,6 +32,9 @@ interface MusicPlayerState {
 	repeatMode: RepeatMode
 	setMusic: (node: LibraryItemBase, queue?: LibraryItemBase[], index?: number) => Promise<void>
 	setQueue: (queue: (LibraryItemBase & { type: 'track' })[], index?: number) => void
+	reorderQueue: (fromIndex: number, toIndex: number) => void
+	addToQueue: (track: LibraryItemBase & { type: 'track' }) => void
+	removeFromQueue: (index: number) => void
 	next: () => void
 	previous: () => void
 	toggleShuffle: () => void
@@ -96,6 +99,78 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => {
 		
 		setQueue: (queue, index = 0) => {
 			set({ queue, currentIndex: index })
+		},
+		
+		reorderQueue: (fromIndex, toIndex) => {
+			const { queue, currentIndex, music } = get()
+			const newQueue = [...queue]
+			const [movedItem] = newQueue.splice(fromIndex, 1)
+			newQueue.splice(toIndex, 0, movedItem)
+			
+			// Update currentIndex to track the currently playing song
+			let newCurrentIndex = currentIndex
+			if (music) {
+				newCurrentIndex = newQueue.findIndex(t => t.id === music.id)
+			}
+			
+			set({ queue: newQueue, currentIndex: newCurrentIndex })
+		},
+		
+		addToQueue: (track) => {
+			const { queue, originalQueue, currentIndex, music } = get()
+			
+			// Check if track already exists in queue
+			const existingIndex = queue.findIndex(t => t.id === track.id)
+			
+			if (existingIndex !== -1) {
+				// Track exists, move it to the end
+				const newQueue = [...queue]
+				const [movedTrack] = newQueue.splice(existingIndex, 1)
+				newQueue.push(movedTrack)
+				
+				// Also update original queue
+				const existingOriginalIndex = originalQueue.findIndex(t => t.id === track.id)
+				const newOriginalQueue = [...originalQueue]
+				if (existingOriginalIndex !== -1) {
+					const [movedOriginalTrack] = newOriginalQueue.splice(existingOriginalIndex, 1)
+					newOriginalQueue.push(movedOriginalTrack)
+				}
+				
+				// Update currentIndex if needed
+				let newCurrentIndex = currentIndex
+				if (music && existingIndex < currentIndex) {
+					newCurrentIndex = currentIndex - 1
+				} else if (music) {
+					newCurrentIndex = newQueue.findIndex(t => t.id === music.id)
+				}
+				
+				set({ queue: newQueue, originalQueue: newOriginalQueue, currentIndex: newCurrentIndex })
+			} else {
+				// Track doesn't exist, add to end
+				const newQueue = [...queue, track]
+				const newOriginalQueue = [...originalQueue, track]
+				set({ queue: newQueue, originalQueue: newOriginalQueue })
+			}
+		},
+		
+		removeFromQueue: (index) => {
+			const { queue, originalQueue, currentIndex, music } = get()
+			const newQueue = [...queue]
+			const removedTrack = newQueue[index]
+			newQueue.splice(index, 1)
+			
+			// Remove from original queue as well
+			const newOriginalQueue = originalQueue.filter(t => t.id !== removedTrack.id)
+			
+			// Update currentIndex if needed
+			let newCurrentIndex = currentIndex
+			if (music) {
+				newCurrentIndex = newQueue.findIndex(t => t.id === music.id)
+			} else if (currentIndex >= index) {
+				newCurrentIndex = Math.max(0, currentIndex - 1)
+			}
+			
+			set({ queue: newQueue, originalQueue: newOriginalQueue, currentIndex: newCurrentIndex })
 		},
 		
 		next: async () => {

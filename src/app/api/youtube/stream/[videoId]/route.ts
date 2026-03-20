@@ -1,79 +1,66 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { Innertube } from 'youtubei.js/web'
+import { Innertube, Platform, type Types } from 'youtubei.js/web'
 
-/**
- * YouTube DASH Manifest API Endpoint
- * 
- * Returns a DASH manifest for the given YouTube video ID
- * Uses youtubei.js/web to generate DASH manifest with proxied URLs
- */
 export async function GET(
-	request: NextRequest,
-	{ params }: { params: Promise<{ videoId: string }> }
+  request: NextRequest,
+  { params }: { params: Promise<{ videoId: string }> }
 ) {
-	try {
-		const { videoId } = await params
+  try {
+    const { videoId } = await params
 
-		if (!videoId) {
-			return NextResponse.json(
-				{ error: 'Video ID is required' },
-				{ status: 400 }
-			)
-		}
+    if (!videoId) {
+      return NextResponse.json(
+        { error: 'Video ID is required' },
+        { status: 400 }
+      )
+    }
 
-		// Initialize YouTube client with TV client for better streaming
-		const innertube = await Innertube.create({
-			generate_session_locally: true
-		})
+    Platform.shim.eval = async (data: Types.BuildScriptResult, env: Record<string, Types.VMPrimative>) => {
+      const properties = []
 
-		// Try multiple clients for better compatibility
-		let videoInfo
-		try {
-			// Try ANDROID client first (usually has best access to streaming data)
-			videoInfo = await innertube.getInfo(videoId, { client: 'ANDROID' })
-		} catch {
-			try {
-				// Fallback to TV client
-				videoInfo = await innertube.getInfo(videoId, { client: 'TV' })
-			} catch {
-				// Last resort: default client
-				videoInfo = await innertube.getInfo(videoId)
-			}
-		}
+      if (env.n) {
+        properties.push(`n: exportedVars.nFunction("${env.n}")`)
+      }
 
-		// Check if streaming data is available
-		if (!videoInfo.streaming_data) {
-			throw new Error('Streaming data not available')
-		}
+      if (env.sig) {
+        properties.push(`sig: exportedVars.sigFunction("${env.sig}")`)
+      }
 
-		// Generate DASH manifest with URL transformation
-		// Transform URLs to be proxied through our server to avoid CORS issues
-		const manifest = await videoInfo.toDash({
-			url_transformer: (url: URL) => {
-				// For production, you should proxy these URLs through your server
-				// For now, return the original URL
-				// Example: return new URL(`/api/youtube/proxy?url=${encodeURIComponent(url.toString())}`, request.url)
-				return url
-			}
-		})
+      const code = `${data.output}\nreturn { ${properties.join(', ')} }`
 
-		return NextResponse.json({
-			manifest,
-			videoInfo: {
-				title: videoInfo.basic_info.title,
-				duration: videoInfo.basic_info.duration,
-				author: videoInfo.basic_info.author,
-			}
-		})
-	} catch (error) {
-		console.error('YouTube streaming error:', error)
-		
-		return NextResponse.json(
-			{ 
-				error: 'Failed to get DASH manifest',
-				details: error instanceof Error ? error.message : 'Unknown error'
-			},
-			{ status: 500 }
-		)
-	}
+      return new Function(code)()
+    }
+
+    const innertube = await Innertube.create({
+      generate_session_locally: true,
+    })
+
+
+    let videoInfo = await innertube.getInfo(videoId)
+
+    if (!videoInfo.streaming_data) {
+      throw new Error('Streaming data not available')
+    }
+
+    let streamingUrl = await videoInfo.streaming_data.formats?.[0].decipher(innertube.session.player)
+
+    return NextResponse.json({
+      streamingUrl,
+      info: {
+        title: videoInfo.basic_info.title,
+        duration: videoInfo.basic_info.duration,
+        author: videoInfo.basic_info.author,
+      }
+    })
+  } catch (error) {
+    console.error('YouTube streaming error:', error)
+
+    return NextResponse.json(
+      {
+        error: 'Failed to get streaming url',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
+      { status: 500 }
+    )
+  }
 }

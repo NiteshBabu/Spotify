@@ -11,11 +11,14 @@ import {
   ShuffleIcon,
   SkipBackIcon,
   SkipForwardIcon,
+  Volume1Icon,
   Volume2Icon,
+  VolumeIcon,
   VolumeXIcon,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import QueueButton from './QueueButton'
 
 export default function PlayerControls() {
   const {
@@ -224,6 +227,7 @@ export default function PlayerControls() {
                 <span className='absolute -bottom-1 left-1/2 translate-y-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-spotify'></span>
               )}
             </button>
+
           </div>
 
           <div className='flex items-center gap-2 w-full'>
@@ -245,24 +249,32 @@ export default function PlayerControls() {
           </div>
         </div>
 
-        <div className='flex items-center gap-3 w-[30%] justify-end'>
-          <button
-            onClick={toggleMute}
-            className='text-white/60 hover:text-white transition-colors cursor-pointer'>
-            {isMuted || volume === 0 ? (
-              <VolumeXIcon size={18} />
-            ) : (
-              <Volume2Icon size={18} />
-            )}
-          </button>
-          <Slider
-            value={[isMuted ? 0 : volume]}
-            max={100}
-            step={1}
-            onValueChange={handleVolumeChange}
-            formatValue={(val) => `${Math.round(val)}%`}
-            className='w-24 cursor-pointer'
-          />
+        <div className='flex items-center gap-4 w-[30%] justify-end'>
+          <QueueButton />
+
+          <div className='flex gap-2 items-center'>
+            <button
+              onClick={toggleMute}
+              className='text-white/60 hover:text-white transition-colors cursor-pointer'>
+              {isMuted || volume === 0 ? (
+                <VolumeXIcon size={18} />
+              ) : volume < 33 ? (
+                <VolumeIcon size={18} />
+              ) : volume < 66 ? (
+                <Volume1Icon size={18} />
+              ) : (
+                <Volume2Icon size={18} />
+              )}
+            </button>
+            <Slider
+              value={[isMuted ? 0 : volume]}
+              max={100}
+              step={1}
+              onValueChange={handleVolumeChange}
+              formatValue={(val) => `${Math.round(val)}%`}
+              className='w-24 cursor-pointer'
+            />
+          </div>
         </div>
       </div>
     </div>

@@ -21,7 +21,7 @@ export function AlbumTopSection({ album, tracks }: AlbumTopSectionProps) {
   const sentinelRef = useRef<HTMLDivElement>(null)
   const [isSticky, setIsSticky] = useState(false)
   
-  const albumImage = album?.images?.[0]?.url || 'https://via.placeholder.com/300x300.png?text=Album'
+  const albumImage = album?.images?.[0]?.url || 'https://placehold.co/300x300.png?text=Album'
 
   useEffect(() => {
     const observer = new IntersectionObserver(

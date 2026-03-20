@@ -17,10 +17,9 @@ export interface RecentlyPlayed {
 
 function RecentlyPlayed() {
 	const { data: tracks, isPending } = tracksQuery.useRecentlyPlayed()
-	const { isLoaded, isSignedIn } = useUser()
+	const { isSignedIn } = useUser()
 
-	if (!isSignedIn){ 
-		console.log(isLoaded, isSignedIn)
+	if (!isSignedIn) {
 		return null
 	}
 

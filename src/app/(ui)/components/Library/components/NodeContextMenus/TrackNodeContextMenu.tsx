@@ -27,17 +27,20 @@ import { ITrack } from '@/interfaces/track'
 import { LibraryItemBase } from '@/lib/parseSpotifyItems'
 import { spotifyClientFetch } from '@/lib/spotify.client'
 import { cn } from '@/lib/utils'
+import { useMusicPlayer } from '@/store/musicPlayer.store'
 
 import {
 	CircleDotIcon,
 	ExternalLinkIcon,
 	FileMusicIcon,
+	ListPlusIcon,
 	MinusIcon,
 	PlusIcon,
 	RadioIcon,
 	ShareIcon,
 	ThumbsDownIcon,
 	ThumbsUpIcon,
+	Trash2Icon,
 } from 'lucide-react'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import { ReactNode } from 'react'
@@ -55,15 +58,18 @@ export default function TrackNodeContextMenu({
 	children,
 	item,
 	dropdown,
+	queueIndex,
 }: {
 	children: ReactNode
 	item: ITrack & (LibraryItemBase & { type: 'track' })
 	dropdown?: boolean
+	queueIndex?: number
 }) {
 	const pathname = usePathname()
 	const params = useParams()
 	const router = useRouter()
 	const createPlaylist = playlistsMutation.useCreatePlaylist()
+	const { addToQueue, removeFromQueue, queue } = useMusicPlayer()
 
 	const toggleLike = tracksMutation.useLikeUnlikeToggle(item.id)
 
@@ -74,13 +80,14 @@ export default function TrackNodeContextMenu({
 	if (!item) return children
 
 	const menuItems: ITrackNodeContextMenuItem[] = [
+
 		{
 			label: Boolean(item.likedAt) ? 'Unlike' : 'Like',
 			icon: Boolean(item.likedAt) ? <ThumbsDownIcon /> : <ThumbsUpIcon />,
 			onClick: () =>
 				toggleLike.mutate({
 					action: Boolean(item.likedAt) ? 'unlike' : 'like',
-					cb: () => {},
+					cb: () => { },
 				}),
 		},
 		pathname.includes('playlists') && {
@@ -133,6 +140,27 @@ export default function TrackNodeContextMenu({
 				const [source, type, id] = (await spotifyClientFetch(`/seed-to-playlist?uri=${item.type}:${item.id}`, true) as { mediaItems: { uri: string }[] }).mediaItems?.[0].uri.split(":")
 				router.push(`/${type}/${id}`)
 			}
+		}, {
+			type: 'separator',
+		},
+		, queueIndex !== undefined && {
+			label: 'Remove from queue',
+			icon: <Trash2Icon />,
+			onClick: () => {
+				removeFromQueue(queueIndex)
+				toast.success('Removed from queue')
+			},
+		},
+		{
+			label: 'Add to queue',
+			icon: <ListPlusIcon />,
+			onClick: () => {
+				addToQueue(item as any)
+				toast.success('Added to queue')
+			},
+		},
+		{
+			type: 'separator',
 		},
 		{
 			label: 'Share',
@@ -180,7 +208,7 @@ export default function TrackNodeContextMenu({
 									{item?.icon}
 									{item?.label}
 								</DropdownMenuSubTrigger>
-							<DropdownMenuSubContent className={cn('min-w-52 w-fit bg-subtle whitespace-nowrap')}>
+								<DropdownMenuSubContent className={cn('min-w-52 w-fit bg-subtle whitespace-nowrap')}>
 									{item?.submenu?.map((c, index) => (
 										<DropdownMenuItem
 											key={index}

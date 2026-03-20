@@ -81,7 +81,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 						{libraryMode === 'normal' && <PanelResizeHandle />}
 
 						<Panel ref={contentRef} defaultSize={75} minSize={0}>
-							<div className='overflow-y-auto pb-24 bg-background mx-2 h-screen rounded-sm relative'>
+							<div className='overflow-y-auto pb-54 bg-background mx-2 h-screen rounded-sm relative'>
 								{children}
 							</div>
 						</Panel>
