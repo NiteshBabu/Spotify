@@ -64,7 +64,7 @@ const UserSection = () => {
 
 	if (!mounted || !isLoaded) {
 		return (
-			<div className='h-12 w-12 rounded-full bg-elevated animate-pulse' />
+			<div className='h-10 w-10 md:h-12 md:w-12 rounded-full bg-elevated animate-pulse' />
 		)
 	}
 

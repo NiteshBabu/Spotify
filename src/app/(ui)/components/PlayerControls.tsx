@@ -139,10 +139,9 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
   }
 
   return (
-    <div className='bg-linear-to-b from-black/95 to-black border-t border-white/10 backdrop-blur-lg z-50 mb-54 md:mb-0'>
+    <div className=' from-black/35 border-t border-white/10 backdrop-blur-lg z-50 mb-16 md:mb-0'>
       <div className='flex items-center justify-between gap-2 md:gap-4 px-2 md:px-4 py-1 md:py-0'>
-        {/* Track info - left section */}
-        <div className='flex items-center gap-2 md:gap-4 w-[25%] md:w-[30%] min-w-0'>
+        <div className='flex items-center gap-2 md:gap-4 w-full md:w-[30%] min-w-0'>
           {music.image && (
             <img
               src={music.image}
@@ -169,7 +168,6 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
                 ))}
               </div>
             </div>
-            {/* Mobile expand button */}
             <button
               onClick={onOpenMobilePlayer}
               className='md:hidden text-white/60 hover:text-white transition-colors'
@@ -184,7 +182,6 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
           </div>
         </div>
 
-        {/* Playback controls - center section */}
         <div className='flex flex-col items-center w-[50%] md:w-[40%] max-w-3xl'>
           <div className='flex items-center gap-2 md:gap-5 mb-1 md:mb-2'>
             <button
@@ -261,7 +258,6 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
           </div>
         </div>
 
-        {/* Queue and volume - right section */}
         <div className='hidden md:flex items-center gap-4 w-[30%] justify-end'>
           <QueueButton />
 
@@ -290,8 +286,7 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
           </div>
         </div>
 
-        {/* Mobile queue button */}
-        <div className='md:hidden w-[25%] flex justify-end'>
+        <div className='md:hidden flex justify-end'>
           <QueueButton />
         </div>
       </div>

@@ -13,7 +13,7 @@ interface TrackTopSectionProps {
 export function TrackTopSection({ track }: TrackTopSectionProps) {
 	return (
 		<>
-			<div className='relative w-full overflow-hidden h-[20rem]'>
+			<div className='relative w-full overflow-hidden md:h-[20rem]'>
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-50'
 					style={{
@@ -23,23 +23,22 @@ export function TrackTopSection({ track }: TrackTopSectionProps) {
 
 				<div className='absolute bottom-0 left-0 right-0 h-32 bg-linear-to-b from-transparent to-background'></div>
 
-				<section className='relative z-10 h-full flex items-end px-8 py-10 space-y-12'>
-					<div className='flex gap-8 items-end'>
+				<section className='relative z-10 h-full flex items-end px-4 md:px-8 py-5 md:py-10 space-y-5 md:space-y-12'>
+					<div className='grid md:flex gap-4 md:gap-8 items-end flex-1'>
 						<img
 							src={track.album.images[0].url}
 							alt={track.name}
-							className='rounded-sm shadow-lg object-cover w-60 h-60'
-						/>
+							className='rounded-sm shadow-lg justify-self-center object-cover w-60 h-60'						referrerPolicy='no-referrer'						/>
 						<div className='flex flex-col justify-end'>
 							<p className='uppercase text-sm font-semibold text-neutral-400 font-secondary'>
 								Song
 							</p>
 
-							<h1 className='text-6xl font-secondary mt-2 font-secondary'>
+							<h1 className='text-4xl md:text-6xl font-secondary md:mt-2 font-secondary'>
 								{track.name}
 							</h1>
 
-							<p className='text-lg mt-1 text-neutral-300'>
+							<p className='text-lg md:mt-1 text-neutral-300'>
 								{track.artists.map((a: IArtist) => (
 									<Link
 										href={`/artists/${a.id}`}

@@ -41,26 +41,25 @@ function Songs({
 							>
 								<div className='relative w-10 h-10 shrink-0'>
 									<img
-										src={track.album.images?.[0].url}
+										src={track.album.images?.[0].url || "https://placehold.co/10"}
 										alt={track.name}
-										className='rounded-sm object-cover'
-									/>
+										className='rounded-sm object-cover'									referrerPolicy='no-referrer'									/>
 									<button
 										onClick={() => setMusic(track)}
 										className='absolute inset-0 z-10 grid place-content-center bg-black/50 opacity-0 group-hover:opacity-100 cursor-pointer hover:scale-110'>
 										<PlayIcon className='fill-white stroke-none' />
 									</button>
 								</div>
-								<div>
+								<div className='max-w-[18ch] md:max-w-[45ch]'>
 									<Link
 										href={`tracks/${track.id}`}
 										onClick={() => pushSearchHistory(parseSpotifyItem(track))}
-										className='hover:underline text-white'>
+										className='hover:underline text-white line-clamp-1'>
 										<p className=''>{track.name}</p>
 									</Link>
 								{track.artists.map((item) => (
 									<Link
-										className='opacity-80 text-sm comma hover:underline hover:opacity-100'
+										className='opacity-80 text-sm comma hover:underline hover:opacity-100 line-clamp-1'
 										href={`/artists/${item.id}`}
 										key={item.id}>
 											{item.name}
@@ -80,7 +79,7 @@ function Songs({
 									<TrackNodeContextMenu
 										item={{ ...track, likedAt: likedSongsMap.get(track.id) }}
 										dropdown>
-										<EllipsisIcon className='cursor-pointer opacity-0 group-hover:opacity-60 hover:opacity-100' />
+										<EllipsisIcon className='cursor-pointer md:opacity-0 group-hover:opacity-60 hover:opacity-100' />
 									</TrackNodeContextMenu>
 								</div>
 							</div>

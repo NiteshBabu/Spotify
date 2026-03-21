@@ -20,7 +20,7 @@ export function TrackAlbumSection({
 		albumsQuery.useAlbum(albumId)
 
 	return (
-		<section className='p-5 relative'>
+		<section className='p-4 md:p-8 relative'>
 			<div
 				className='absolute inset-0 bg-cover bg-center brightness-[.3] blur-3xl z-0 h-[10rem]'
 				style={{

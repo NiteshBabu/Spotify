@@ -144,7 +144,9 @@ const TrackRow = ({
 					<img
 						src={t.album?.images?.[0]?.url || 'https://placehold.co/60x40.png?text=Song'}
 						alt={t.name}
+						loading='lazy'
 						className=' w-10 h-10 md:w-15 md:h-10 rounded-md object-cover'
+						referrerPolicy='no-referrer'
 					/>
 				)}
 

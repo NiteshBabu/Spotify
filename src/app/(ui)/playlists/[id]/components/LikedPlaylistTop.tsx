@@ -49,18 +49,18 @@ export const LikedPlaylistTop = ({
 	return (
 		<>
 			<div className='relative z-10'>
-			<div className='flex gap-4 md:gap-6 px-4 md:px-5 pt-6 md:pt-10'>
-				<div className='h-32 w-32 md:h-60 md:w-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm overflow-hidden flex items-center justify-center'>
+				<div className='grid md:flex gap-4 md:gap-6 px-4 md:px-5 pt-6 md:pt-10'>
+					<div className='h-60 w-60 justify-self-center shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm overflow-hidden flex items-center justify-center'>
 						<img src='/liked-songs.png' alt='heart icon or liked songs' />
 					</div>
 
-				<div className='flex flex-col gap-1 md:gap-2 justify-end'>
-					<span className='text-xs'>Playlist</span>
-					<h1 className='text-3xl md:text-8xl font-extrabold font-secondary'>
-						Liked Songs
-					</h1>
+					<div className='flex flex-col gap-1 md:gap-2 justify-end'>
+						<span className='text-xs'>Playlist</span>
+						<h1 className='text-3xl md:text-8xl font-extrabold font-secondary'>
+							Liked Songs
+						</h1>
 
-					<div className='flex gap-1 md:gap-2 items-baseline flex-wrap'>
+						<div className='flex gap-1 md:gap-2 items-baseline flex-wrap'>
 							<Link
 								href='/profile'
 								className='hover:underline w-[15ch] truncate text-white font-bold'>

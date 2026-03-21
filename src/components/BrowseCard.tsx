@@ -47,6 +47,7 @@ export default function BrowseCard({
 							'object-cover h-full w-full',
 							item.type === 'artist' && 'rounded-full'
 						)}
+						referrerPolicy='no-referrer'
 					/>
 				) : (
 					<div className='bg-accent h-full grid place-content-center rounded-sm '>
@@ -126,10 +127,10 @@ export default function BrowseCard({
 
 const Skeleton = () => {
 	return (
-		<div className='animate-pulse w-[200px] rounded-sm  p-3'>
-			<div className='aspect-square bg-spotify/10 mb-2 rounded-sm '></div>
-			<div className='h-4 bg-spotify/10 mb-1 rounded-sm  w-3/4'></div>
-			<div className='h-4 bg-spotify/10 mb-1 rounded-sm  w-2/4'></div>
+		<div className='animate-pulse w-[130px] md:w-[200px] rounded-sm p-2 md:p-3'>
+			<div className='aspect-square bg-spotify/10 mb-2 rounded-sm'></div>
+			<div className='h-2 md:h-4 bg-spotify/10 mb-1 rounded-sm  w-3/4'></div>
+			<div className='h-2 md:h-4 bg-spotify/10 mb-1 rounded-sm  w-2/4'></div>
 		</div>
 	)
 }

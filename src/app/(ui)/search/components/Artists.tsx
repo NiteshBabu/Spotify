@@ -13,7 +13,7 @@ function Artists({
 	return (
 		artists && (
 			<section>
-				<h2 className='text-2xl font-bold mb-4'>Artists</h2>
+				<h2 className='text-2xl font-bold mb-2 md:mb-4'>Artists</h2>
 				<HorizontalScroller>
 					{artists.items.slice(0, 8).map((artist) => (
 						<BrowseCard key={artist.id} item={parseSpotifyItem(artist)} updateSearchHistory />

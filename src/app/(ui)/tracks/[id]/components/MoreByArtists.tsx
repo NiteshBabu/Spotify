@@ -27,12 +27,12 @@ export function MoreByArtists({ artists }: MoreByArtistsProps) {
 			{moreByArtists.map(
 				(query: any, indx: number) =>
 					query.data?.items && (
-						<section className='p-8' key={indx}>
-							<h2 className='text-2xl font-bold mb-4'>
+						<section className='p-4 md:p-8' key={indx}>
+							<h2 className='text-lg md:text-2xl font-bold mb-4'>
 								More by
 								<Link
 									href={`/artists/${artists?.[indx].id}`}
-									className='text-3xl ml-2 font-secondary hover:underline text-white'>
+									className='text-xl md:text-3xl ml-2 font-secondary hover:underline text-white'>
 									{artists?.[indx].name}
 								</Link>
 							</h2>

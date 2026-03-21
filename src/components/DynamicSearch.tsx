@@ -83,6 +83,7 @@ export function DynamicSearch({ playlist }: { playlist: LibraryRootItem }) {
 														<img
 															src={track.album.images[0]?.url}
 															className='w-13 h-13 rounded-md'
+															referrerPolicy='no-referrer'
 														/>
 														<div>
 															<p className='font-semibold'>{track.name}</p>
@@ -134,6 +135,7 @@ export function DynamicSearch({ playlist }: { playlist: LibraryRootItem }) {
 													<img
 														src={album.images?.[0]?.url}
 														className='w-13 h-13 rounded-md'
+														referrerPolicy='no-referrer'
 													/>
 													<p className='text-sm truncate'>{album.name}</p>
 												</Link>

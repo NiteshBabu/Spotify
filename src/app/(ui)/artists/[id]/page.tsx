@@ -51,22 +51,22 @@ export default async function Page({ params }: { params: { id: string } }) {
 				<div
 					className='absolute inset-0 bg-cover bg-center brightness-60'
 					style={{
-					backgroundImage: `url(${artist?.images?.[0]?.url || ''})`,
+						backgroundImage: `url(${artist?.images?.[0]?.url || ''})`,
 					}}></div>
 				<div className='absolute bottom-0 left-0 right-0 h-50 bg-linear-to-b from-transparent to-background'></div>
 
-				<section className='relative z-10 h-full flex px-5 py-10 gap-5 items-end'>
+				<section className='relative z-10 h-full grid md:flex px-5 py-10 gap-5 items-end'>
 					<img
 						src={artist?.images?.[0]?.url}
 						alt={artist?.name}
-						className='w-60 h-60 object-cover rounded-full shadow-2xl shrink-0'
+						className='w-60 h-60 object-cover rounded-full shadow-2xl shrink-0 justify-self-center'
 					/>
 
 					<div className='flex flex-col gap-4'>
-						<h1 className='text-7xl @7xl:text-8xl font-bold tracking-tight font-secondary'>
+						<h1 className='text-4xl md:text-7xl @7xl:text-8xl font-bold tracking-tight font-secondary'>
 							{artist?.name}
 						</h1>
-						<p className='text-neutral-300 mt-4'>
+						<p className='text-neutral-300 md:mt-4'>
 							<span className='font-bold'>
 								{artist?.followers.total.toLocaleString()}
 							</span>{' '}
@@ -84,7 +84,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 					</div>
 				</section>
 			</div>
-			<section className='relative p-8'>
+			<section className='relative p-4 md:p-8'>
 				<div
 					className='absolute inset-0 bg-cover bg-top brightness-[.4] blur-[159px] z-0 h-[10rem]'
 					style={{

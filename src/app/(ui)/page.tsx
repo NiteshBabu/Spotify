@@ -1,5 +1,4 @@
 import Categories from './components/Categories'
-import Featured from './components/Featured'
 import Genre from './components/Genre'
 import NewReleases from './components/NewReleases'
 import RecentlyPlayed from './components/RecentlyPlayed'
@@ -13,7 +12,7 @@ const GENRES = [
 export default async function Home() {
 	return (
 		<div className='space-y-5 md:space-y-10 p-5 pt-8'>
-			<Featured />
+			{/* <Featured /> */}
 			{/* <ListenMore /> */}
 			<TopPlaylists />
 			<RecentlyPlayed />

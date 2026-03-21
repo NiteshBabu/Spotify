@@ -142,7 +142,7 @@ export default function Library({
 							/>
 
 							<button
-								className='p-2 hover:bg-subtle rounded-full cursor-pointer absolute top-0 right-2'
+								className='hidden md:block p-2 hover:bg-subtle rounded-full cursor-pointer absolute top-0 right-2'
 								title={
 									libraryMode === 'normal'
 										? 'Expand Your Library'

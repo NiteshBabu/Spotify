@@ -32,7 +32,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 		<>
 			<AlbumTopSection album={album} tracks={tracks} />
 
-			<section className='p-8 relative'>
+			<section className='p-4 md:p-8 relative'>
 				<div
 					className='absolute inset-0 bg-cover bg-top brightness-[.4] blur-[159px] z-0 h-[10rem]'
 					style={{

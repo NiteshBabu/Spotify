@@ -4,6 +4,16 @@ import type { ITrack } from '@/interfaces/track'
 import { LRUCache } from 'lru-cache'
 import Innertube, { Platform, UniversalCache, type Types } from 'youtubei.js'
 
+// Suppress YouTubeJS Text parsing warnings
+const originalWarn = console.warn
+console.warn = (...args: any[]) => {
+  const message = args[0]?.toString() || ''
+  if (message.includes('[YOUTUBEJS][Text]') || message.includes('Unable to find matching run')) {
+    return // Suppress this specific warning
+  }
+  originalWarn.apply(console, args)
+}
+
 // Cache for YouTube API responses
 const globalCache = new LRUCache<string, any>({
   max: 1000,
@@ -61,7 +71,23 @@ function convertYouTubeTrackToSpotify(ytTrack: any): ITrack {
 
   const bestThumbnail = thumbnails[thumbnails.length - 1] || {}
 
-  // Use a special albumalbum ID prefix for tracks without a real album
+  let durationMs = 0
+  if (ytTrack.duration) {
+    if (typeof ytTrack.duration === 'number') {
+      durationMs = ytTrack.duration * 1000
+    } else if (ytTrack.duration.seconds) {
+      durationMs = ytTrack.duration.seconds * 1000
+    } else if (ytTrack.duration.text) {
+      const parts = ytTrack.duration.text.split(':').map(Number)
+      if (parts.length === 2) {
+        durationMs = (parts[0] * 60 + parts[1]) * 1000
+      } else if (parts.length === 3) {
+        durationMs = (parts[0] * 3600 + parts[1] * 60 + parts[2]) * 1000
+      }
+    }
+  }
+
+  // Use a special album ID prefix for tracks without a real album
   const albumId = ytTrack.album?.id || `track-album-${ytTrack.id || ytTrack.video_id || ''}`
 
   const images = thumbnails.length > 0
@@ -111,7 +137,7 @@ function convertYouTubeTrackToSpotify(ytTrack: any): ITrack {
     })) || [],
     available_markets: ['US'],
     disc_number: 1,
-    duration_ms: (ytTrack.duration?.seconds || 0) * 1000,
+    duration_ms: durationMs,
     explicit: false,
     external_ids: { isrc: '' },
     external_urls: { spotify: '' },
@@ -461,8 +487,19 @@ export async function youtubeFetch<T = any>(
 
           // MusicCardShelf is usually the "Top result" section
           if (section.type === 'MusicCardShelf' && !topResult) {
-            // First item in card shelf is the top result
-            topResult = section.contents[0]
+            if (section.contents && section.contents.length > 0) {
+              topResult = section.contents[0]
+            } else {
+              topResult = {
+                id: section.endpoint?.payload?.videoId || section.endpoint?.payload?.browseId,
+                title: section.title?.text || section.title,
+                thumbnail: section.thumbnail,
+                thumbnails: section.thumbnail?.contents || section.thumbnail?.thumbnails || section.thumbnails,
+                item_type: section.endpoint?.payload?.videoId ? 'song' : 
+                          section.endpoint?.payload?.browseId?.startsWith('UC') ? 'artist' : 'album',
+                duration: section.subtitle ? true : false, // Assume it has duration if subtitle exists
+              }
+            }
           }
 
           // MusicShelf contains all other results
@@ -605,13 +642,19 @@ export async function youtubeFetch<T = any>(
         },
       }
     } else if (endpoint.startsWith('browse/new-releases')) {
-      // Get trending music from YouTube Music
-      const explore = await yt.music.search("Top 50 Global", { type: 'playlist' })
-      const sections = explore || []
+      // Get new music releases from YouTube Music explore page
+      const explore = await yt.music.getExplore()
+      const sections = explore?.sections || []
 
       const releases = sections
         .flatMap((section: any) => section.contents || [])
-        .filter((item: any) => item.type === 'MusicTwoRowItem' || item.type === 'MusicResponsiveListItem')
+        .filter((item: any) => {
+          // Filter for albums only, exclude playlists (IDs starting with VL or VLPL)
+          const id = item.id || ''
+          return (item.type === 'MusicTwoRowItem' || item.type === 'MusicResponsiveListItem') 
+            && !id.startsWith('VL') 
+            && !id.startsWith('VLPL')
+        })
         .slice(0, 20)
 
       result = {
@@ -745,7 +788,6 @@ export async function youtubeFetch<T = any>(
               trackTitle = item.title.runs[0].text
             }
 
-            // Extract artist names properly - handle complex YouTube.js structure
             let artists: any[] = []
 
             // YouTube Music playlists store artists in the `authors` field
@@ -814,11 +856,9 @@ export async function youtubeFetch<T = any>(
       const parts = endpoint.split('/')
       const albumId = parts[parts.length - 1].split('?')[0]
 
-      // Handle special case: track-album- prefix (fake album for standalone tracks)
       if (albumId.startsWith('track-album-')) {
         const trackId = albumId.replace('track-album-', '')
 
-        // Fetch the track info and create a single-track album
         try {
           const info = await yt.music.getInfo(trackId)
           const title = info.basic_info?.title || ''
@@ -915,15 +955,12 @@ export async function youtubeFetch<T = any>(
           }
         }
       } else {
-        // Regular album fetch
         try {
           const album = await yt.music.getAlbum(albumId)
 
-          // Safely access album properties
           const albumHeader: any = album.header
           const items: any[] = Array.from(album.contents || [])
 
-          // Extract thumbnails from header.thumbnail (singular, not plural!)
           const headerThumbnail = albumHeader?.thumbnail
           let imagesArray: any[] = []
 
@@ -950,7 +987,6 @@ export async function youtubeFetch<T = any>(
               .sort((a, b) => (b.width * b.height) - (a.width * a.height)) // Sort largest first
           }
 
-          // Fallback to track thumbnails if album has none
           if (imagesArray.length === 0 && items[0]?.thumbnail) {
             const trackThumbnail = items[0].thumbnail
             if (Array.isArray(trackThumbnail)) {
@@ -979,7 +1015,6 @@ export async function youtubeFetch<T = any>(
             }]
           }
 
-          // Extract artist info from strapline_text_one
           const artists: any[] = []
           if (albumHeader?.strapline_text_one) {
             const strapline = albumHeader.strapline_text_one
@@ -1443,7 +1478,6 @@ export async function youtubeFetch<T = any>(
   } catch (error) {
     console.error('YouTube fetch error:', error)
 
-    // Return appropriate fallback data based on endpoint
     if (endpoint.match(/^\/?artists\/.+\/albums/)) {
       return { items: [] } as T
     } else if (endpoint.match(/^\/?artists\/.+\/top-tracks/)) {

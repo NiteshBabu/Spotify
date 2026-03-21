@@ -52,6 +52,7 @@ export default function Player() {
 						src={music.image}
 						alt=''
 						className='absolute -z-10 w-full h-full duration-300 object-cover'
+						referrerPolicy='no-referrer'
 					/>
 				}
 				<div className='absolute inset-0 bg-linear-to-b from-black/60 to-transparent transition-opacity duration-300 group-hover:opacity-60 z-0' />

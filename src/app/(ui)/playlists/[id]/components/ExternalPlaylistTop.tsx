@@ -49,8 +49,8 @@ export const ExternalPlaylistTop = ({
 	return (
 		<>
 			<div className='relative z-10'>
-			<div className='flex gap-4 md:gap-6 px-4 md:px-8 pt-6 md:pt-10'>
-				<div className='w-32 h-32 md:w-60 md:h-60 shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm flex items-center justify-center group aspect-square overflow-hidden'>
+			<div className='grid md:flex gap-4 md:gap-6 px-4 md:px-8 pt-6 md:pt-10'>
+				<div className='w-60 h-60 self-center shadow-[0_8px_8px_rgba(0,0,0,.3)] rounded-sm flex items-center justify-center group aspect-square overflow-hidden'>
 						<img
 							src={playlist.image}
 							alt='playlist image'
@@ -81,7 +81,7 @@ export const ExternalPlaylistTop = ({
 
 			</div>
 			<div ref={sentinelRef} className='h-px m-0' />
-			<div className='flex gap-5 items-center px-8 sticky top-0 z-50 transition-colors duration-100'
+			<div className='flex gap-5 items-center px-4 md:px-8 sticky top-0 z-50 transition-colors duration-100'
 				style={
 					isSticky ? {
 						backgroundColor: color.hex,

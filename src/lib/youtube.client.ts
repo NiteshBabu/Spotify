@@ -1,5 +1,14 @@
 import { Innertube, Platform, type Types } from 'youtubei.js/web'
 
+// Suppress YouTubeJS Text parsing warnings
+const originalWarn = console.warn
+console.warn = (...args: any[]) => {
+	const message = args[0]?.toString() || ''
+	if (message.includes('[YOUTUBEJS][Text]') || message.includes('Unable to find matching run')) {
+		return // Suppress this specific warning
+	}
+	originalWarn.apply(console, args)
+}
 
 Platform.shim.eval = async (
 	data: Types.BuildScriptResult,

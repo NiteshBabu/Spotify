@@ -69,7 +69,7 @@ async function PlaylistPage({ id }: { id: string }) {
 	}
 
 	return (
-		<div className='relative space-y-10'>
+		<div className='relative space-y-5 md:space-y-10'>
 			{playlist && tracks && (
 				<PlaylistTopSection playlistItem={{ ...playlist, color, tracks }} />
 			)}

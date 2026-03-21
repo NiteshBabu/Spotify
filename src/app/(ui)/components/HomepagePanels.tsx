@@ -1,6 +1,6 @@
 'use client'
 
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useIsMounted } from '@/hooks/useIsMounted'
 import { useLayoutStore } from '@/store/layout.store'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
@@ -84,37 +84,40 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 						{libraryMode === 'normal' && <PanelResizeHandle className='hidden md:block' />}
 
 						<Panel ref={contentRef} defaultSize={75} minSize={0}>
-						<div className='overflow-y-auto pb-32 md:pb-54 bg-background md:mx-2 h-full rounded-sm relative'>
-							{children}
-						</div>
-					</Panel>
+							<div className='overflow-y-auto pb-32 md:pb-54 bg-background md:mx-2 h-full rounded-sm relative'>
+								{children}
+							</div>
+						</Panel>
 
-					<PanelResizeHandle className='hidden md:block' />
+						<PanelResizeHandle className='hidden md:block' />
 
-					<Panel
-						ref={playerRef}
-						collapsible
-						collapsedSize={3}
-						defaultSize={isPlayerCollapsed ? 3 : 20}
-						maxSize={20}
-						minSize={3}
-						onCollapse={collapsePlayer}
-						onExpand={expandPlayer}
-						className={`hidden md:block ${isPlayerCollapsed ? 'hover:-translate-x-1 translate-x-1' : ''
-							} bg-background rounded-sm relative duration-300 group overflow-hidden`}>
-						<Player />
-					</Panel>
-				</PanelGroup>
+						<Panel
+							ref={playerRef}
+							collapsible
+							collapsedSize={3}
+							defaultSize={isPlayerCollapsed ? 3 : 20}
+							maxSize={20}
+							minSize={3}
+							onCollapse={collapsePlayer}
+							onExpand={expandPlayer}
+							className={`hidden md:block ${isPlayerCollapsed ? 'hover:-translate-x-1 translate-x-1' : ''
+								} bg-background rounded-sm relative duration-300 group overflow-hidden`}>
+							<Player />
+						</Panel>
+					</PanelGroup>
 				</Panel>
-				<Panel maxSize={10}>
+				<Panel maxSize={10} className='hidden md:block'>
 					<PlayerControls onOpenMobilePlayer={() => setIsMobilePlayerOpen(true)} />
 				</Panel>
 			</PanelGroup>
 
-			{/* Mobile Player Sheet */}
+			<div className='md:hidden fixed bottom-0 left-0 right-0 z-40'>
+				<PlayerControls onOpenMobilePlayer={() => setIsMobilePlayerOpen(true)} />
+			</div>
 			<Sheet open={isMobilePlayerOpen} onOpenChange={setIsMobilePlayerOpen}>
-			<SheetContent side='bottom' className='h-[90vh] p-0 border-white/10 md:hidden overflow-hidden'>
-				<MobilePlayer onClose={() => setIsMobilePlayerOpen(false)} />
+				<SheetContent side='bottom' className='h-[90vh] p-0 border-white/10 md:hidden overflow-hidden'>
+					<SheetTitle className='sr-only'>Now Playing</SheetTitle>
+					<MobilePlayer onClose={() => setIsMobilePlayerOpen(false)} />
 				</SheetContent>
 			</Sheet>
 		</>
