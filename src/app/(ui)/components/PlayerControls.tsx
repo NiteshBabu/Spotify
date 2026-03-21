@@ -182,8 +182,8 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
           </div>
         </div>
 
-        <div className='flex flex-col items-center w-[50%] md:w-[40%] max-w-3xl'>
-          <div className='flex items-center gap-2 md:gap-5 mb-1 md:mb-2'>
+        <div className='flex flex-col items-end md:items-center  w-[40%] max-w-3xl'>
+          <div className='flex items-center  gap-3 md:gap-5 mb-1 md:mb-2'>
             <button
               onClick={handleShuffle}
               disabled={queue.length === 0}
@@ -201,7 +201,7 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
               disabled={queue.length === 0}
               className='text-white/60 hover:text-white hover:scale-105 transition-colors disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed'
               title='Previous'>
-              <SkipBackIcon size={16} className='md:w-4.5 md:h-4.5' />
+              <SkipBackIcon size={18} className='md:w-4.5 md:h-4.5' />
             </button>
 
             <button
@@ -209,9 +209,9 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
               className='bg-white text-black rounded-full p-1.5 md:p-2 hover:scale-105 transition-all shadow-lg cursor-pointer'
               title={isPlaying ? 'Pause' : 'Play'}>
               {isPlaying ? (
-                <PauseIcon size={16} fill='currentColor' className='md:w-4.5 md:h-4.5' />
+                <PauseIcon size={20} fill='currentColor' className='md:w-4.5 md:h-4.5' />
               ) : (
-                <PlayIcon size={16} fill='currentColor' className='translate-x-px md:w-4.5 md:h-4.5' />
+                <PlayIcon size={20} fill='currentColor' className='translate-x-px md:w-4.5 md:h-4.5' />
               )}
             </button>
 
@@ -220,7 +220,7 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
               disabled={queue.length === 0 || (currentIndex >= queue.length - 1 && repeatMode !== 'all')}
               className='text-white/60 hover:text-white hover:scale-105 transition-colors disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed'
               title='Next'>
-              <SkipForwardIcon size={16} className='md:w-4.5 md:h-4.5' />
+              <SkipForwardIcon size={18} className='md:w-4.5 md:h-4.5' />
             </button>
 
             <button
@@ -284,10 +284,6 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
               className='w-24 cursor-pointer'
             />
           </div>
-        </div>
-
-        <div className='md:hidden flex justify-end'>
-          <QueueButton />
         </div>
       </div>
 

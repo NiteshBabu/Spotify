@@ -115,7 +115,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 				<PlayerControls onOpenMobilePlayer={() => setIsMobilePlayerOpen(true)} />
 			</div>
 			<Sheet open={isMobilePlayerOpen} onOpenChange={setIsMobilePlayerOpen}>
-				<SheetContent side='bottom' className='h-[90vh] p-0 border-white/10 md:hidden overflow-hidden'>
+			<SheetContent side='bottom' className='p-0 border-white/10 md:hidden overflow-hidden bg-none [&>button]:hidden'>
 					<SheetTitle className='sr-only'>Now Playing</SheetTitle>
 					<MobilePlayer onClose={() => setIsMobilePlayerOpen(false)} />
 				</SheetContent>
