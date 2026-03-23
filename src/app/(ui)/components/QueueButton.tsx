@@ -136,16 +136,18 @@ export default function QueueButton() {
 			<SheetTrigger asChild>
 				<button
 					title="Queue"
-					className="opacity-60 hover:opacity-100 transition-opacity"
+					className="md:opacity-60 hover:opacity-100 transition-opacity"
 				>
-					<ListMusic size={20} />
+					<ListMusic size={24} className='md:w-5' />
 				</button>
 			</SheetTrigger>
-			<SheetContent side={'left'} className="w-full sm:max-w-md overflow-hidden flex flex-col">
+			<SheetContent side={'left'} className="w-[90%] sm:max-w-xl overflow-hidden flex flex-col gap-0">
 				<SheetHeader>
-					<SheetTitle className="text-white">Queue</SheetTitle>
+					<SheetTitle className="text-white flex gap-2">
+						<ListMusic />
+						Your Queue</SheetTitle>
 				</SheetHeader>
-				<div className="flex-1 overflow-y-auto -mx-6 px-6 space-y-1 mt-4">
+				<div className="flex-1 overflow-y-auto -mx-6 px-2 md:px-6 space-y-1 mt-4">
 					{queue.length === 0 ? (
 						<div className="text-center text-white/60 py-8">
 							<ListMusic size={48} className="mx-auto mb-3 opacity-50" />
@@ -155,21 +157,21 @@ export default function QueueButton() {
 						<>
 							{music && (
 								<div className="mb-6">
-									<h3 className="text-xs uppercase text-white/60 font-semibold mb-3 px-3">
+									<h3 className="text-xs uppercase text-white/60 font-semibold mb-3">
 										Now Playing
 									</h3>
 									<div className="flex items-center gap-4 px-3 py-3 rounded-md bg-white/10">
 										<div className="w-14 h-14 shrink-0 rounded overflow-hidden bg-white/5 shadow-lg">
-												{(music.image || (music as any).album?.images?.[0]?.url) ? (
-													<img
-														src={music.image || (music as any).album?.images?.[0]?.url}
-														alt={music.title}
-														className="w-full h-full object-cover"
-													/>
-												) : (
-													<div className="w-full h-full bg-white/10 flex items-center justify-center">
+											{(music.image || (music as any).album?.images?.[0]?.url) ? (
+												<img
+													src={music.image || (music as any).album?.images?.[0]?.url}
+													alt={music.title}
+													className="w-full h-full object-cover"
+												/>
+											) : (
+												<div className="w-full h-full bg-white/10 flex items-center justify-center">
 													<ListMusic size={20} className="text-white/40" />
-													</div>
+												</div>
 											)}
 										</div>
 										<div className="flex-1 min-w-0">
@@ -209,8 +211,8 @@ export default function QueueButton() {
 								) : (
 									<div className="space-y-1">
 										{queue.map((track, index) => (
-											<TrackNodeContextMenu 
-												item={track as any} 
+											<TrackNodeContextMenu
+												item={track as any}
 												key={`${track?.id || index}-${index}`}
 												queueIndex={index}
 											>

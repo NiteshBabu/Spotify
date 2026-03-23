@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import Library from './Library/Library'
+import QueueButton from './QueueButton'
 
 export default function MobileBottomNav() {
   const pathname = usePathname()
@@ -36,17 +37,23 @@ export default function MobileBottomNav() {
             <span className='text-xs mt-1'>Search</span>
           </Link>
 
+          <div className='flex flex-col items-center justify-center flex-1 h-full text-white/60 hover:text-white transition-colors'>
+            <QueueButton />
+            <span className='text-xs mt-1'>Queue</span>
+          </div>
+
           <button
             onClick={() => setIsLibraryOpen(true)}
             className='flex flex-col items-center justify-center flex-1 h-full text-white/60 hover:text-white transition-colors'>
             <LibraryIcon size={24} />
             <span className='text-xs mt-1'>Library</span>
           </button>
+
         </div>
       </nav>
 
       <Sheet open={isLibraryOpen} onOpenChange={setIsLibraryOpen}>
-        <SheetContent side='left' className='px-4 py-8 pt-1 pr-0 w-full border-white/10'>
+        <SheetContent side='left' className='w-[90%] px-4 py-8 pt-1 pr-0 border-white/10'>
           <SheetTitle className='sr-only'>Your Library</SheetTitle>
           <div className='h-full overflow-hidden'>
             <Library onToggleExpand={() => setIsLibraryOpen(false)} />

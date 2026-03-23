@@ -32,7 +32,7 @@ export default function BrowseCard({
 
 	const children = (
 		<div
-			className={`p-3 rounded-sm  hover:bg-elevated cursor-pointer transition group/browseCard`}
+			className={`p-1.5 md:p-3 rounded-sm  hover:bg-elevated cursor-pointer transition group/browseCard`}
 			onClick={(e) => {
 				if (!item.href || (e.target as HTMLElement).closest('a, button')) return
 				updateSearchHistory && pushSearchHistory(item)

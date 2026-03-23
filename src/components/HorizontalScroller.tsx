@@ -3,6 +3,8 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { ReactNode, useEffect, useRef, useState } from 'react'
 
+const safeList = ["md:auto-cols-[200px]"]
+
 export default function HorizontalScroller({
 	cardWidth = 200,
 	scrollCount = 3,
@@ -54,28 +56,24 @@ export default function HorizontalScroller({
 				{children}
 
 				<div
-					className={`pointer-events-none absolute left-0 top-0 bottom-0 z-10 w-16 bg-linear-to-r from-background to-transparent ${
-						scrollStart ? 'hidden!' : ''
-					}`}
+					className={`pointer-events-none absolute left-0 top-0 bottom-0 z-10 w-8 md:w-16 bg-linear-to-r from-background to-transparent ${scrollStart ? 'hidden!' : ''
+						}`}
 				/>
 				<div
-					className={`pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-16 bg-linear-to-l from-background to-transparent ${
-						scrollEnd ? 'hidden!' : ''
-					}`}
+					className={`pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-8 md:w-16 bg-linear-to-l from-background to-transparent ${scrollEnd ? 'hidden!' : ''
+						}`}
 				/>
 
 				<button
 					onClick={() => scroll('left')}
-					className={`absolute left-0 top-1/2 z-10 -translate-y-1/2 bg-subtle rounded-full w-8 h-8 items-center justify-center hidden group-hover:flex cursor-pointer ${
-						scrollStart ? 'hidden!' : ''
-					}`}>
+					className={`absolute left-0 top-1/2 z-10 -translate-y-1/2 bg-subtle rounded-full w-8 h-8 items-center justify-center hidden group-hover:flex cursor-pointer ${scrollStart ? 'hidden!' : ''
+						}`}>
 					<ChevronLeftIcon className='opacity-60 hover:opacity-100 duration-300' />
 				</button>
 				<button
 					onClick={() => scroll('right')}
-					className={`absolute right-0 top-1/2 z-10 -translate-y-1/2 bg-subtle  rounded-full w-8 h-8 items-center justify-center hidden group-hover:flex cursor-pointer ${
-						scrollEnd ? 'hidden!' : ''
-					}`}>
+					className={`absolute right-0 top-1/2 z-10 -translate-y-1/2 bg-subtle  rounded-full w-8 h-8 items-center justify-center hidden group-hover:flex cursor-pointer ${scrollEnd ? 'hidden!' : ''
+						}`}>
 					<ChevronRightIcon className='opacity-60 hover:opacity-100 duration-300' />
 				</button>
 			</div>

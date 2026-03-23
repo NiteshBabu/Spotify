@@ -105,7 +105,7 @@ export default function MobilePlayer({ onClose }: MobilePlayerProps) {
   const isYouTubeTrack = music.id.length === 11
 
   return (
-    <div className='h-full flex flex-col bg-linear-to-b from-black/45 to-transparent p-6 backdrop-blur-3xl overflow-y-auto'>
+    <div className='h-[90vh] flex flex-col bg-linear-to-b from-black/45 to-transparent p-6 backdrop-blur-3xl overflow-y-auto'>
       <div className='flex items-center justify-between mb-6'>
         <button
           onClick={onClose}

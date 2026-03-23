@@ -1,4 +1,5 @@
 import BrowseCard from '@/components/BrowseCard'
+import HorizontalScroller from '@/components/HorizontalScroller'
 import { SpotifyLoader } from '@/components/SpotifyLoader'
 import TracklistTable from '@/components/TracklistTable'
 import { IAlbum } from '@/interfaces/albums'
@@ -25,7 +26,7 @@ export default async function Page({ params }: { params: { id: string } }) {
 	}
 
 	const tracks = (album?.tracks?.items || []) as (ITrack & LibraryTrackItem & { type: 'track' })[]
-	
+
 	const albumImage = album?.images?.[0]?.url || 'https://placehold.co/300x300.png?text=Album'
 
 	return (
@@ -70,7 +71,7 @@ async function RelatedAlbums({ album }: { album: IAlbum }) {
 				(data, indx) =>
 					data &&
 					data.items && (
-						<section className='p-8' key={indx}>
+						<section className='p-4 md:p-8' key={indx}>
 							<h2 className='text-2xl font-bold mb-4'>
 								More by
 								<span className='text-3xl ml-2 font-secondary'>
@@ -78,7 +79,7 @@ async function RelatedAlbums({ album }: { album: IAlbum }) {
 								</span>
 							</h2>
 
-							<div className='grid grid-flow-col auto-cols-[200px] overflow-x-auto'>
+							<HorizontalScroller>
 								{data?.items.map((item: IAlbum, index: number) => (
 									<BrowseCard
 										key={index}
@@ -88,7 +89,7 @@ async function RelatedAlbums({ album }: { album: IAlbum }) {
 										}}
 									/>
 								))}
-							</div>
+							</HorizontalScroller>
 						</section>
 					)
 			)}

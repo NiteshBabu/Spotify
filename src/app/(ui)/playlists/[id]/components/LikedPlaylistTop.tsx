@@ -63,7 +63,7 @@ export const LikedPlaylistTop = ({
 						<div className='flex gap-1 md:gap-2 items-baseline flex-wrap'>
 							<Link
 								href='/profile'
-								className='hover:underline w-[15ch] truncate text-white font-bold'>
+								className='hover:underline md:w-[15ch] truncate text-white font-bold'>
 								{user?.username ?? user?.email}
 							</Link>
 							<p className='opacity-60 text-sm'>
@@ -88,10 +88,10 @@ export const LikedPlaylistTop = ({
 			>
 				<SpotifyButton buttonType='play' onClick={() => setMusic(playlist)} />
 				<SpotifyButton onClick={handleShuffle} className='hover:scale-105 transition-transform cursor-pointer' title='Shuffle Play'>
-					<ShuffleIcon size={30} className='opacity-60 hover:opacity-100' />
+					<ShuffleIcon size={24} className='opacity-60 hover:opacity-100' />
 				</SpotifyButton>
 				<PlaylistNodeContextMenu item={playlist} dropdown>
-					<EllipsisIcon size={30} className='cursor-pointer' />
+					<EllipsisIcon size={24} className='cursor-pointer' />
 				</PlaylistNodeContextMenu>
 			</div>
 			<div className='bg-linear-180 from-[#5930ca] to-transparent inset top-0 left-0 absolute w-full h-130'></div>

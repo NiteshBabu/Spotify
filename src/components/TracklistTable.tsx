@@ -15,7 +15,7 @@ import { LikeUnlikeButton } from './LikeUnlikeButton'
 import { PlayingAnimation } from './PlayingAnimation'
 
 const DEFAULT_GRID =
-	'grid grid-cols-[30px_minmax(0,1fr)_30px] md:grid-cols-[30px_minmax(0,4fr)_minmax(0,2fr)_48px_30px_30px] gap-2 md:gap-4'
+	'grid grid-cols-[30px_minmax(0,1fr)_30px_30px] md:grid-cols-[30px_minmax(0,4fr)_minmax(0,2fr)_48px_30px_30px] gap-2 md:gap-4'
 
 function TracklistTable({
 	tracks: _tracks,
@@ -68,7 +68,7 @@ function TracklistTable({
 				</div>
 				<div role='columnheader'>Title</div>
 				{!pathname.includes('albums') && <div role='columnheader' className='hidden md:block'>Album</div>}
-				<div role='columnheader' className='hidden md:block'></div>
+				<div role='columnheader' className=''></div>
 				<div role='columnheader' className='text-center'>
 					<ClockIcon size={15} className='mx-auto' />
 				</div>
@@ -183,7 +183,7 @@ const TrackRow = ({
 			)}
 
 			{showLikes && (
-				<div role='cell' className='hidden md:grid place-content-center'>
+				<div role='cell' className='grid place-content-center'>
 					<LikeUnlikeButton track={t} isLiked={Boolean(t.likedAt)} />
 				</div>
 			)}
@@ -193,7 +193,7 @@ const TrackRow = ({
 			</div>
 			<div
 				role='cell'
-				className='hidden md:inline text-sm font-semibold text-white/60 opacity-0 group-hover:opacity-100'>
+				className='hidden md:inline text-sm font-semibold text-white/60 md:opacity-0 group-hover:opacity-100'>
 				<TrackNodeContextMenu item={t} dropdown>
 					<EllipsisIcon className='cursor-pointer' />
 				</TrackNodeContextMenu>

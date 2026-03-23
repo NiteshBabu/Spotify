@@ -143,17 +143,21 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
       <div className='flex items-center justify-between gap-2 md:gap-4 px-2 md:px-4 py-1 md:py-0'>
         <div className='flex items-center gap-2 md:gap-4 w-full md:w-[30%] min-w-0'>
           {music.image && (
-            <img
-              src={music.image}
-              alt={music.title}
-              className='w-12 h-12 md:w-20 md:h-20 rounded-md object-cover shrink-0'
-            />
+            <button
+              onClick={onOpenMobilePlayer}
+              title='Open player'>
+              <img
+                src={music.image}
+                alt={music.title}
+                className='w-12 h-12 md:w-20 md:h-20 rounded-md object-cover shrink-0'
+              />
+            </button>
           )}
           <div className='min-w-0 flex-1 flex gap-2 md:gap-5'>
-            <div className='min-w-0 flex-1'>
+            <div className=''>
               <Link
                 href={music.href || '#'}
-                className='text-white font-medium text-xs md:text-sm hover:underline truncate block'>
+                className='text-white font-medium text-sm md:text-lg hover:underline truncate block max-w-[28ch]'>
                 {music.title}
               </Link>
               <div className='flex gap-1 flex-wrap'>
@@ -161,24 +165,24 @@ export default function PlayerControls({ onOpenMobilePlayer }: { onOpenMobilePla
                   <Link
                     key={i}
                     href={sub.href || '#'}
-                    className='text-white/60 text-[10px] md:text-xs hover:underline hover:text-white truncate'>
+                    className='text-white/60 text-[10px] md:text-xs hover:underline hover:text-white truncate max-w-[28ch]'>
                     {sub.text}
                     {i < (music.subtitles?.length || 0) - 1 && ','}
                   </Link>
                 ))}
               </div>
             </div>
-            <button
-              onClick={onOpenMobilePlayer}
-              className='md:hidden text-white/60 hover:text-white transition-colors'
-              title='Open player'>
-              <ChevronUpIcon size={20} />
-            </button>
             {isLiked !== undefined && (
               <div className='hidden md:block'>
                 <LikeUnlikeButton track={music} isLiked={isLiked} />
               </div>
             )}
+            <button
+              onClick={onOpenMobilePlayer}
+              className='md:hidden text-white/60 hover:text-white transition-colors self-start'
+              title='Open player'>
+              <ChevronUpIcon size={20} />
+            </button>
           </div>
         </div>
 

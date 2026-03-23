@@ -37,13 +37,13 @@ export function LikeUnlikeButton({
 			className='cursor-pointer opacity-90 hover:scale-105 hover:opacity-100 duration-300'>
 			{isLiked ? (
 				<CheckIcon
-					className='fill-spotify'
-					size={23}
+					className='fill-spotify md:size-6'
+					size={18}
 				/>
 			) : (
 				<PlusCircleIcon
-					className='md:opacity-0 group-hover:opacity-60 hover:opacity-100'
-					size={20}
+					className='md:opacity-0 group-hover:opacity-60 hover:opacity-100 md:size-5'
+					size={18}
 				/>
 			)}
 		</button>

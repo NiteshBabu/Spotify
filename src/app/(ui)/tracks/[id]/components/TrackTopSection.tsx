@@ -34,7 +34,7 @@ export function TrackTopSection({ track }: TrackTopSectionProps) {
 								Song
 							</p>
 
-							<h1 className='text-4xl md:text-6xl font-secondary md:mt-2 font-secondary'>
+							<h1 className='text-3xl md:text-6xl font-secondary md:mt-2 font-secondary'>
 								{track.name}
 							</h1>
 
