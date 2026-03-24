@@ -53,9 +53,9 @@ export default function MobileBottomNav() {
       </nav>
 
       <Sheet open={isLibraryOpen} onOpenChange={setIsLibraryOpen}>
-        <SheetContent side='left' className='w-[90%] px-4 py-8 pt-1 pr-0 border-white/10'>
+        <SheetContent side='left' className='w-[90%] px-4 py-8 pt-1 pr-0 border-white/10 flex flex-col'>
           <SheetTitle className='sr-only'>Your Library</SheetTitle>
-          <div className='h-full overflow-hidden'>
+          <div className='flex-1 min-h-0'>
             <Library onToggleExpand={() => setIsLibraryOpen(false)} />
           </div>
         </SheetContent>

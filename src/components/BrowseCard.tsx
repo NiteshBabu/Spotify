@@ -5,7 +5,7 @@ import ArtistNodeContextMenu from '@/app/(ui)/components/Library/components/Node
 import PlaylistNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/PlaylistNodeContextMenu'
 import TrackNodeContextMenu from '@/app/(ui)/components/Library/components/NodeContextMenus/TrackNodeContextMenu'
 import { LibraryItemBase, LibraryRootItem } from '@/lib/parseSpotifyItems'
-import { cn } from '@/lib/utils'
+import { cn, getAllTracks } from '@/lib/utils'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { useSearchHistory } from '@/store/searchHistory.store'
 import { MusicIcon } from 'lucide-react'
@@ -29,6 +29,19 @@ export default function BrowseCard({
 	const router = useRouter()
 
 	if (isFetching || !item) return <Skeleton />
+
+	const handlePlay = async () => {
+		if (item.type === 'track') {
+			// For tracks, just play the single track
+			await setMusic(item)
+		} else {
+			// For playlists, albums, and artists, fetch all tracks and queue them
+			const tracks = await getAllTracks(item)
+			if (tracks.length > 0) {
+				await setMusic(tracks[0], tracks, 0)
+			}
+		}
+	}
 
 	const children = (
 		<div
@@ -56,7 +69,7 @@ export default function BrowseCard({
 				)}
 				<SpotifyButton
 					buttonType='play'
-					onClick={() => setMusic(item)}
+					onClick={handlePlay}
 					title={`Play ${item.title}`}
 					className='opacity-0 group-hover/browseCard:opacity-100 transition translate-y-5 group-hover:translate-y-0 duration-300 absolute right-2 bottom-2'
 				/>

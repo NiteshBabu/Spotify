@@ -11,7 +11,6 @@ import { getFollowedArtists } from '@/lib/dal/artist.action'
 import { musicExternalFetch as spotifyExternalFetch, musicFetch as spotifyFetch } from '@/lib/music.server'
 import { LibraryTrackItem, parseSpotifyItem } from '@/lib/parseSpotifyItems'
 import { EllipsisIcon } from 'lucide-react'
-import Link from 'next/link'
 import { Suspense } from 'react'
 import ArtistNodeContextMenu from '../../components/Library/components/NodeContextMenus/ArtistNodeContextMenu'
 import { ArtistFollowUnfollow } from './components/ArtistFollowUnfollow'
@@ -213,19 +212,17 @@ export async function ArtistPage({ id }: { id: string }) {
 						<HorizontalScroller>
 							{extras.data.artist.relatedContent.relatedArtists.items.map(
 								(artist: any) => (
-									<Link
-										href={`/artists/${artist.id}`}
-										className='cursor-pointer'
-										key={artist.id}>
-										<div className='grid gap-1 hover:bg-elevated rounded-sm p-2 place-content-center'>
-											<img
-												src={artist.visuals?.avatarImage.sources?.[0]?.url}
-												className='w-44 h-44 rounded-full'
-											/>
-											<p className='font-semibold'>{artist.profile.name}</p>
-											<p className='text-sm font-semibold opacity-60'>Artist</p>
-										</div>
-									</Link>
+									<BrowseCard
+										key={artist.id}
+										item={parseSpotifyItem({
+											id: artist.id,
+											name: artist.profile.name,
+											images: artist.visuals?.avatarImage?.sources?.map((source: any) => ({
+												url: source.url,
+											})) || [],
+											type: 'artist',
+										})}
+									/>
 								),
 							)}
 						</HorizontalScroller>

@@ -108,6 +108,87 @@ export async function getFirstTrack(
 	}
 }
 
+export async function getAllTracks(
+	node: LibraryItemBase
+): Promise<(LibraryItemBase & { type: 'track' })[]> {
+	switch (node.type) {
+		case 'track':
+			return [parseSpotifyItem(node) as LibraryItemBase & { type: 'track' }]
+
+		case 'playlist': {
+			const playlist = await getPlaylist(node.id)
+
+			if (!playlist.tracks || playlist.tracks.length === 0) return []
+
+			// Check if tracks are already ITrack objects (external source)
+			const firstTrack = playlist.tracks[0] as any
+			if (firstTrack.type === 'track' || firstTrack.name) {
+				// Already have full track objects
+				return (playlist.tracks as any[])
+					.filter(Boolean)
+					.map((track: any) => parseSpotifyItem(track) as LibraryItemBase & { type: 'track' })
+			}
+
+			// Get all track IDs (from database)
+			const trackIds = playlist.tracks
+				.map((track: any) => track.trackId ?? track.id)
+				.filter(Boolean)
+
+			if (trackIds.length === 0) return []
+
+			// Fetch tracks in batches of 50 (Spotify API limit)
+			const batchSize = 50
+			const batches: ITrack[][] = []
+
+			for (let i = 0; i < trackIds.length; i += batchSize) {
+				const batchIds = trackIds.slice(i, i + batchSize)
+				const tracks = await spotifyClientFetch<{ tracks: ITrack[] }>(
+					`/tracks?ids=${batchIds.join(',')}`
+				)
+				batches.push(tracks.tracks)
+			}
+
+			// Flatten and parse all tracks
+			return batches
+				.flat()
+				.filter(Boolean)
+				.map((track: ITrack) => parseSpotifyItem(track) as LibraryItemBase & { type: 'track' })
+		}
+
+		case 'album': {
+			const album = await spotifyClientFetch<IAlbum>(`/albums/${node.id}`)
+			
+			if (!album.tracks || !album.tracks.items) return []
+
+			return album.tracks.items.map((track) =>
+				parseSpotifyItem({
+					...track,
+					images: [
+						{
+							url: album.images[0].url,
+						},
+					],
+				}) as LibraryItemBase & { type: 'track' }
+			)
+		}
+
+		case 'artist': {
+			const { tracks }: { tracks: ITrack[] } = await spotifyClientFetch(
+				`/artists/${node.id}/top-tracks`
+			)
+			
+			if (!tracks || tracks.length === 0) return []
+
+			return tracks.map((track) =>
+				parseSpotifyItem(track) as LibraryItemBase & { type: 'track' }
+			)
+		}
+
+		default:
+			return []
+	}
+}
+
 export async function tryFetch<T>(...fns: Array<() => Promise<T>>): Promise<T> {
 	let lastError: unknown
 

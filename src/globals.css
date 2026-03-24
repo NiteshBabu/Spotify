@@ -187,6 +187,18 @@
 	a:hover {
 		color: var(--text-primary);
 	}
+
+	/* Fix for iOS scrolling in panels/sheets */
+	.overflow-y-auto,
+	.overflow-auto {
+		-webkit-overflow-scrolling: touch;
+		touch-action: pan-y;
+	}
+
+	.overflow-x-auto {
+		-webkit-overflow-scrolling: touch;
+		touch-action: pan-x;
+	}
 }
 
 @layer utilities {
