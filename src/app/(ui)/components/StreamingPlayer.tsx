@@ -3,6 +3,7 @@
 import { SpotifyLoader } from '@/components/SpotifyLoader'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
 import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 
 interface StreamingPlayerProps {
 	videoId: string
@@ -48,7 +49,11 @@ export default function StreamingPlayer({ videoId }: StreamingPlayerProps) {
 				setAudioUrl(data.streamingUrl)
 			} catch (err) {
 				console.error('Error fetching streaming URL:', err)
-				setError(err instanceof Error ? err.message : 'Failed to load stream')
+				const errorMessage = err instanceof Error ? err.message : 'Failed to load stream'
+				setError(errorMessage)
+				toast.error('Something went wrong. Try another song.', {
+					description: errorMessage
+				})
 			} finally {
 				setLoading(false)
 			}
@@ -88,6 +93,9 @@ export default function StreamingPlayer({ videoId }: StreamingPlayerProps) {
 		}
 
 		const handleError = (e: Event) => {
+			toast.error('Something went wrong. Try another song.', {
+				description: 'Audio playback failed'
+			})
 			console.error('Audio playback error:', e)
 			setError('Failed to play audio')
 			setIsPlaying(false)

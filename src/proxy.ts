@@ -12,6 +12,7 @@ const isPublicRoute = createRouteMatcher([
 	'/sign-in(.*)',
 	'/sign-up(.*)',
 	'/api/spotify(.*)',
+	'/api/youtube(.*)',
 ])
 
 const isProtectedApiRoute = createRouteMatcher([
