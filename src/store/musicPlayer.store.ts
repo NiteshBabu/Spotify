@@ -283,35 +283,51 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => {
 	setVolume: (volume) => {
 		set({ volume, isMuted: volume === 0 })
 		const { youtubePlayer } = get()
+		
+		// Support both YouTube iframe player and streaming audio player
 		if (youtubePlayer?.setVolume) {
 			youtubePlayer.setVolume(volume)
+		} else if ((window as any).__audioPlayer?.setVolume) {
+			;(window as any).__audioPlayer.setVolume(volume)
 		}
 	},
 	
 	setMuted: (muted) => {
 		set({ isMuted: muted })
 		const { youtubePlayer, volume } = get()
+		
+		// Support both YouTube iframe player and streaming audio player
 		if (youtubePlayer?.setVolume) {
 			youtubePlayer.setVolume(muted ? 0 : volume)
+		} else if ((window as any).__audioPlayer?.setVolume) {
+			;(window as any).__audioPlayer.setVolume(muted ? 0 : volume)
 		}
 	},
 	
 	play: () => {
 		const { youtubePlayer } = get()
+		
+		// Support both YouTube iframe player and streaming audio player
 		if (youtubePlayer?.playVideo) {
 			youtubePlayer.playVideo()
+		} else if ((window as any).__audioPlayer?.play) {
+			;(window as any).__audioPlayer.play()
 		}
 	},
 
 	pause: () => {
 		const { youtubePlayer } = get()
+		
+		// Support both YouTube iframe player and streaming audio player
 		if (youtubePlayer?.pauseVideo) {
 			youtubePlayer.pauseVideo()
+		} else if ((window as any).__audioPlayer?.pause) {
+			;(window as any).__audioPlayer.pause()
 		}
 	},
 
 	playPause: () => {
-		const { isPlaying, youtubePlayer } = get()
+		const { isPlaying } = get()
 		if (isPlaying) {
 			get().pause()
 		} else {
@@ -321,8 +337,12 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => {
 
 	seekTo: (seconds) => {
 		const { youtubePlayer } = get()
+		
+		// Support both YouTube iframe player and streaming audio player
 		if (youtubePlayer?.seekTo) {
 			youtubePlayer.seekTo(seconds, true)
+		} else if ((window as any).__audioPlayer?.seekTo) {
+			;(window as any).__audioPlayer.seekTo(seconds)
 		}
 	},
 	}

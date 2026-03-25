@@ -13,17 +13,10 @@ import {
 	ShareIcon
 } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { toast } from 'sonner'
 import TrackNodeContextMenu from './Library/components/NodeContextMenus/TrackNodeContextMenu'
-
-// Declare YouTube IFrame API types
-declare global {
-	interface Window {
-		YT: any
-		onYouTubeIframeAPIReady: () => void
-	}
-}
+import StreamingPlayer from './StreamingPlayer'
 
 export default function Player() {
 	const { isPlayerCollapsed, collapsePlayer, expandPlayer } = useLayoutStore()
@@ -76,7 +69,7 @@ export default function Player() {
 						</Link>
 					</SpotifyMarquee>
 					{music && (
-						<TrackNodeContextMenu item={music} dropdown>
+						<TrackNodeContextMenu item={music as any} dropdown>
 							<EllipsisIcon
 								className={`opacity-0 group-hover:opacity-60 hover:opacity-100 cursor-pointer ${isPlayerCollapsed && 'opacity-0!'
 									}`}
@@ -169,99 +162,10 @@ const NowPlaying = ({
 }
 
 const YouTubePlayer = ({ id }: { id: string }) => {
-	const playerRef = useRef<any>(null)
-	const containerRef = useRef<HTMLDivElement>(null)
-	const { setYoutubePlayer, setIsPlaying, setCurrentTime, setDuration, onTrackEnd } = useMusicPlayer()
-	const progressIntervalRef = useRef<NodeJS.Timeout | null>(null)
-
-	// Progress tracking
-	const startProgressTracking = () => {
-		if (progressIntervalRef.current) return
-
-		progressIntervalRef.current = setInterval(() => {
-			if (playerRef.current?.getCurrentTime) {
-				const time = playerRef.current.getCurrentTime()
-				setCurrentTime(time)
-			}
-		}, 100)
-	}
-
-	const stopProgressTracking = () => {
-		if (progressIntervalRef.current) {
-			clearInterval(progressIntervalRef.current)
-			progressIntervalRef.current = null
-		}
-	}
-
-	useEffect(() => {
-		if (!window.YT) {
-			const tag = document.createElement('script')
-			tag.src = 'https://www.youtube.com/iframe_api'
-			const firstScriptTag = document.getElementsByTagName('script')[0]
-			firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag)
-
-			window.onYouTubeIframeAPIReady = () => {
-				initPlayer()
-			}
-		} else {
-			initPlayer()
-		}
-
-		function initPlayer() {
-			if (!containerRef.current) return
-
-			playerRef.current = new window.YT.Player(containerRef.current, {
-				videoId: id,
-				playerVars: {
-					autoplay: 1,
-					controls: 1,
-					modestbranding: 1,
-					rel: 0,
-				},
-				events: {
-					onReady: (event: any) => {
-
-						setYoutubePlayer(event.target)
-						setDuration(event.target.getDuration())
-						startProgressTracking()
-					},
-					onStateChange: (event: any) => {
-
-						const playing = event.data === 1
-						setIsPlaying(playing)
-
-						if (playing) {
-							startProgressTracking()
-						} else {
-							stopProgressTracking()
-						}
-
-						if (event.data === 0) {
-							setCurrentTime(0)
-							onTrackEnd()
-						}
-					},
-				},
-			})
-		}
-
-		return () => {
-			stopProgressTracking()
-			if (playerRef.current?.destroy) {
-				playerRef.current.destroy()
-			}
-		}
-	}, [id])
-
 	return (
-		<>
-			{/* <YouTubeStreamingPlayer videoId={id} /> */}
-			<div
-				ref={containerRef}
-				className='h-90 w-[99%] overflow-clip'
-				data-testid='youtube-embed'
-			/>
-		</>
+		<div className='h-90 w-[99%] overflow-clip'>
+			<StreamingPlayer videoId={id} />
+		</div>
 	)
 }
 
