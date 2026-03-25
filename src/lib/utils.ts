@@ -202,3 +202,18 @@ export async function tryFetch<T>(...fns: Array<() => Promise<T>>): Promise<T> {
 
 	throw lastError
 }
+
+
+export function getHighQualityImageUrl(url: string | undefined, size: number = 750): string | undefined {
+	if (!url) return url
+	
+	// Match Google user content URLs with size parameters
+	if (url.includes('googleusercontent.com') || url.includes('ggpht.com') || url.includes('ytimg.com')) {
+		// Replace existing w/h parameters with higher quality ones
+		return url
+			.replace(/=w\d+-h\d+(-[a-z0-9-]*)?$/i, `=w${size}-h${size}-l90-rj`)
+			.replace(/=s\d+(-[a-z0-9-]*)?$/i, `=s${size}-c`)
+	}
+	
+	return url
+}

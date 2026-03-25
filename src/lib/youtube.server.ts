@@ -495,8 +495,8 @@ export async function youtubeFetch<T = any>(
                 title: section.title?.text || section.title,
                 thumbnail: section.thumbnail,
                 thumbnails: section.thumbnail?.contents || section.thumbnail?.thumbnails || section.thumbnails,
-                item_type: section.endpoint?.payload?.videoId ? 'song' : 
-                          section.endpoint?.payload?.browseId?.startsWith('UC') ? 'artist' : 'album',
+                item_type: section.endpoint?.payload?.videoId ? 'song' :
+                  section.endpoint?.payload?.browseId?.startsWith('UC') ? 'artist' : 'album',
                 duration: section.subtitle ? true : false, // Assume it has duration if subtitle exists
               }
             }
@@ -651,8 +651,8 @@ export async function youtubeFetch<T = any>(
         .filter((item: any) => {
           // Filter for albums only, exclude playlists (IDs starting with VL or VLPL)
           const id = item.id || ''
-          return (item.type === 'MusicTwoRowItem' || item.type === 'MusicResponsiveListItem') 
-            && !id.startsWith('VL') 
+          return (item.type === 'MusicTwoRowItem' || item.type === 'MusicResponsiveListItem')
+            && !id.startsWith('VL')
             && !id.startsWith('VLPL')
         })
         .slice(0, 20)
@@ -1053,7 +1053,7 @@ export async function youtubeFetch<T = any>(
             tracks: {
               items: items.map((item: any) => {
                 let trackArtists: any[] = []
-                
+
                 // YouTube Music stores artists in the `authors` field
                 if (item.authors && Array.isArray(item.authors) && item.authors.length > 0) {
                   trackArtists = item.authors.map((author: any) => ({
@@ -1297,7 +1297,6 @@ export async function youtubeFetch<T = any>(
       if (thumbnails.length === 0 && (artist as any).thumbnails) {
         thumbnails = (artist as any).thumbnails
       }
-
       // If still no thumbnails, search for the artist to get thumbnails and subscriber info
       let searchResultArtist: any = null
       if (thumbnails.length === 0) {
@@ -1313,6 +1312,7 @@ export async function youtubeFetch<T = any>(
         }
       }
 
+      // console.log(thumbnails)
       // If we still don't have subscriber info, search specifically for it
       if (!searchResultArtist) {
         try {

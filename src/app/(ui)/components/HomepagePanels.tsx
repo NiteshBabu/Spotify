@@ -1,6 +1,7 @@
 'use client'
 
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { useIsMobile } from '@/hooks/useIsMobile'
 import { useIsMounted } from '@/hooks/useIsMounted'
 import { useLayoutStore } from '@/store/layout.store'
 import { useMusicPlayer } from '@/store/musicPlayer.store'
@@ -18,6 +19,7 @@ import PlayerControls from './PlayerControls'
 
 export default function HomepagePanels({ children }: { children: ReactNode }) {
 	const isMounted = useIsMounted()
+	const isMobile = useIsMobile()
 	const { music } = useMusicPlayer()
 	const [isMobilePlayerOpen, setIsMobilePlayerOpen] = useState(false)
 
@@ -102,7 +104,7 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 							onExpand={expandPlayer}
 							className={`hidden md:block ${isPlayerCollapsed ? 'hover:-translate-x-1 translate-x-1' : ''
 								} bg-background rounded-sm relative duration-300 group overflow-hidden`}>
-							<Player />
+					{!isMobile && <Player />}
 						</Panel>
 					</PanelGroup>
 				</Panel>
@@ -114,8 +116,15 @@ export default function HomepagePanels({ children }: { children: ReactNode }) {
 			<div className='md:hidden fixed bottom-0 left-0 right-0 z-40'>
 				<PlayerControls onOpenMobilePlayer={() => setIsMobilePlayerOpen(true)} />
 			</div>
+			
+			{isMobile && (
+				<div className='md:hidden absolute -z-50 opacity-0 pointer-events-none'>
+					<Player />
+				</div>
+			)}
+			
 			<Sheet open={isMobilePlayerOpen} onOpenChange={setIsMobilePlayerOpen}>
-			<SheetContent side='bottom' className='p-0 border-white/10 md:hidden overflow-hidden bg-none [&>button]:hidden'>
+				<SheetContent side='bottom' className='p-0 border-white/10 md:hidden overflow-hidden bg-none [&>button]:hidden'>
 					<SheetTitle className='sr-only'>Now Playing</SheetTitle>
 					<MobilePlayer onClose={() => setIsMobilePlayerOpen(false)} />
 				</SheetContent>
