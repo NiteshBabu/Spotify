@@ -51,8 +51,9 @@ export default function SignInPage() {
 
 	return (
 		<div className='w-[24rem] text-white text-center px-6'>
-			<h1 className='text-5xl font-bold mb-8 font-secondary tracking-tighter'>
-				Welcome back
+			<h1 className='text-5xl font-bold mb-8 font-secondary tracking-tighter text-center'>
+				Welcome Back
+				<span className='block'>Nitesh</span>
 			</h1>
 
 			<label className='block text-left text-sm mb-2 font-bold'>Email</label>
